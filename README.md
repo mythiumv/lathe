@@ -152,6 +152,8 @@ Copy-Item src-tauri/target/release/lathe.exe Lathe-0.2.0-portable.exe
 gh release create v0.2.0 src-tauri/target/release/bundle/nsis/Lathe_0.2.0_x64-setup.exe src-tauri/target/release/bundle/nsis/Lathe_0.2.0_x64-setup.exe.sig src-tauri/target/release/bundle/nsis/latest.json Lathe-0.2.0-portable.exe
 ```
 
+After publishing, `node scripts/verify-update.mjs` downloads `latest.json` and the installer the way the updater does, and checks the signature against the public key in `tauri.conf.json`.
+
 Authenticode code signing is not set up yet. Until it is, Windows SmartScreen will warn on first run. A future step is to add a certificate (for example through Azure Trusted Signing) and set `bundle.windows.signCommand`.
 
 ## Project layout
