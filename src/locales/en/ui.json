@@ -2,7 +2,6 @@
   "language.name": "English",
   "app.name": "Lathe",
   "app.tagline": "Reversible Windows tuning",
-
   "nav.home": "Home",
   "nav.wizard": "Smart Optimize",
   "nav.tweaks": "Tweaks",
@@ -17,7 +16,6 @@
   "nav.activity": "Activity",
   "nav.network": "Network activity",
   "nav.search": "Search tweaks, settings, themes",
-
   "cat.debloat": "Debloat and apps",
   "cat.debloat.desc": "Remove preinstalled apps, Copilot, Recall, Widgets and Edge prompts, and stop apps from silently coming back.",
   "cat.privacy": "Privacy and telemetry",
@@ -49,7 +47,6 @@
   "cat.hardware": "Hardware-specific",
   "cat.hardware.desc": "Settings that only apply to your CPU, GPU or device type.",
   "cat.danger": "Danger Zone",
-
   "risk.safe": "Safe",
   "risk.moderate": "Moderate",
   "risk.advanced": "Advanced",
@@ -68,7 +65,6 @@
   "os.w11": "Windows 11 only",
   "os.minBuild": "build {{build}} or later",
   "os.maxBuild": "up to build {{build}}",
-
   "tweak.details": "Details",
   "tweak.changes": "What it changes",
   "tweak.verified": "How it was verified",
@@ -87,7 +83,6 @@
   "action.appx": "Remove app package {{package}}",
   "action.cmd": "Run: {{cmd}}",
   "action.cmdRevert": "Revert: {{cmd}}",
-
   "list.empty": "No tweaks match these filters.",
   "list.clearFilters": "Clear filters",
   "filter.all": "All",
@@ -97,13 +92,11 @@
   "filter.notApplied": "Not applied",
   "filter.search": "Filter this list",
   "filter.showIncompatible": "Show incompatible",
-
   "category.applied": "{{applied}} of {{total}} applied",
   "category.applyRecommended": "Apply recommended",
   "category.recommendedHint": "Queues the {{count}} Safe-rated items that are not applied yet.",
   "category.noneRecommended": "All recommended items are applied",
   "category.dangerHint": "Dangerous items in this area are in the Danger Zone.",
-
   "tray.title": "Pending changes",
   "tray.count_one": "{{count}} pending change",
   "tray.count_other": "{{count}} pending changes",
@@ -117,12 +110,10 @@
   "tray.revertNote": "Restores the value recorded before Lathe changed it.",
   "tray.from": "Now",
   "tray.to": "After",
-
   "busy.applying": "Applying changes",
   "busy.dryRun": "Simulating changes",
   "busy.restore": "Creating a restore point",
   "busy.progress": "{{done}} of {{total}}",
-
   "toast.applied_one": "{{count}} change applied.",
   "toast.applied_other": "{{count}} changes applied.",
   "toast.partial": "{{ok}} applied, {{failed}} failed. {{first}}",
@@ -133,7 +124,6 @@
   "toast.saved": "Saved.",
   "toast.copied": "Copied to the clipboard.",
   "toast.imported": "Imported.",
-
   "home.greeting": "This PC",
   "home.applied": "Tweaks applied",
   "home.appliedOf": "{{applied}} of {{total}} available",
@@ -156,13 +146,11 @@
   "hw.windows": "Windows",
   "hw.build": "{{name}} {{version}}, build {{build}}.{{ubr}}",
   "hw.hybrid": "hybrid cores",
-
   "first.title": "Before you change anything",
   "first.body": "A System Restore point lets you roll Windows back if something goes wrong, even outside Lathe. Lathe also records the previous value of everything it changes, so each tweak can be reverted on its own.",
   "first.create": "Create restore point",
   "first.skip": "Not now",
   "first.note": "If System Protection is off for your system drive, Lathe turns it on to create the point.",
-
   "danger.title": "Danger Zone",
   "danger.lead": "These changes remove core protections. They exist for testing, troubleshooting and very specific situations. They are never included in presets, Smart Optimize or recommended sets.",
   "danger.locked": "Locked",
@@ -176,7 +164,6 @@
   "danger.consequence": "Real consequence",
   "danger.lockedToast": "Unlock the Danger Zone first.",
   "danger.mismatch": "The phrase does not match.",
-
   "wizard.title": "Smart Optimize",
   "wizard.lead": "A guided set of changes for this PC. Nothing is applied until you confirm.",
   "wizard.step.detect": "Your PC",
@@ -206,7 +193,6 @@
   "wizard.benchHint": "Compare against a snapshot taken before optimizing. Results vary between runs.",
   "wizard.none": "Everything recommended for this goal is already applied.",
   "wizard.noDanger": "Danger Zone items are never included.",
-
   "cleanup.title": "Cleanup",
   "cleanup.lead": "Scan for temporary files and caches. You see exactly which files will be deleted and how much space each area uses before anything is removed.",
   "cleanup.scan": "Scan",
@@ -239,7 +225,6 @@
   "clean.chromeCache": "Google Chrome cache",
   "clean.firefoxCache": "Firefox cache",
   "clean.recycleBin": "Recycle Bin",
-
   "startup.title": "Startup apps",
   "startup.lead": "Apps that start when you sign in. Disabling keeps the entry, so you can turn it back on at any time.",
   "startup.source.runKey": "Registry",
@@ -252,7 +237,6 @@
   "startup.impactNote": "Impact is estimated from the size of the program file. Windows does not expose its own measurement to other apps.",
   "startup.empty": "No startup apps found.",
   "startup.loading": "Reading startup entries…",
-
   "monitor.title": "Monitor",
   "monitor.lead": "Live readings, sampled once per second while this page is open.",
   "monitor.cpu": "Processor",
@@ -273,7 +257,6 @@
   "monitor.cores": "Per core",
   "monitor.diskNote": "Sum of process disk activity.",
   "monitor.gpuNote": "GPU load and temperature are read through NVIDIA's driver library. AMD and Intel GPUs show N/A.",
-
   "bench.title": "Benchmark",
   "bench.lead": "A quick snapshot of how busy Windows is at idle. Take one before and one after changes. Results vary between runs, so compare several.",
   "bench.label": "Label",
@@ -292,7 +275,6 @@
   "bench.metric.diskLatencyMs": "Disk write+read latency",
   "bench.metric.startupItems": "Enabled startup apps",
   "bench.better": "lower is better",
-
   "themes.title": "Themes",
   "themes.lead": "Every theme is a set of tokens: colours, shape, type, depth and motion. Duplicate one to make it yours.",
   "themes.builtin": "Built-in",
@@ -321,16 +303,42 @@
   "themes.previewNote": "Changes preview live across the app.",
   "themes.importPreview": "Import this theme?",
   "themes.invalid": "This theme could not be imported: {{error}}",
-  "token.bg": "Background", "token.layer": "Sidebar layer", "token.surface": "Surface", "token.surfaceHover": "Surface hover",
-  "token.border": "Border", "token.borderStrong": "Strong border", "token.text": "Text", "token.textMuted": "Secondary text",
-  "token.textFaint": "Faint text", "token.accent": "Accent", "token.accentText": "Text on accent", "token.accentSoft": "Soft accent",
-  "token.success": "Success", "token.warning": "Warning", "token.danger": "Danger", "token.info": "Info", "token.focus": "Focus ring",
-  "token.radius": "Corner radius", "token.density": "Density", "token.font": "Font", "token.fontScale": "Text size",
-  "token.blur": "Blur", "token.transparency": "Opacity", "token.shadow": "Shadow", "token.iconStroke": "Icon weight",
-  "token.backdrop": "Window backdrop", "token.sidebar": "Sidebar position", "token.sidebarWidth": "Sidebar width",
-  "token.stiffness": "Spring stiffness", "token.damping": "Damping", "token.mass": "Mass", "token.durationScale": "Speed scale",
-  "token.stagger": "Stagger", "token.transition": "Page transition", "token.reducedMotion": "Reduced motion", "token.parallax": "Parallax",
-
+  "token.bg": "Background",
+  "token.layer": "Sidebar layer",
+  "token.surface": "Surface",
+  "token.surfaceHover": "Surface hover",
+  "token.border": "Border",
+  "token.borderStrong": "Strong border",
+  "token.text": "Text",
+  "token.textMuted": "Secondary text",
+  "token.textFaint": "Faint text",
+  "token.accent": "Accent",
+  "token.accentText": "Text on accent",
+  "token.accentSoft": "Soft accent",
+  "token.success": "Success",
+  "token.warning": "Warning",
+  "token.danger": "Danger",
+  "token.info": "Info",
+  "token.focus": "Focus ring",
+  "token.radius": "Corner radius",
+  "token.density": "Density",
+  "token.font": "Font",
+  "token.fontScale": "Text size",
+  "token.blur": "Blur",
+  "token.transparency": "Opacity",
+  "token.shadow": "Shadow",
+  "token.iconStroke": "Icon weight",
+  "token.backdrop": "Window backdrop",
+  "token.sidebar": "Sidebar position",
+  "token.sidebarWidth": "Sidebar width",
+  "token.stiffness": "Spring stiffness",
+  "token.damping": "Damping",
+  "token.mass": "Mass",
+  "token.durationScale": "Speed scale",
+  "token.stagger": "Stagger",
+  "token.transition": "Page transition",
+  "token.reducedMotion": "Reduced motion",
+  "token.parallax": "Parallax",
   "settings.title": "Settings",
   "settings.apply": "Applying tweaks",
   "settings.applyMode": "Apply mode",
@@ -393,7 +401,6 @@
   "settings.dataDir": "Data folder",
   "settings.portable": "Portable mode",
   "settings.restorePoint": "Create restore point now",
-
   "preset.previewTitle": "Import preset",
   "preset.previewBody": "{{count}} tweaks will be queued for review. Nothing is applied until you confirm in Pending changes.",
   "preset.stripped_one": "{{count}} Danger Zone tweak was removed. Unlock the Danger Zone and add it manually if you need it.",
@@ -401,12 +408,10 @@
   "preset.unknown": "{{count}} unknown or incompatible IDs were skipped.",
   "preset.queue": "Queue tweaks",
   "preset.invalid": "This preset could not be read: {{error}}",
-
   "gallery.title": "Community gallery",
   "gallery.off": "The community gallery is off. Turn it on in Settings to browse shared themes and presets.",
   "gallery.load": "Load gallery",
   "gallery.install": "Preview",
-
   "activity.title": "Activity",
   "activity.lead": "Everything Lathe has done on this PC, newest first.",
   "activity.log": "Activity log",
@@ -418,13 +423,11 @@
   "network.title": "Network activity",
   "network.lead": "Every network request Lathe has made. An empty list means Lathe has never contacted the internet.",
   "network.empty": "No requests have been made.",
-
   "palette.placeholder": "Jump to a tweak, page, setting or theme",
   "palette.empty": "No results",
   "palette.group.pages": "Pages",
   "palette.group.tweaks": "Tweaks",
   "palette.group.themes": "Themes",
-
   "common.close": "Close",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
@@ -436,5 +439,6 @@
   "common.error": "Something went wrong: {{error}}",
   "update.available": "Lathe {{version}} is available.",
   "update.install": "Install",
-  "update.later": "Later"
+  "update.later": "Later",
+  "home.system": "System and hardware"
 }

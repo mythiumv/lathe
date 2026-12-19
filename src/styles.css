@@ -37,7 +37,7 @@ p { margin: 0; }
   backdrop-filter: blur(var(--blur));
   border-inline-end: 1px solid var(--c-border);
   display: flex; flex-direction: column; gap: calc(var(--s) * 1); padding: calc(var(--s) * 4) calc(var(--s) * 3);
-  overflow-y: auto; min-width: 0;
+  overflow-y: auto; overflow-x: hidden; min-width: 0;
 }
 .shell[data-sidebar="top"] .sidebar { flex-direction: row; align-items: center; overflow-x: auto; padding: calc(var(--s) * 2) calc(var(--s) * 4); border-inline-end: 0; border-bottom: 1px solid var(--c-border); }
 .shell[data-sidebar="top"] .nav-group-label, .shell[data-sidebar="top"] .nav-count, .shell[data-sidebar="top"] .nav-spacer { display: none; }
@@ -61,7 +61,8 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .nav-item .pill { position: absolute; inset: 0; border-radius: var(--r-md); background: var(--c-surface-hover); z-index: -1; }
 .nav-item[aria-current="page"] .pill { background: var(--c-accent-soft); }
 .nav-item > * { position: relative; }
-.nav-count { margin-inline-start: auto; font-size: 0.75rem; color: var(--c-text-faint); font-variant-numeric: tabular-nums; }
+.nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-count { flex: none; margin-inline-start: auto; font-size: 0.75rem; color: var(--c-text-faint); font-variant-numeric: tabular-nums; }
 .nav-item.danger { color: var(--c-danger); }
 .nav-spacer { flex: 1; }
 .main { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
@@ -224,3 +225,7 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 }
 :root:not([data-still="true"]) :is(.btn, .chip, .nav-item):active:not(:disabled) { transform: scale(0.96); transition-duration: 90ms; }
 :root:not([data-still="true"]) :is(.theme-card, .goal):active { transform: scale(0.985); transition-duration: 90ms; }
+
+/* Without a system backdrop the transparent window must not show the desktop through it. */
+:root[data-backdrop="none"] body { background-color: var(--c-bg); }
+* { scrollbar-width: thin; scrollbar-color: var(--c-border-strong) transparent; }

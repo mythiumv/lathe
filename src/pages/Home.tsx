@@ -37,7 +37,7 @@ function Dial({ rows }: { rows: ReturnType<typeof useCategoryCounts>["rows"] }) 
         return (
           <g key={r.id} transform={`rotate(-90 ${c} ${c})`}>
             <circle className="dial-track" cx={c} cy={c} r={radius} strokeWidth={stroke} />
-            <motion.circle
+            {frac > 0 && <motion.circle
               className="dial-arc"
               cx={c}
               cy={c}
@@ -45,9 +45,9 @@ function Dial({ rows }: { rows: ReturnType<typeof useCategoryCounts>["rows"] }) 
               strokeWidth={stroke}
               stroke={DIAL_COLORS[i % DIAL_COLORS.length]}
               initial={{ pathLength: 0 }}
-              animate={{ pathLength: Math.max(frac, 0.0001) }}
+              animate={{ pathLength: frac }}
               transition={{ type: "spring", stiffness: 60, damping: 18, delay: i * 0.035 }}
-            />
+            />}
           </g>
         );
       })}
@@ -113,7 +113,7 @@ export function Home() {
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
         {modules.includes("overview") && (
           <section className="panel">
-            <h2 style={{ marginBottom: "calc(var(--s) * 3)" }}>{t("home.greeting")}</h2>
+            <h2 style={{ marginBottom: "calc(var(--s) * 3)" }}>{t("home.system")}</h2>
             <dl style={{ margin: 0, display: "grid", gap: "calc(var(--s) * 2.5)" }}>
               {facts.map(([k, v]) => (
                 <div key={k}>

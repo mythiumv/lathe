@@ -62,5 +62,6 @@
   "common.retry": "Erneut versuchen",
   "common.on": "Ein",
   "common.off": "Aus",
-  "common.error": "Fehler: {{error}}"
+  "common.error": "Fehler: {{error}}",
+  "home.system": "System und Hardware"
 }
