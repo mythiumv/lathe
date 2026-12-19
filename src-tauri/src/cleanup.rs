@@ -107,11 +107,53 @@ fn walk(dir: &Path, out: &mut Vec<(PathBuf, u64, SystemTime)>, depth: usize) {
     }
 }
 
+/// Folders whose contents are never cleaned, even if an environment variable
+/// points a cleanup root at them.
+fn protected() -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = [
+        "USERPROFILE",
+        "SystemRoot",
+        "ProgramFiles",
+        "ProgramFiles(x86)",
+        "ProgramData",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "PUBLIC",
+    ]
+    .iter()
+    .filter_map(|k| std::env::var_os(k).map(PathBuf::from))
+    .collect();
+    if let Some(w) = std::env::var_os("SystemRoot") {
+        v.push(PathBuf::from(w).join("System32"));
+    }
+    v
+}
+
+/// A cleanup root must be an absolute folder below a drive root and not an
+/// important folder. A missing environment variable would otherwise give a
+/// relative path, resolved against whatever the current folder is. The user
+/// temp root must also look like a temp folder, because TEMP is user-editable.
+fn safe_root(cat: &Category, r: &Path) -> bool {
+    let norm = |p: &Path| {
+        p.to_string_lossy()
+            .trim_end_matches(['\\', '/'])
+            .to_ascii_lowercase()
+    };
+    let below_drive_root = r.is_absolute() && r.components().count() >= 3;
+    let important = protected().iter().any(|p| norm(p) == norm(r));
+    let temp_like = cat.id != "userTemp"
+        || r.file_name().is_some_and(|n| {
+            let n = n.to_string_lossy().to_ascii_lowercase();
+            n.contains("temp") || n.contains("tmp")
+        });
+    below_drive_root && !important && temp_like
+}
+
 pub fn files(cat: &Category) -> Vec<FileEntry> {
     let cutoff = SystemTime::now() - Duration::from_secs(cat.min_age_hours * 3600);
     let mut raw = Vec::new();
     for r in &cat.roots {
-        if r.as_os_str().is_empty() || r.parent().is_none() {
+        if !safe_root(cat, r) {
             continue;
         }
         walk(r, &mut raw, 0);
@@ -209,5 +251,37 @@ mod tests {
         };
         assert!(files(&aged).is_empty());
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_unsafe_roots() {
+        let cat = |id| Category {
+            id,
+            safe: true,
+            min_age_hours: 0,
+            roots: vec![],
+            pattern: None,
+        };
+        let user = PathBuf::from(std::env::var_os("USERPROFILE").unwrap());
+        // Relative paths, as from an unset LOCALAPPDATA, and drive roots.
+        assert!(!safe_root(&cat("crashDumps"), Path::new("CrashDumps")));
+        assert!(!safe_root(&cat("userTemp"), Path::new("C:\\")));
+        // TEMP pointed at the profile or another non-temp folder.
+        assert!(!safe_root(&cat("userTemp"), &user));
+        assert!(!safe_root(&cat("userTemp"), &user.join("Documents")));
+        assert!(!safe_root(
+            &cat("crashDumps"),
+            &PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32")
+        ));
+        // Real temp locations stay allowed.
+        assert!(safe_root(
+            &cat("userTemp"),
+            &user.join("AppData\\Local\\Temp")
+        ));
+        assert!(safe_root(&cat("userTemp"), Path::new("C:\\Temp")));
+        assert!(safe_root(
+            &cat("systemTemp"),
+            Path::new("C:\\Windows\\Temp")
+        ));
     }
 }
