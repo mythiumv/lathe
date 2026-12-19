@@ -77,4 +77,4 @@ export function parseTheme(input: unknown): Theme {
   return { ...theme, id: `custom-${Date.now().toString(36)}` };
 }
 
-export const GALLERY_INDEX = "https://raw.githubusercontent.com/lathe-app/gallery/main/index.json";
+export const GALLERY_INDEX = "https://raw.githubusercontent.com/mythiumv/lathe/main/gallery/index.json";

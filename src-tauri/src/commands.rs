@@ -559,7 +559,7 @@ pub struct UpdateInfo {
     download_url: String,
 }
 
-const RELEASES: &str = "https://github.com/lathe-app/lathe/releases/latest";
+const RELEASES: &str = "https://github.com/mythiumv/lathe/releases/latest";
 
 #[tauri::command]
 pub async fn update_check(app: AppHandle, state: State<'_, App>) -> R<Option<UpdateInfo>> {

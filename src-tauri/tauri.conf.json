@@ -44,7 +44,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY4RTA3MTlEN0IxMTJDREYKUldUZkxCRjduWEhnYURvbkFFU1drbGYvT1hIY0NIeDV2bGhBTXN1c0hmcVZYNWNKWEJKZnBIdlQK",
-      "endpoints": ["https://github.com/lathe-app/lathe/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/mythiumv/lathe/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   }

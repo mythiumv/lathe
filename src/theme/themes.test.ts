@@ -30,3 +30,13 @@ describe("theme validation", () => {
     expect(theme && "css" in theme).toBe(false);
   });
 });
+
+const galleryThemes = Object.values(import.meta.glob("../../gallery/themes/*.theme.json", { eager: true, import: "default" }));
+
+describe("gallery themes", () => {
+  it.each(galleryThemes)("passes schema and contrast checks", (t) => {
+    const { theme, errors } = validateTheme(t);
+    expect(errors).toEqual([]);
+    expect(contrastIssues(theme!)).toEqual([]);
+  });
+});

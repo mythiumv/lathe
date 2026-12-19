@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "brass",
+  "name": "Brass",
+  "mode": "dark",
+  "colors": {
+    "bg": "#14120F",
+    "layer": "#191612",
+    "surface": "#201C17",
+    "surfaceHover": "#2b261f",
+    "border": "#352f27",
+    "borderStrong": "#655c50",
+    "text": "#E6EAF2",
+    "textMuted": "#9AA5B8",
+    "textFaint": "#6d7687",
+    "accent": "#E2B45C",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3d3526",
+    "success": "#6FD39A",
+    "warning": "#F2C063",
+    "danger": "#F27A7A",
+    "info": "#4AA8FF",
+    "focus": "#E2B45C"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

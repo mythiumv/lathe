@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "kind": "theme",
+      "name": "Brass",
+      "author": "Lathe",
+      "url": "https://raw.githubusercontent.com/mythiumv/lathe/main/gallery/themes/brass.theme.json"
+    }
+  ]
+}
