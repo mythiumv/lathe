@@ -4,9 +4,10 @@ export const category = "power";
 const ULT = "1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e";
 
 export default [
-  t("power.ultimate_plan", "Ultimate Performance power plan", "Adds and activates the hidden Ultimate Performance plan, which keeps the CPU and devices at full readiness. Uses more power; not useful on battery. Revert switches back to your previous plan.",
+  t("power.ultimate_plan", "Ultimate Performance power plan", "Adds and activates the hidden Ultimate Performance plan, which keeps the CPU and devices at full readiness. Uses more power; not useful on battery. Revert switches back to your previous plan and removes the added one.",
     { risk: "moderate", goals: ["gaming"], hw: { chassis: "desktop" }, verified: "powercfg -duplicatescheme of Microsoft's built-in Ultimate Performance scheme e9a42b02-d5df-448d-aa00-03f14749eb61." },
-    [powerPlan(ULT, `if (-not (powercfg /list | Select-String '${ULT}')) { powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 ${ULT} | Out-Null }; `)]),
+    // ULT is Lathe's own GUID for the copy, so deleting it never touches a user's plan.
+    [powerPlan(ULT, `if (-not (powercfg /list | Select-String '${ULT}')) { powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 ${ULT} | Out-Null }; `, `; powercfg /delete ${ULT} | Out-Null`)]),
   t("power.high_performance_plan", "High performance power plan", "Activates the built-in High performance plan. Not available on some modern-standby laptops. Revert switches back to your previous plan.",
     { risk: "moderate", recommended: false }, [powerPlan("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")]),
   t("power.hibernate_off", "Turn off hibernation", "Disables hibernation and deletes hiberfil.sys, freeing disk space equal to a large part of your RAM. Also turns off Fast Startup.",

@@ -9,7 +9,7 @@ This file lists what Lathe does not do, does only partly, or leaves out on purpo
 - **Some policies only work on Pro, Enterprise or Education.** Group Policy values written to the registry are ignored by Home for several settings, mainly Windows Update deferral and some telemetry levels. Their descriptions say so, but Lathe cannot detect the effective policy result.
 - **Overlapping tweaks.** A few tweaks touch related settings (for example "Visual effects: best performance" and "Turn off animations"). Reverting one does not revert the other.
 - **Windows can undo tweaks.** Feature updates sometimes reset settings, re-enable services or reinstall apps. The state column always shows the live value, so a reset shows as "Not applied".
-- **Detection of the boot logo setting** reads `bcdedit` output, which is localized. Detection works on English systems; on others the state may show as "Unknown" while apply and revert still work.
+- **Boot settings detection** (boot logo, boot menu timeout, legacy boot menu, and DEP in the Danger Zone) reads `bcdedit` output, which Windows translates. It is tested on English systems only. On other languages these four may show "Not applied" when they are applied, and the boot timeout revert falls back to 30 seconds instead of your previous value. Apply and revert themselves still work.
 - **Taskbar Widgets button (`TaskbarDa`).** Windows 11 protects this value with the User Choice Protection Driver on recent builds. Lathe uses the supported Widgets policy instead of writing the protected value.
 
 ## Monitor and benchmark

@@ -26,20 +26,23 @@ export const cmd = (apply, revert, detect, extra = {}) => ({ type: "cmd", apply,
 const ACTIVE = "(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme";
 
 /**
- * A power plan setting on the active plan. Reads and detection use the
- * registry (locale independent); writes use powercfg.
+ * A power plan setting on the active plan. The value is read from
+ * `powercfg /q`, which reports the effective value even when the plan still
+ * uses its built-in default (the registry only holds values someone changed).
+ * The labels are translated, so this takes the last two hex numbers in the
+ * output, which are always the AC and then the DC index. Prints nothing when
+ * the setting does not exist on this PC.
  */
 export const powercfg = (sub, setting, value, def, ac = true) => {
   const which = ac ? "ac" : "dc";
-  const idx = ac ? "ACSettingIndex" : "DCSettingIndex";
-  const read = `$s = ${ACTIVE}; (Get-ItemProperty "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\${sub}\\${setting}" -ErrorAction SilentlyContinue).${idx}`;
+  const read = `$h = [regex]::Matches((powercfg /q scheme_current ${sub} ${setting} | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - ${ac ? 2 : 1}].Groups[1].Value, 16) }`;
   const set = (x) => `powercfg /set${which}valueindex scheme_current ${sub} ${setting} ${x}; powercfg /setactive scheme_current`;
   return cmd(set(value), set("{prev}"), `$(${read}) -eq ${value}`, { capture: read, default: String(def) });
 };
 
 /** Switch the active power plan, remembering the previous one. */
-export const powerPlan = (guid, prepare = "") =>
-  cmd(`${prepare}powercfg /setactive ${guid}`, "powercfg /setactive {prev}", `(${ACTIVE}) -eq '${guid}'`, {
+export const powerPlan = (guid, prepare = "", cleanup = "") =>
+  cmd(`${prepare}powercfg /setactive ${guid}`, `powercfg /setactive {prev}${cleanup}`, `(${ACTIVE}) -eq '${guid}'`, {
     capture: ACTIVE,
     default: "381b4222-f694-41f0-9685-ff5bb260df2e",
   });

@@ -4222,8 +4222,8 @@
     "type": "cmd",
     "apply": "powercfg /setdcvalueindex scheme_current 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setdcvalueindex scheme_current 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\19cbb8fa-5279-450e-9fac-8a3d5fedd0c1\\12bbebe6-58d6-4636-95bb-3217ef867c1a\" -ErrorAction SilentlyContinue).DCSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\19cbb8fa-5279-450e-9fac-8a3d5fedd0c1\\12bbebe6-58d6-4636-95bb-3217ef867c1a\" -ErrorAction SilentlyContinue).DCSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }",
     "default": "2"
    }
   ],
@@ -4255,8 +4255,8 @@
     "type": "cmd",
     "apply": "powercfg /setdcvalueindex scheme_current de830923-a562-41af-a086-e3a2c1bad002 e69653ca-cf7f-4f05-aa73-cb833fa90ad4 30; powercfg /setactive scheme_current",
     "revert": "powercfg /setdcvalueindex scheme_current de830923-a562-41af-a086-e3a2c1bad002 e69653ca-cf7f-4f05-aa73-cb833fa90ad4 {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\de830923-a562-41af-a086-e3a2c1bad002\\e69653ca-cf7f-4f05-aa73-cb833fa90ad4\" -ErrorAction SilentlyContinue).DCSettingIndex) -eq 30",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\de830923-a562-41af-a086-e3a2c1bad002\\e69653ca-cf7f-4f05-aa73-cb833fa90ad4\" -ErrorAction SilentlyContinue).DCSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current de830923-a562-41af-a086-e3a2c1bad002 e69653ca-cf7f-4f05-aa73-cb833fa90ad4 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }) -eq 30",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current de830923-a562-41af-a086-e3a2c1bad002 e69653ca-cf7f-4f05-aa73-cb833fa90ad4 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }",
     "default": "20"
    }
   ],
@@ -4285,8 +4285,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\4f971e89-eebd-4455-a8de-9e59040e7347\\5ca83367-6e45-459f-a27b-476b1d01c936\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\4f971e89-eebd-4455-a8de-9e59040e7347\\5ca83367-6e45-459f-a27b-476b1d01c936\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1"
    }
   ],
@@ -4318,8 +4318,8 @@
     "type": "cmd",
     "apply": "powercfg /setdcvalueindex scheme_current fea3413e-7e05-4911-9a71-700331f1c294 f15576e8-98b7-4186-b944-eafa664402d9 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setdcvalueindex scheme_current fea3413e-7e05-4911-9a71-700331f1c294 f15576e8-98b7-4186-b944-eafa664402d9 {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\fea3413e-7e05-4911-9a71-700331f1c294\\f15576e8-98b7-4186-b944-eafa664402d9\" -ErrorAction SilentlyContinue).DCSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\fea3413e-7e05-4911-9a71-700331f1c294\\f15576e8-98b7-4186-b944-eafa664402d9\" -ErrorAction SilentlyContinue).DCSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current fea3413e-7e05-4911-9a71-700331f1c294 f15576e8-98b7-4186-b944-eafa664402d9 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current fea3413e-7e05-4911-9a71-700331f1c294 f15576e8-98b7-4186-b944-eafa664402d9 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }",
     "default": "1"
    }
   ],
@@ -4348,8 +4348,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\29f6c1db-86da-48c5-9fdb-f2b67b1f44da\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\29f6c1db-86da-48c5-9fdb-f2b67b1f44da\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1800"
    }
   ],
@@ -4378,8 +4378,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 94ac6d29-73ce-41a6-809f-6363ba21b47e 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 94ac6d29-73ce-41a6-809f-6363ba21b47e {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\94ac6d29-73ce-41a6-809f-6363ba21b47e\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\94ac6d29-73ce-41a6-809f-6363ba21b47e\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 94ac6d29-73ce-41a6-809f-6363ba21b47e | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 94ac6d29-73ce-41a6-809f-6363ba21b47e | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1"
    }
   ],
@@ -5749,32 +5749,6 @@
    },
    {
     "type": "reg",
-    "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
-    "name": "MinAnimate",
-    "set": {
-     "kind": "sz",
-     "value": "0"
-    },
-    "default": {
-     "kind": "sz",
-     "value": "1"
-    }
-   },
-   {
-    "type": "reg",
-    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-    "name": "TaskbarAnimations",
-    "set": {
-     "kind": "dword",
-     "value": 0
-    },
-    "default": {
-     "kind": "dword",
-     "value": 1
-    }
-   },
-   {
-    "type": "reg",
     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
     "name": "ListviewShadow",
     "set": {
@@ -6242,7 +6216,7 @@
    {
     "type": "cmd",
     "apply": "if (-not (powercfg /list | Select-String '1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e')) { powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e | Out-Null }; powercfg /setactive 1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e",
-    "revert": "powercfg /setactive {prev}",
+    "revert": "powercfg /setactive {prev}; powercfg /delete 1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e | Out-Null",
     "detect": "((Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme) -eq '1d1e5a5e-0b4c-4f6e-9f2a-6c1a7a1e1a7e'",
     "capture": "(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme",
     "default": "381b4222-f694-41f0-9685-ff5bb260df2e"
@@ -6327,8 +6301,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\2a737441-1930-4402-8d77-b2bebba308a3\\48e6b7a6-50f5-4782-a5d4-53bb8f07e226\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\2a737441-1930-4402-8d77-b2bebba308a3\\48e6b7a6-50f5-4782-a5d4-53bb8f07e226\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1"
    }
   ],
@@ -6355,8 +6329,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c 100; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\54533251-82be-4824-96c1-47b60b740d00\\893dee8e-2bef-41e0-89c6-b55d0929964c\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 100",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\54533251-82be-4824-96c1-47b60b740d00\\893dee8e-2bef-41e0-89c6-b55d0929964c\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 100",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 54533251-82be-4824-96c1-47b60b740d00 893dee8e-2bef-41e0-89c6-b55d0929964c | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "5"
    }
   ],
@@ -6386,8 +6360,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\238c9fa8-0aad-41ed-83f4-97be242c8f20\\bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 238c9fa8-0aad-41ed-83f4-97be242c8f20 bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1"
    }
   ],
@@ -6478,8 +6452,8 @@
     "type": "cmd",
     "apply": "powercfg /setdcvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec 99; powercfg /setactive scheme_current",
     "revert": "powercfg /setdcvalueindex scheme_current 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\54533251-82be-4824-96c1-47b60b740d00\\bc5038f7-23e0-4960-96da-33abaf5935ec\" -ErrorAction SilentlyContinue).DCSettingIndex) -eq 99",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\54533251-82be-4824-96c1-47b60b740d00\\bc5038f7-23e0-4960-96da-33abaf5935ec\" -ErrorAction SilentlyContinue).DCSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }) -eq 99",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 1].Groups[1].Value, 16) }",
     "default": "100"
    }
   ],
@@ -6508,8 +6482,8 @@
     "type": "cmd",
     "apply": "powercfg /setacvalueindex scheme_current 0012ee47-9041-4b5d-9b77-535fba8b1442 6738e2c4-e8a5-4a42-b16a-e040e769756e 0; powercfg /setactive scheme_current",
     "revert": "powercfg /setacvalueindex scheme_current 0012ee47-9041-4b5d-9b77-535fba8b1442 6738e2c4-e8a5-4a42-b16a-e040e769756e {prev}; powercfg /setactive scheme_current",
-    "detect": "$($s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\0012ee47-9041-4b5d-9b77-535fba8b1442\\6738e2c4-e8a5-4a42-b16a-e040e769756e\" -ErrorAction SilentlyContinue).ACSettingIndex) -eq 0",
-    "capture": "$s = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme; (Get-ItemProperty \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\$s\\0012ee47-9041-4b5d-9b77-535fba8b1442\\6738e2c4-e8a5-4a42-b16a-e040e769756e\" -ErrorAction SilentlyContinue).ACSettingIndex",
+    "detect": "$($h = [regex]::Matches((powercfg /q scheme_current 0012ee47-9041-4b5d-9b77-535fba8b1442 6738e2c4-e8a5-4a42-b16a-e040e769756e | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }) -eq 0",
+    "capture": "$h = [regex]::Matches((powercfg /q scheme_current 0012ee47-9041-4b5d-9b77-535fba8b1442 6738e2c4-e8a5-4a42-b16a-e040e769756e | Out-String), '0x([0-9a-fA-F]{8})'); if ($h.Count -ge 2) { [Convert]::ToUInt32($h[$h.Count - 2].Groups[1].Value, 16) }",
     "default": "1200"
    }
   ],
