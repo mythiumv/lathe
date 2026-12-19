@@ -1,6 +1,6 @@
 [package]
 name = "lathe"
-version = "0.1.1"
+version = "0.1.2"
 description = "Reversible Windows tweaking, debloating and optimization"
 authors = ["Lathe contributors"]
 license = "MIT"

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 ### Fixed
 - Reverting after applying both "Visual effects: best performance" and "Turn off window animations" left animations off. The two tweaks no longer share settings, and a test prevents any overlap.
