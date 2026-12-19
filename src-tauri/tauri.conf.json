@@ -42,7 +42,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "REPLACE_WITH_UPDATER_PUBLIC_KEY",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY4RTA3MTlEN0IxMTJDREYKUldUZkxCRjduWEhnYURvbkFFU1drbGYvT1hIY0NIeDV2bGhBTXN1c0hmcVZYNWNKWEJKZnBIdlQK",
       "endpoints": ["https://github.com/lathe-app/lathe/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }

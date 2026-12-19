@@ -217,3 +217,10 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   .shell:not([data-sidebar="top"]) .search-btn span, .shell:not([data-sidebar="top"]) .search-btn kbd { display: none; }
   .page { padding: calc(var(--s) * 6) calc(var(--s) * 5) calc(var(--s) * 28); }
 }
+
+/* Press feedback: a quick squash with a springy release. Off when motion is off or reduced. */
+:root:not([data-still="true"]) :is(.btn, .chip, .theme-card, .goal, .nav-item) {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms, border-color 160ms, color 160ms;
+}
+:root:not([data-still="true"]) :is(.btn, .chip, .nav-item):active:not(:disabled) { transform: scale(0.96); transition-duration: 90ms; }
+:root:not([data-still="true"]) :is(.theme-card, .goal):active { transform: scale(0.985); transition-duration: 90ms; }

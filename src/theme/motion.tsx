@@ -1,5 +1,5 @@
 import { MotionConfig, type Transition } from "motion/react";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { MotionProfile } from "./types";
 
 export type AnimationSetting = "on" | "off" | "system";
@@ -29,6 +29,10 @@ export function MotionProvider({ profile, setting, children }: { profile: Motion
     const page: Transition = still ? { duration: 0 } : { ...spring, stiffness: (spring as { stiffness: number }).stiffness * 0.7 };
     return { profile, still, spring, page };
   }, [profile, setting]);
+  // CSS micro-interactions (press feedback) key off this flag.
+  useEffect(() => {
+    document.documentElement.dataset.still = String(value.still);
+  }, [value.still]);
   return (
     <MotionCtx.Provider value={value}>
       <MotionConfig transition={value.spring} reducedMotion={value.still ? "always" : "never"}>
