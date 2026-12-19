@@ -11,6 +11,7 @@
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Fixed
+- With navigation at the top or in the dock, the mouse wheel scrolls the bar sideways, and the current page's tab scrolls into view. Before, items past the window edge could not be reached with a mouse.
 - Drop-down menus now use the theme's colours, border and shape, instead of the plain Windows menu.
 - Text fields and drop-downs are the same height as buttons.
 - Danger buttons change colour on hover, like other buttons.

@@ -52,9 +52,28 @@ export function Sidebar() {
   }, [tweaks, states]);
   const statesReady = useApp((s) => s.statesReady);
   const is = (n: PageName, arg?: string) => page.name === n && (arg === undefined || page.arg === arg);
+  const navRef = useRef<HTMLElement>(null);
+  // In horizontal layouts (top tabs, dock) scrollbars are hidden, so the mouse wheel scrolls the bar sideways.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const onWheel = (e: WheelEvent) => {
+      const cs = getComputedStyle(nav);
+      if (cs.flexDirection !== "row" || nav.scrollWidth <= nav.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      nav.scrollBy({ left: cs.direction === "rtl" ? -e.deltaY : e.deltaY });
+    };
+    nav.addEventListener("wheel", onWheel, { passive: false });
+    return () => nav.removeEventListener("wheel", onWheel);
+  }, []);
+  // Keep the current page's tab visible in a horizontal bar.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (nav && getComputedStyle(nav).flexDirection === "row") nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [page.name, page.arg]);
   return (
     <>
-    <nav className="sidebar" aria-label="Main">
+    <nav className="sidebar" aria-label="Main" ref={navRef}>
       <div className="brand" data-tauri-drag-region>
         <img src="/icon.svg" alt="" />
         <span>{t("app.name")}</span>
