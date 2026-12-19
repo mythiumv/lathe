@@ -96,9 +96,9 @@ fn webview_missing() {
     };
     const URL: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
     let text = format!(
-        "Lathe needs the Microsoft Edge WebView2 Runtime to draw its window, and it is not installed on this PC.\n\n\
+        "Lathe needs the Microsoft Edge WebView2 Runtime to draw its window. It is either not installed on this PC or damaged (Windows may still list it as installed after its files were removed).\n\n\
          1. Choose Yes to open the download page.\n\
-         2. Download the \"Evergreen Bootstrapper\" and run it.\n\
+         2. Download the \"Evergreen Standalone Installer\" (x64) and run it as administrator.\n\
          3. Start Lathe again.\n\n\
          The installer version of Lathe installs the runtime automatically.\n\n{URL}"
     );
