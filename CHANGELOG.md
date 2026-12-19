@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Reverting after applying both "Visual effects: best performance" and "Turn off window animations" left animations off. The two tweaks no longer share settings, and a test prevents any overlap.
+- Power plan tweaks now record the setting's real previous value, even when the plan still uses Windows defaults. Before, revert could set a generic default instead (for example 5% minimum processor state where the PC had 0%).
+- Reverting the Ultimate Performance plan also removes the plan Lathe added.
+- Applying a preset from the command line no longer overwrites the saved original state of tweaks that were already applied.
+- If Lathe cannot save the previous state of a change (for example, a full disk), it undoes the change and reports it.
+- An unreadable state file is kept as `state.unreadable-<time>.json` instead of being replaced.
+- Cleanup refuses folders that are not real cache or temp folders, even if environment variables such as TEMP point somewhere else.
+
+### Accessibility
+- Faint text and status colours meet WCAG AA contrast (4.5:1) in all 33 themes.
+- Skip to content link; the command palette closes on Escape and returns focus.
+- Tweak rows and theme cards no longer nest buttons; Settings controls have labels.
+- High Contrast themes show the Home dial clearly.
+
+
 ## 0.1.1
 
 - The sidebar search button now reads "Search" and keeps the Ctrl K shortcut on one line. Before, both wrapped onto two lines at the default sidebar width.
