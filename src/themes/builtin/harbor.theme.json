@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "harbor",
+  "name": "Harbor",
+  "mode": "light",
+  "colors": {
+    "bg": "#EEF3F7",
+    "layer": "#F5F8FB",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f4f4",
+    "border": "#D6E0EA",
+    "borderStrong": "#a4afb9",
+    "text": "#0F1B26",
+    "textMuted": "#4E6070",
+    "textFaint": "#626e78",
+    "accent": "#0B72C9",
+    "accentText": "#ffffff",
+    "accentSoft": "#ddebf7",
+    "success": "#1c794d",
+    "warning": "#8f5c03",
+    "danger": "#C7343A",
+    "info": "#0b6bbc",
+    "focus": "#0B72C9"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 18,
+    "xl": 24
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "system",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "dock"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

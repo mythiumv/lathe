@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "blueprint",
+  "name": "Blueprint",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B2340",
+    "layer": "#0B2340",
+    "surface": "#0F2B4D",
+    "surfaceHover": "#1c3758",
+    "border": "#2A4D78",
+    "borderStrong": "#59769a",
+    "text": "#E6F0FF",
+    "textMuted": "#9DB6D8",
+    "textFaint": "#7e96b4",
+    "accent": "#FFD166",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3a4952",
+    "success": "#7FE0A8",
+    "warning": "#FFD166",
+    "danger": "#FF8A8A",
+    "info": "#8CC8FF",
+    "focus": "#FFD166"
+  },
+  "radius": {
+    "sm": 0,
+    "md": 2,
+    "lg": 2,
+    "xl": 4
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "mono",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "flat"
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

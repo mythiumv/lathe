@@ -29,7 +29,7 @@ function Swatch({ theme }: { theme: Theme }) {
       </div>
       <div className="sw-main">
         {bar("45%", c.text, 6)}
-        {theme.layout.shell === "tiles" ? (
+        {theme.layout.shell === "tiles" || theme.layout.shell === "dock" ? (
           <div className="sw-tiles">
             {[c.accent, c.info, c.success, c.warning, c.danger, c.accent].map((x, i) => (
               <div key={i} style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: r }}><span style={{ background: x }} /></div>
@@ -163,7 +163,11 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
 
 const FEATURED = ["lathe", "fluid", "fluid-night", "lathe-light"];
 /** Layout label key: tiles first, then top navigation, then the shell style. */
-const layoutKey = (th: Theme) => (th.layout.shell === "tiles" ? "tiles" : th.layout.sidebar === "top" ? "top" : (th.layout.shell ?? "classic"));
+const layoutKey = (th: Theme) => {
+  const shell = th.layout.shell ?? "classic";
+  if (shell === "tiles" || shell === "dock" || shell === "flat") return shell;
+  return th.layout.sidebar === "top" ? "top" : shell;
+};
 const changesLayout = (th: Theme) => layoutKey(th) !== "classic" || th.layout.sidebar === "right";
 
 interface GalleryItem { kind: "theme" | "preset"; name: string; author?: string; url: string }

@@ -287,6 +287,8 @@
   "themes.layout.rail": "Symbolleiste",
   "themes.layout.tiles": "Kacheln",
   "themes.layout.top": "Tabs oben",
+  "themes.layout.dock": "Dock",
+  "themes.layout.flat": "flach",
   "themes.custom": "Deine Designs",
   "themes.use": "Verwenden",
   "themes.active": "Aktiv",

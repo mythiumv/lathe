@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "cobalt",
+  "name": "Cobalt",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0A1428",
+    "layer": "#0D1931",
+    "surface": "#12203D",
+    "surfaceHover": "#1f2c49",
+    "border": "#22355E",
+    "borderStrong": "#536386",
+    "text": "#E7EEFF",
+    "textMuted": "#9CB0D9",
+    "textFaint": "#7f8fb0",
+    "accent": "#4D8DFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#1d3460",
+    "success": "#4FD1A5",
+    "warning": "#F5C45A",
+    "danger": "#FF7B7B",
+    "info": "#7CC4FF",
+    "focus": "#4D8DFF"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "right",
+    "sidebarWidth": 248,
+    "shell": "rail"
+  },
+  "motion": {
+    "stiffness": 600,
+    "damping": 42,
+    "mass": 0.7,
+    "durationScale": 0.7,
+    "stagger": 0.015,
+    "transition": "scale",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

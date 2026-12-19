@@ -21,7 +21,7 @@ const TOOLS: { name: PageName; icon: typeof Home; key: string }[] = [
 
 function NavItem({ page, icon: Icon, label, count, current, danger }: { page: Page; icon: typeof Home; label: string; count?: [number, number]; current: boolean; danger?: boolean }) {
   return (
-    <button className={`nav-item${danger ? " danger" : ""}`} aria-current={current ? "page" : undefined} onClick={() => navigate(page)}>
+    <button className={`nav-item${danger ? " danger" : ""}`} title={label} aria-current={current ? "page" : undefined} onClick={() => navigate(page)}>
       {current && <motion.span layoutId="nav-pill" className="pill" />}
       <Icon size={18} />
       <span className="nav-label">{label}</span>
@@ -59,7 +59,7 @@ export function Sidebar() {
         <img src="/icon.svg" alt="" />
         <span>{t("app.name")}</span>
       </div>
-      <button className="search-btn" onClick={() => setState({ paletteOpen: true })}>
+      <button className="search-btn" title={t("nav.search")} onClick={() => setState({ paletteOpen: true })}>
         <Search size={16} />
         <span>{t("nav.search")}</span>
         <kbd>Ctrl K</kbd>
@@ -68,7 +68,7 @@ export function Sidebar() {
         <NavItem page={{ name: "home" }} icon={Home} label={t("nav.home")} current={is("home")} />
         <NavItem page={{ name: "wizard" }} icon={Sparkles} label={t("nav.wizard")} current={is("wizard")} />
       </div>
-      <div className="nav-group">
+      <div className="nav-group nav-tweaks">
         <div className="nav-group-label">{t("nav.tweaks")}</div>
         {CATEGORIES.filter((c) => counts[c.id]).map((c) => (
           <NavItem key={c.id} page={{ name: "category", arg: c.id }} icon={c.icon} label={t(`cat.${c.id}`)} count={statesReady ? (counts[c.id] as [number, number]) : undefined} current={is("category", c.id)} />

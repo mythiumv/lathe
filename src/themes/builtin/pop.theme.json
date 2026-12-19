@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "pop",
+  "name": "Pop",
+  "mode": "light",
+  "colors": {
+    "bg": "#FFF7EC",
+    "layer": "#FFFBF4",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f4f3f3",
+    "border": "#F1DFC6",
+    "borderStrong": "#bdad98",
+    "text": "#1F160C",
+    "textMuted": "#6B573F",
+    "textFaint": "#7b6f61",
+    "accent": "#C92F35",
+    "accentText": "#ffffff",
+    "accentSoft": "#f7e2e3",
+    "success": "#2d7844",
+    "warning": "#9A5B00",
+    "danger": "#C7343A",
+    "info": "#2563C9",
+    "focus": "#C92F35"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 18,
+    "lg": 24,
+    "xl": 30
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "dock"
+  },
+  "motion": {
+    "stiffness": 600,
+    "damping": 42,
+    "mass": 0.7,
+    "durationScale": 0.7,
+    "stagger": 0.015,
+    "transition": "scale",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

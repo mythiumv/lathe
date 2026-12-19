@@ -6,6 +6,8 @@
 - Themes can change the layout, not only the colours. Layout styles: classic, floating sidebar, icon rail (widens on hover), and tiles (Home shows categories as large tiles). Top navigation has pill tabs and a narrower page. Set it in the theme editor under Layout style.
 - Picking a theme now applies its layout. Navigation position in Settings can still override it afterwards.
 - 24 themes: One Dark, Deep Ocean, Ember, Slate, Midnight Violet, Monochrome Dark, Sakura, Mint, Sand and Monochrome Light, plus layout themes Aqua Glass, Graphite and Lagoon (floating), Studio (floating, right), Southpaw (right sidebar), Bloom, Bloom Night, Citrus and Arcade (tiles), Carbon, Linen and Ink (icon rail), Horizon (top tabs) and Aurora (top tabs, floating).
+- Two more layout styles: dock (a floating icon bar at the bottom, with category tiles on Home) and flat (no cards; sections separated by rules, with large headings). Themes: Harbor, Orbit and Pop (dock), Editorial, Noir and Blueprint (flat), Matcha (tiles), Cobalt (icon rail, right), Copper (floating) and Glacier (top tabs, floating).
+- Icon-only navigation keeps each item's name for screen readers and shows it as a tooltip.
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Fixed

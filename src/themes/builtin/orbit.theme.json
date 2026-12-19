@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "orbit",
+  "name": "Orbit",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0A0B10",
+    "layer": "#0E1016",
+    "surface": "#15171F",
+    "surfaceHover": "#22242c",
+    "border": "#262A36",
+    "borderStrong": "#585c66",
+    "text": "#EEF0F6",
+    "textMuted": "#A0A6B8",
+    "textFaint": "#828794",
+    "accent": "#8B7BFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#2a2947",
+    "success": "#5ED6A0",
+    "warning": "#F3C86A",
+    "danger": "#FF7088",
+    "info": "#64B5FF",
+    "focus": "#8B7BFF"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 18,
+    "xl": 24
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "glow",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "dock"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

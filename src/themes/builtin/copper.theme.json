@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "copper",
+  "name": "Copper",
+  "mode": "dark",
+  "colors": {
+    "bg": "#17120F",
+    "layer": "#1D1713",
+    "surface": "#251D18",
+    "surfaceHover": "#322924",
+    "border": "#3D3029",
+    "borderStrong": "#6b5f58",
+    "text": "#F6ECE4",
+    "textMuted": "#C2AB9B",
+    "textFaint": "#9c8a80",
+    "accent": "#E08A4F",
+    "accentText": "#0b0d12",
+    "accentSoft": "#473122",
+    "success": "#8CCB6E",
+    "warning": "#F0BE4C",
+    "danger": "#FF6B62",
+    "info": "#7DB7F0",
+    "focus": "#E08A4F"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 24,
+  "transparency": 0.6,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "mica",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "floating"
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

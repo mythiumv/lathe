@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "noir",
+  "name": "Noir",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0C0C0C",
+    "layer": "#0C0C0C",
+    "surface": "#141414",
+    "surfaceHover": "#212121",
+    "border": "#2A2A2A",
+    "borderStrong": "#5c5c5b",
+    "text": "#F3F1EC",
+    "textMuted": "#A9A69E",
+    "textFaint": "#888681",
+    "accent": "#E8C872",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3a3425",
+    "success": "#8FD19E",
+    "warning": "#E8C872",
+    "danger": "#F08080",
+    "info": "#9EC3E6",
+    "focus": "#E8C872"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 4,
+    "xl": 6
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "serif",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "flat"
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

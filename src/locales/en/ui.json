@@ -287,6 +287,8 @@
   "themes.layout.rail": "icon rail",
   "themes.layout.tiles": "tiles",
   "themes.layout.top": "top tabs",
+  "themes.layout.dock": "dock",
+  "themes.layout.flat": "flat",
   "themes.custom": "Your themes",
   "themes.use": "Use",
   "themes.active": "In use",

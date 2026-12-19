@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "editorial",
+  "name": "Editorial",
+  "mode": "light",
+  "colors": {
+    "bg": "#FAFAF7",
+    "layer": "#FAFAF7",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f3f3",
+    "border": "#E3E1DA",
+    "borderStrong": "#afaea8",
+    "text": "#141412",
+    "textMuted": "#5C5B55",
+    "textFaint": "#70706d",
+    "accent": "#B4232A",
+    "accentText": "#ffffff",
+    "accentSoft": "#f5e0e1",
+    "success": "#2E7D4F",
+    "warning": "#8A6100",
+    "danger": "#B4232A",
+    "info": "#2B5C8A",
+    "focus": "#B4232A"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 4,
+    "xl": 6
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "serif",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "flat"
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

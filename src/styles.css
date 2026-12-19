@@ -429,27 +429,28 @@ main.page:focus { outline: none; }
 .shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar { position: relative; z-index: 40; width: 72px; transition: width 160ms ease, box-shadow 160ms ease; }
 .shell[data-shell="rail"][data-sidebar="right"] .sidebar { justify-self: end; }
 .shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:is(:hover, :has(:focus-visible)) { width: var(--sidebar-w); box-shadow: var(--shadow-2); background: var(--c-layer); }
-.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-label, .nav-count, .nav-group-label, .brand span, .search-btn span, .search-btn kbd) { display: none; }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-count, .nav-group-label, .brand span, .search-btn kbd) { display: none; }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-label, .search-btn span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .shell[data-shell="rail"] .sidebar-resizer { display: none; }
 :root[data-still="true"] .shell[data-shell="rail"] .sidebar { transition: none; }
 
 /* Tiles: Home shows categories as large colour tiles instead of the dial. */
-.shell[data-shell="tiles"] .panel.hero { display: block; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
-.shell[data-shell="tiles"] .hero :is(.dial, .dial-hint) { display: none; }
-.shell[data-shell="tiles"] .cat-rows { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: calc(var(--s) * 3); }
-.shell[data-shell="tiles"] .cat-row {
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .panel.hero { display: block; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .hero :is(.dial, .dial-hint) { display: none; }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-rows { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: calc(var(--s) * 3); }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-row {
   grid-template-columns: 1fr auto; grid-template-rows: auto auto; row-gap: calc(var(--s) * 4); margin: 0; padding: calc(var(--s) * 4);
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-xl); color: var(--c-text); font-size: 0.92rem; font-weight: 600;
 }
-.shell[data-shell="tiles"] .cat-row:hover, .shell[data-shell="tiles"] .cat-row:focus-visible { background: var(--c-surface-hover); border-color: var(--c-border-strong); }
-.shell[data-shell="tiles"] .cat-icon {
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-row:hover, .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-row:focus-visible { background: var(--c-surface-hover); border-color: var(--c-border-strong); }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-icon {
   grid-column: 1; grid-row: 1; justify-self: start; width: 44px; height: 44px; border-radius: var(--r-lg); align-items: center; justify-content: center;
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
-.shell[data-shell="tiles"] .cat-icon svg { width: 22px; height: 22px; }
-.shell[data-shell="tiles"] .cat-count { grid-column: 2; grid-row: 1; align-self: start; font-size: 0.86rem; }
-.shell[data-shell="tiles"] .cat-name { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
-@media (max-width: 960px) { .shell[data-shell="tiles"] .cat-rows { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-icon svg { width: 22px; height: 22px; }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-count { grid-column: 2; grid-row: 1; align-self: start; font-size: 0.86rem; }
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-name { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+@media (max-width: 960px) { .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-rows { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 
 /* Top navigation: pill tabs and a narrower, centred page. */
 .shell[data-sidebar="top"] .page { max-width: 1080px; }
@@ -458,3 +459,42 @@ main.page:focus { outline: none; }
 .shell[data-sidebar="top"] .nav-item .pill { border-radius: 999px; }
 .shell[data-sidebar="top"] .brand { margin: 0; padding: 0 calc(var(--s) * 3) 0 calc(var(--s) * 1); }
 .shell[data-sidebar="top"] .search-btn { width: auto; flex: none; }
+
+/* Dock: a floating icon bar at the bottom; categories are reached from the tile home screen. */
+.shell[data-shell="dock"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.shell[data-shell="dock"] .sidebar {
+  position: fixed; z-index: 40; bottom: calc(var(--s) * 3.5); left: 50%; transform: translateX(-50%); max-width: calc(100% - 28px);
+  flex-direction: row; align-items: center; gap: 2px; padding: 6px; overflow-x: auto; overflow-y: hidden;
+  border: 1px solid var(--c-border); border-radius: calc(var(--r-xl) + 6px); box-shadow: var(--shadow-2);
+  background: color-mix(in srgb, var(--c-surface) calc(var(--surface-alpha) * 100%), transparent);
+}
+[dir="rtl"] .shell[data-shell="dock"] .sidebar { transform: translateX(50%); left: auto; right: 50%; }
+.shell[data-shell="dock"] .nav-group { flex-direction: row; margin: 0; gap: 2px; }
+.shell[data-shell="dock"] .nav-group + .nav-group, .shell[data-shell="dock"] .search-btn + .nav-group { padding-inline-start: 6px; margin-inline-start: 4px; border-inline-start: 1px solid var(--c-border); }
+.shell[data-shell="dock"] :is(.brand, .nav-group-label, .nav-count, .nav-spacer, .search-btn kbd, .sidebar-resizer) { display: none; }
+.shell[data-shell="dock"] .nav-tweaks .nav-item:not(.danger) { display: none; }
+.shell[data-shell="dock"] .nav-item, .shell[data-shell="dock"] .search-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; background: transparent; border-radius: var(--r-lg); flex: none; }
+.shell[data-shell="dock"] .nav-item .pill { border-radius: var(--r-lg); }
+.shell[data-shell="dock"] .nav-item .lucide, .shell[data-shell="dock"] .search-btn .lucide { width: 21px; height: 21px; }
+.shell[data-shell="dock"] .search-btn:hover { background: var(--c-surface-hover); }
+.shell[data-shell="dock"] :is(.nav-label, .search-btn span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shell[data-shell="dock"] .tray { bottom: calc(var(--s) * 3.5 + 72px); }
+.shell[data-shell="dock"] .page { max-width: 1080px; }
+
+/* Flat: no cards; sections sit on the page, separated by rules, with large headings. */
+.shell[data-shell="flat"] .sidebar { background: transparent; backdrop-filter: none; }
+.shell[data-shell="flat"] .panel { background: transparent; backdrop-filter: none; box-shadow: none; border: 0; border-top: 1px solid var(--c-border); border-radius: 0; padding-inline: 0; }
+.shell[data-shell="flat"] .panel.flush { border-bottom: 1px solid var(--c-border); }
+.shell[data-shell="flat"] h1 { font-size: 2.6rem; letter-spacing: -0.035em; }
+.shell[data-shell="flat"] .page { max-width: 1000px; }
+.shell[data-shell="flat"] .nav-item[aria-current="page"] .pill { background: transparent; box-shadow: inset 3px 0 0 var(--c-accent); border-radius: 0; }
+[dir="rtl"] .shell[data-shell="flat"] .nav-item[aria-current="page"] .pill { box-shadow: inset -3px 0 0 var(--c-accent); }
+.shell[data-shell="flat"][data-sidebar="top"] .nav-item[aria-current="page"] .pill { box-shadow: inset 0 -2px 0 var(--c-accent); }
+
+/* Swatches for dock and flat. */
+.theme-swatch[data-shell="dock"] { grid-template-columns: 1fr; position: relative; }
+.theme-swatch[data-shell="dock"] .sw-side { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 46%; height: 12px; padding: 0 6px; flex-direction: row; align-items: center; gap: 4px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.theme-swatch[data-shell="dock"] .sw-side > * { width: 14% !important; height: 4px !important; margin: 0 !important; }
+.theme-swatch[data-shell="dock"] .sw-main { padding: 7px 16% 20px; }
+.theme-swatch[data-shell="flat"] .sw-side { border-inline-end: 0 !important; background: transparent !important; }
+.theme-swatch[data-shell="flat"] .sw-panel { background: transparent !important; border-width: 1px 0 0 !important; border-radius: 0 !important; }

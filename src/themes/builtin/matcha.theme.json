@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "matcha",
+  "name": "Matcha",
+  "mode": "light",
+  "colors": {
+    "bg": "#EFF3E8",
+    "layer": "#F5F8F0",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f4f3",
+    "border": "#D9E2CC",
+    "borderStrong": "#a9b29d",
+    "text": "#18200F",
+    "textMuted": "#536046",
+    "textFaint": "#666f5e",
+    "accent": "#4F7A28",
+    "accentText": "#ffffff",
+    "accentSoft": "#e6ece1",
+    "success": "#2c762f",
+    "warning": "#8F5E00",
+    "danger": "#B53A2E",
+    "info": "#2B6CB0",
+    "focus": "#4F7A28"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "tiles"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

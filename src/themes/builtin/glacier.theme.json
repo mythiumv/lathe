@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "glacier",
+  "name": "Glacier",
+  "mode": "light",
+  "colors": {
+    "bg": "#EAF2F6",
+    "layer": "#F2F7FA",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f4f4",
+    "border": "#D3E2EA",
+    "borderStrong": "#a1b0b9",
+    "text": "#0C1B24",
+    "textMuted": "#4A6472",
+    "textFaint": "#586871",
+    "accent": "#0E7C9B",
+    "accentText": "#ffffff",
+    "accentSoft": "#ddedf1",
+    "success": "#1c794c",
+    "warning": "#8f5c03",
+    "danger": "#C7343A",
+    "info": "#2B6CB0",
+    "focus": "#0E7C9B"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 26
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 30,
+  "transparency": 0.7,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "acrylic",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "floating"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

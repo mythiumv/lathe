@@ -15,9 +15,9 @@ export type Transition = "fade" | "slide" | "scale" | "morph";
 export type ReducedMotion = "system" | "always" | "never";
 export type Backdrop = "none" | "mica" | "acrylic";
 export type SidebarPos = "left" | "right" | "top";
-/** Window layout: classic panel, floating inset sidebar, collapsed icon rail, or tile-based home. */
-export type ShellStyle = "classic" | "floating" | "rail" | "tiles";
-export const SHELL_STYLES: ShellStyle[] = ["classic", "floating", "rail", "tiles"];
+/** Window layout: classic panel, floating inset sidebar, collapsed icon rail, tile-based home, bottom dock, or flat borderless pages. */
+export type ShellStyle = "classic" | "floating" | "rail" | "tiles" | "dock" | "flat";
+export const SHELL_STYLES: ShellStyle[] = ["classic", "floating", "rail", "tiles", "dock", "flat"];
 
 export interface MotionProfile {
   stiffness: number;
