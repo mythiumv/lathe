@@ -321,3 +321,72 @@ fn audit_live() {
         println!("{:<45} {:?}", t.id, detect(&ops, &t, false));
     }
 }
+
+mod store_records {
+    use super::*;
+    use crate::store::Store;
+
+    fn temp_dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("lathe-test-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn value_tweak() -> Tweak {
+        tweak(vec![reg(Some(RegValue::Dword(1)))])
+    }
+
+    #[test]
+    fn reapplying_keeps_the_original_snapshot() {
+        let dir = temp_dir("reapply");
+        let store = Store::open(dir.clone(), false);
+        let ops = MockOps::new().with_value(P, "V", RegValue::Dword(7));
+        let t = value_tweak();
+        store.apply_tweak(&ops, &t).unwrap();
+        store.apply_tweak(&ops, &t).unwrap(); // the CLI used to overwrite the record here
+        revert(
+            &ops,
+            &t,
+            store.record("test").as_ref().map(|r| r.prev.as_slice()),
+        )
+        .unwrap();
+        assert_eq!(ops.reg_get(P, "V").unwrap(), Some(RegValue::Dword(7)));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_failed_save_undoes_the_change() {
+        let dir = temp_dir("savefail");
+        let store = Store::open(dir.clone(), false);
+        // A directory where state.json should be makes every save fail.
+        std::fs::create_dir_all(dir.join("state.json")).unwrap();
+        let ops = MockOps::new().with_value(P, "V", RegValue::Dword(7));
+        let err = store.apply_tweak(&ops, &value_tweak()).unwrap_err();
+        assert!(err.contains("undone"), "{err}");
+        assert_eq!(ops.reg_get(P, "V").unwrap(), Some(RegValue::Dword(7)));
+        assert!(store.record("test").is_none());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn an_unreadable_state_file_is_kept_not_overwritten() {
+        let dir = temp_dir("corrupt");
+        std::fs::write(dir.join("state.json"), "{ not json").unwrap();
+        let store = Store::open(dir.clone(), false);
+        let ops = MockOps::new();
+        store.apply_tweak(&ops, &value_tweak()).unwrap();
+        let kept: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.starts_with("state.unreadable-"))
+            .collect();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(
+            std::fs::read_to_string(dir.join(&kept[0])).unwrap(),
+            "{ not json"
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}

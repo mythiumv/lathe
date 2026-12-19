@@ -1,7 +1,8 @@
 //! Local persistence: data directory, change log, activity and network logs,
 //! settings and benchmark snapshots. All files are plain JSON.
 
-use crate::engine::Prev;
+use crate::engine::{self, Prev, Tweak};
+use crate::sys::SystemOps;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -55,6 +56,26 @@ fn read_json<T: for<'de> Deserialize<'de> + Default>(p: &Path) -> T {
         .unwrap_or_default()
 }
 
+/// Reads state.json. A file that exists but cannot be parsed is renamed and kept,
+/// never overwritten: it holds the only copy of what reverts restore.
+fn read_state(dir: &Path) -> (State, Option<String>) {
+    let path = dir.join("state.json");
+    let Ok(text) = fs::read_to_string(&path) else {
+        return (State::default(), None);
+    };
+    match serde_json::from_str(&text) {
+        Ok(s) => (s, None),
+        Err(_) => {
+            let kept = format!(
+                "state.unreadable-{}.json",
+                Utc::now().format("%Y%m%d-%H%M%S")
+            );
+            let _ = fs::rename(&path, dir.join(&kept));
+            (State::default(), Some(kept))
+        }
+    }
+}
+
 fn write_atomic(p: &Path, data: &str) -> std::io::Result<()> {
     let tmp = p.with_extension("tmp");
     fs::write(&tmp, data)?;
@@ -64,22 +85,52 @@ fn write_atomic(p: &Path, data: &str) -> std::io::Result<()> {
 impl Store {
     pub fn open(dir: PathBuf, portable: bool) -> Self {
         let _ = fs::create_dir_all(&dir);
-        let state = read_json(&dir.join("state.json"));
+        let (state, unreadable) = read_state(&dir);
         let settings: Value =
             read_json::<Option<Value>>(&dir.join("settings.json")).unwrap_or(json!({}));
-        Store {
+        let store = Store {
             dir,
             portable,
             state: Mutex::new(state),
             settings: Mutex::new(settings),
+        };
+        if let Some(kept) = unreadable {
+            store.log(
+                "error",
+                "state",
+                &format!("state.json could not be read and was kept as {kept}. Changes recorded before this are not listed."),
+            );
         }
+        store
     }
 
-    fn save_state(&self, s: &State) {
-        let _ = write_atomic(
+    fn save_state(&self, s: &State) -> std::io::Result<()> {
+        write_atomic(
             &self.dir.join("state.json"),
             &serde_json::to_string_pretty(s).unwrap(),
-        );
+        )
+    }
+
+    /// Apply a tweak and record what it replaced. The oldest record is kept, so
+    /// applying again never loses the original state. If the record cannot be
+    /// saved, the change is undone at once: Lathe never leaves a change it could
+    /// not revert exactly.
+    pub fn apply_tweak(&self, ops: &dyn SystemOps, t: &Tweak) -> Result<(), String> {
+        let prev = engine::apply(ops, t).map_err(|e| e.to_string())?;
+        if self.record(&t.id).is_some() {
+            return Ok(());
+        }
+        if let Err(e) = self.set_record(&t.id, prev.clone()) {
+            return Err(match engine::revert(ops, t, Some(&prev)) {
+                Ok(()) => {
+                    format!("could not save the previous state ({e}), so the change was undone")
+                }
+                Err(u) => format!(
+                    "could not save the previous state ({e}), and undoing the change failed ({u})"
+                ),
+            });
+        }
+        Ok(())
     }
 
     pub fn record(&self, id: &str) -> Option<Record> {
@@ -90,7 +141,8 @@ impl Store {
         self.state.lock().unwrap().applied.keys().cloned().collect()
     }
 
-    pub fn set_record(&self, id: &str, prev: Vec<Prev>) {
+    /// Store a record; on a failed save the record is dropped again, so memory matches disk.
+    pub fn set_record(&self, id: &str, prev: Vec<Prev>) -> std::io::Result<()> {
         let mut s = self.state.lock().unwrap();
         s.applied.insert(
             id.into(),
@@ -99,13 +151,24 @@ impl Store {
                 prev,
             },
         );
-        self.save_state(&s);
+        let saved = self.save_state(&s);
+        if saved.is_err() {
+            s.applied.remove(id);
+        }
+        saved
     }
 
     pub fn clear_record(&self, id: &str) {
         let mut s = self.state.lock().unwrap();
         s.applied.remove(id);
-        self.save_state(&s);
+        if let Err(e) = self.save_state(&s) {
+            drop(s);
+            self.log(
+                "error",
+                id,
+                &format!("reverted, but the record could not be removed: {e}"),
+            );
+        }
     }
 
     pub fn changes(&self) -> BTreeMap<String, Record> {

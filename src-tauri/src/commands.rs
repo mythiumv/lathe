@@ -239,18 +239,14 @@ pub async fn apply_tweaks(
                 );
                 Ok(())
             } else {
-                match engine::apply(ops.as_ref(), t) {
-                    Ok(prev) => {
-                        // Keep the oldest snapshot so re-applying never loses the original state.
-                        if store.record(&t.id).is_none() {
-                            store.set_record(&t.id, prev);
-                        }
+                match store.apply_tweak(ops.as_ref(), t) {
+                    Ok(()) => {
                         store.log("apply", &t.id, "applied");
                         Ok(())
                     }
                     Err(e) => {
                         store.log("error", &t.id, &format!("apply failed: {e}"));
-                        Err(e.to_string())
+                        Err(e)
                     }
                 }
             };

@@ -119,9 +119,8 @@ fn apply_preset(ops: &dyn SystemOps, store: &Store, path: &str) -> i32 {
             println!("skip {id}: Danger Zone or not compatible");
             continue;
         }
-        match engine::apply(ops, t) {
-            Ok(prev) => {
-                store.set_record(&id, prev);
+        match store.apply_tweak(ops, t) {
+            Ok(()) => {
                 store.log("apply", &id, "applied from preset (CLI)");
                 println!("applied {id}");
             }
