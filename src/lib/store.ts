@@ -29,6 +29,8 @@ export interface Settings {
   restoreBeforeBatch: boolean;
   firstRunDone: boolean;
   sidebar: "theme" | "left" | "right" | "top";
+  /** Width the user dragged the sidebar to; null uses the theme's width. */
+  sidebarWidth: number | null;
   density: "theme" | "compact" | "comfortable";
   homeModules: string[];
   customThemes: Theme[];
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restoreBeforeBatch: true,
   firstRunDone: false,
   sidebar: "theme",
+  sidebarWidth: null,
   density: "theme",
   homeModules: ["overview", "dial", "wizard", "recent"],
   customThemes: [],

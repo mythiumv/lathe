@@ -46,7 +46,11 @@ export function useActiveTheme(): Theme {
     return {
       ...base,
       density: settings.density === "theme" ? base.density : settings.density,
-      layout: { ...base.layout, sidebar: settings.sidebar === "theme" ? base.layout.sidebar : settings.sidebar },
+      layout: {
+        sidebar: settings.sidebar === "theme" ? base.layout.sidebar : settings.sidebar,
+        // The theme editor previews its own width; otherwise a dragged width wins.
+        sidebarWidth: preview ? base.layout.sidebarWidth : (settings.sidebarWidth ?? base.layout.sidebarWidth),
+      },
     };
   }, [settings, preview, sysDark]);
 }

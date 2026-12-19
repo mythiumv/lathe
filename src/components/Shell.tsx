@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { applyPending } from "../lib/actions";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
-import { navigate, setState, useApp, type Page, type PageName } from "../lib/store";
+import { navigate, saveSettings, setState, useApp, type Page, type PageName } from "../lib/store";
 import type { Change } from "../lib/types";
 import { BUILTIN_THEMES } from "../theme/registry";
 import { Dialog, Ring } from "./ui";
@@ -53,6 +53,8 @@ export function Sidebar() {
   const statesReady = useApp((s) => s.statesReady);
   const is = (n: PageName, arg?: string) => page.name === n && (arg === undefined || page.arg === arg);
   return (
+    <>
+    <SidebarResizer />
     <nav className="sidebar" aria-label="Main">
       <div className="brand" data-tauri-drag-region>
         <img src="/icon.svg" alt="" />
@@ -88,6 +90,7 @@ export function Sidebar() {
         <NavItem page={{ name: "settings" }} icon={Settings} label={t("nav.settings")} current={is("settings")} />
       </div>
     </nav>
+    </>
   );
 }
 
@@ -180,6 +183,55 @@ export function PendingTray() {
         ))}
       </Dialog>
     </>
+  );
+}
+
+const SIDEBAR_MIN = 180;
+const SIDEBAR_MAX = 360;
+
+/** Drag handle on the sidebar's inner edge. Arrow keys resize, double-click returns to the theme's width. */
+function SidebarResizer() {
+  const { t } = useTranslation();
+  const [width, setWidth] = useState<number | null>(null);
+  const current = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-w")) || 248;
+  const clamp = (w: number) => Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, w)));
+  const preview = (w: number) => document.documentElement.style.setProperty("--sidebar-w", `${w}px`);
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const bar = document.querySelector(".sidebar")!.getBoundingClientRect();
+    const onLeft = bar.left < window.innerWidth / 2; // physical side, so RTL and right-docked both work
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    document.documentElement.dataset.resizing = "";
+    let w = current();
+    const move = (ev: PointerEvent) => { w = clamp(onLeft ? ev.clientX - bar.left : bar.right - ev.clientX); preview(w); setWidth(w); };
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      delete document.documentElement.dataset.resizing;
+      setWidth(null);
+      void saveSettings({ sidebarWidth: w });
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 40 : 10;
+    const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const onLeft = document.querySelector(".sidebar")!.getBoundingClientRect().left < window.innerWidth / 2;
+    void saveSettings({ sidebarWidth: clamp(current() + dir * (onLeft ? step : -step)) });
+  };
+  return (
+    <div
+      className="sidebar-resizer" role="separator" aria-orientation="vertical" tabIndex={0}
+      aria-label={t("nav.resize")} aria-valuemin={SIDEBAR_MIN} aria-valuemax={SIDEBAR_MAX} aria-valuenow={width ?? Math.round(current())}
+      onPointerDown={onPointerDown} onKeyDown={onKeyDown} onDoubleClick={() => void saveSettings({ sidebarWidth: null })}
+    />
   );
 }
 

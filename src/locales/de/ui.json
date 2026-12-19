@@ -16,6 +16,7 @@
   "nav.activity": "Aktivität",
   "nav.network": "Netzwerkaktivität",
   "nav.search": "Anpassungen, Einstellungen, Designs suchen",
+  "nav.resize": "Seitenleiste anpassen. Doppelklick setzt zurück.",
   "cat.debloat": "Apps und Ballast",
   "cat.debloat.desc": "Vorinstallierte Apps, Copilot, Recall, Widgets und Edge-Hinweise entfernen und verhindern, dass Apps unbemerkt zurückkehren.",
   "cat.privacy": "Datenschutz und Telemetrie",

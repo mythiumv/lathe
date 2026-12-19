@@ -74,7 +74,7 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .win-controls button:hover { background: var(--c-surface-hover); color: var(--c-text); }
 .win-controls button.close:hover { background: #c42b1c; color: #fff; }
 .win-controls .lucide { stroke-width: 1.5; }
-.page-scroll { flex: 1; overflow-y: auto; scrollbar-gutter: stable; }
+.page-scroll { flex: 1; overflow-y: auto; }
 .page { width: 100%; max-width: 1180px; margin-inline: auto; padding: calc(var(--s) * 3) calc(var(--s) * 9) calc(var(--s) * 28); display: flex; flex-direction: column; gap: calc(var(--s) * 6); }
 .page-head { display: flex; flex-direction: column; gap: calc(var(--s) * 2); }
 .page-head .lead { color: var(--c-text-muted); max-width: 68ch; font-size: 1.02rem; }
@@ -256,7 +256,9 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 
 /* Without a system backdrop the transparent window must not show the desktop through it. */
 :root[data-backdrop="none"] body { background-color: var(--c-bg); }
-* { scrollbar-width: thin; scrollbar-color: var(--c-border-strong) transparent; }
+/* Scrollbars hidden everywhere; wheel, touch, keyboard and drag still scroll. */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
 
 /* Home */
 .specs { display: flex; flex-wrap: wrap; gap: calc(var(--s) * 2); list-style: none; margin: 0; padding: 0; }
@@ -339,3 +341,19 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .hold { border-color: color-mix(in srgb, var(--c-danger) 60%, var(--c-border-strong)); color: var(--c-danger); }
 @media (max-width: 960px) { .vault { grid-template-columns: 1fr; } .vault-list { border: 0; padding: 0; } }
 .sticky-actions { position: sticky; bottom: calc(var(--s) * 4); z-index: 5; display: flex; align-items: center; gap: calc(var(--s) * 3); padding: calc(var(--s) * 3) calc(var(--s) * 3) calc(var(--s) * 3) calc(var(--s) * 5); background: var(--c-surface); border: 1px solid var(--c-border-strong); border-radius: var(--r-xl); box-shadow: var(--shadow-2); }
+
+/* Sidebar resize handle */
+/* Fixed, not inside .sidebar: the sidebar scrolls and its backdrop-filter would trap a fixed child. */
+.sidebar-resizer {
+  position: fixed; inset-block: 0; inset-inline-start: calc(var(--sidebar-w) - 3px); width: 6px; z-index: 50;
+  cursor: col-resize; touch-action: none; outline: none;
+}
+.sidebar-resizer::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: 2px; width: 2px;
+  background: var(--c-accent); opacity: 0; transition: opacity 120ms;
+}
+.sidebar-resizer:hover::after, .sidebar-resizer:focus-visible::after, :root[data-resizing] .sidebar-resizer::after { opacity: 0.8; }
+.shell[data-sidebar="right"] .sidebar-resizer { inset-inline-start: auto; inset-inline-end: calc(var(--sidebar-w) - 3px); }
+.shell[data-sidebar="top"] .sidebar-resizer { display: none; }
+:root[data-resizing] { cursor: col-resize; user-select: none; }
+:root[data-resizing] * { transition: none !important; }
