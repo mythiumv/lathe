@@ -125,10 +125,10 @@ export function SettingsPage() {
         {s.followSystem && (
           <>
             <Row label={t("settings.darkTheme")}>
-              <select className="input" value={s.darkThemeId} onChange={(e) => set({ darkThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "dark").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+              <select className="input" aria-label={t("settings.darkTheme")} value={s.darkThemeId} onChange={(e) => set({ darkThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "dark").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
             </Row>
             <Row label={t("settings.lightTheme")}>
-              <select className="input" value={s.lightThemeId} onChange={(e) => set({ lightThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "light").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+              <select className="input" aria-label={t("settings.lightTheme")} value={s.lightThemeId} onChange={(e) => set({ lightThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "light").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
             </Row>
           </>
         )}
@@ -136,10 +136,10 @@ export function SettingsPage() {
           <Segmented label={t("settings.animations")} value={s.animations} onChange={(v) => set({ animations: v })} options={(["on", "system", "off"] as const).map((v) => ({ value: v, label: t(`settings.animations.${v}`) }))} />
         </Row>
         <Row label={t("settings.sidebar")}>
-          <select className="input" value={s.sidebar} onChange={(e) => set({ sidebar: e.target.value as Settings["sidebar"] })}>{(["theme", "left", "right", "top"] as const).map((v) => <option key={v} value={v}>{t(`settings.sidebar.${v}`)}</option>)}</select>
+          <select className="input" aria-label={t("settings.sidebar")} value={s.sidebar} onChange={(e) => set({ sidebar: e.target.value as Settings["sidebar"] })}>{(["theme", "left", "right", "top"] as const).map((v) => <option key={v} value={v}>{t(`settings.sidebar.${v}`)}</option>)}</select>
         </Row>
         <Row label={t("settings.density")}>
-          <select className="input" value={s.density} onChange={(e) => set({ density: e.target.value as Settings["density"] })}>{(["theme", "compact", "comfortable"] as const).map((v) => <option key={v} value={v}>{t(`settings.density.${v}`)}</option>)}</select>
+          <select className="input" aria-label={t("settings.density")} value={s.density} onChange={(e) => set({ density: e.target.value as Settings["density"] })}>{(["theme", "compact", "comfortable"] as const).map((v) => <option key={v} value={v}>{t(`settings.density.${v}`)}</option>)}</select>
         </Row>
         <Row label={t("settings.homeModules")}>
           <div className="row" style={{ gap: 6 }}>
@@ -149,7 +149,7 @@ export function SettingsPage() {
           </div>
         </Row>
         <Row label={t("settings.language")} desc={t("settings.languageHint")}>
-          <select className="input" value={s.language} onChange={(e) => set({ language: e.target.value })}>{LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
+          <select className="input" aria-label={t("settings.language")} value={s.language} onChange={(e) => set({ language: e.target.value })}>{LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
         </Row>
       </section>
 
@@ -171,7 +171,7 @@ export function SettingsPage() {
           <Segmented label={t("settings.frequency")} value={s.maintenance.frequency} onChange={(v) => s.maintenance.enabled ? void setSchedule(true, v) : set({ maintenance: { ...s.maintenance, frequency: v } })} options={[{ value: "daily", label: t("settings.daily") }, { value: "weekly", label: t("settings.weekly") }]} />
         </Row>
         <Row label={t("settings.time")}>
-          <input type="time" className="input" value={s.maintenance.time} onChange={(e) => s.maintenance.enabled ? void setSchedule(true, undefined, e.target.value) : set({ maintenance: { ...s.maintenance, time: e.target.value } })} />
+          <input type="time" className="input" aria-label={t("settings.time")} value={s.maintenance.time} onChange={(e) => s.maintenance.enabled ? void setSchedule(true, undefined, e.target.value) : set({ maintenance: { ...s.maintenance, time: e.target.value } })} />
         </Row>
       </section>
 
@@ -180,7 +180,7 @@ export function SettingsPage() {
         <p className="muted" style={{ fontSize: "0.88rem", marginTop: 6 }}>{t("settings.privacyLead")}</p>
         <Row label={t("settings.updates")} desc={update ?? undefined}>
           <div className="row">
-            <select className="input" value={s.updates} onChange={(e) => set({ updates: e.target.value as Settings["updates"] })}>{(["auto", "manual", "off"] as const).map((v) => <option key={v} value={v}>{t(`settings.updates.${v}`)}</option>)}</select>
+            <select className="input" aria-label={t("settings.updates")} value={s.updates} onChange={(e) => set({ updates: e.target.value as Settings["updates"] })}>{(["auto", "manual", "off"] as const).map((v) => <option key={v} value={v}>{t(`settings.updates.${v}`)}</option>)}</select>
             <button className="btn" disabled={s.updates === "off" || !inTauri} onClick={() => void checkUpdate()}>{t("settings.checkNow")}</button>
           </div>
         </Row>

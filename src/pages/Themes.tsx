@@ -219,16 +219,18 @@ export function Themes({ focus }: { focus?: string }) {
   };
 
   const card = (th: Theme, isCustom: boolean) => (
-    <div key={th.id} id={`theme-${th.id}`} className="theme-card" role="button" tabIndex={0} aria-pressed={active === th.id} onClick={() => use(th)} onKeyDown={(e) => e.key === "Enter" && use(th)}>
-      <Swatch theme={th} />
-      <div className="row spread" style={{ flexWrap: "nowrap" }}>
-        <div className="grow">
-          <div style={{ fontWeight: 650 }}>{th.name}</div>
-          <div className="faint" style={{ fontSize: "0.78rem" }}>{th.mode} · {th.motion.transition}</div>
-        </div>
-        {active === th.id && <Check size={16} color="var(--c-accent)" aria-label={t("themes.active")} />}
-      </div>
-      <div className="row" style={{ gap: 4 }} onClick={(e) => e.stopPropagation()}>
+    <div key={th.id} id={`theme-${th.id}`} className="theme-card" data-active={active === th.id}>
+      <button className="theme-pick" aria-pressed={active === th.id} onClick={() => use(th)}>
+        <Swatch theme={th} />
+        <span className="row spread" style={{ flexWrap: "nowrap" }}>
+          <span className="grow">
+            <span style={{ display: "block", fontWeight: 650 }}>{th.name}</span>
+            <span className="faint" style={{ display: "block", fontSize: "0.78rem" }}>{th.mode} · {th.motion.transition}</span>
+          </span>
+          {active === th.id && <Check size={16} color="var(--c-accent)" aria-label={t("themes.active")} />}
+        </span>
+      </button>
+      <div className="row" style={{ gap: 4 }}>
         {isCustom ? (
           <>
             <button className="btn ghost small" onClick={() => setEditing(structuredClone(th))} aria-label={t("themes.edit")}><Pencil size={14} /></button>

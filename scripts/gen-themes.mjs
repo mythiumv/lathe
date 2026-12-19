@@ -1,6 +1,7 @@
 // Generates src/themes/builtin/*.theme.json from compact palettes. Muted and
-// faint text are nudged toward the main text colour until they meet WCAG AA
-// (4.5:1) and 3:1 respectively, so every built-in theme passes the contrast test.
+// faint text, and the status colours used as text, are nudged toward the main
+// text colour until they meet WCAG AA (4.5:1) on the background, sidebar and
+// card surfaces, so every built-in theme passes the contrast test.
 import { writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -41,14 +42,14 @@ function theme(p) {
     borderStrong: p.borderStrong ?? mix(p.border, text, 0.25),
     text: ensure(text, bgs, 7, dark ? "#ffffff" : "#000000"),
     textMuted: ensure(p.muted, bgs, 4.6, text),
-    textFaint: ensure(p.faint ?? mix(p.muted, surface, 0.35), bgs, 3.1, text),
+    textFaint: ensure(p.faint ?? mix(p.muted, surface, 0.35), bgs, 4.6, text),
     accent,
     accentText: p.accentText ?? onAccent(accent),
     accentSoft: p.accentSoft ?? mix(surface, accent, dark ? 0.18 : 0.14),
-    success: ensure(p.success, [surface], 3.2, text),
-    warning: ensure(p.warning, [surface], 3.2, text),
-    danger: ensure(p.danger, [surface], 3.2, text),
-    info: ensure(p.info ?? accent, [surface], 3.2, text),
+    success: ensure(p.success, bgs, 4.6, text),
+    warning: ensure(p.warning, bgs, 4.6, text),
+    danger: ensure(p.danger, bgs, 4.6, text),
+    info: ensure(p.info ?? accent, bgs, 4.6, text),
     focus: p.focus ?? accent,
   };
   return {

@@ -51,7 +51,8 @@ export const TweakRow = memo(function TweakRow({ tweak, open, onOpen }: { tweak:
   const hw = tweak.hw && [tweak.hw.cpu, tweak.hw.gpu, tweak.hw.chassis].filter(Boolean).join(", ");
   return (
     <div className="tweak" id={`tweak-${tweak.id}`} data-applied={applied}>
-      <div className="tweak-head" onClick={onOpen} role="button" tabIndex={0} aria-expanded={open} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), onOpen())}>
+      {/* The whole row opens details for mouse users; keyboard users get the chevron button. */}
+      <div className="tweak-head" onClick={onOpen}>
         <div className="grow">
           <div className="tweak-title">{name}</div>
           <div className="tweak-desc">{t(`tweak:${tweak.id}.desc`)}</div>
@@ -69,15 +70,20 @@ export const TweakRow = memo(function TweakRow({ tweak, open, onOpen }: { tweak:
             {!tweak.osOk && <span className="meta-item">{t("tweak.incompatible")}</span>}
           </div>
         </div>
-        <motion.span animate={{ rotate: open ? 180 : 0 }} className="faint" aria-hidden>
-          <ChevronDown size={18} />
-        </motion.span>
+        <button
+          className="tweak-expand" aria-expanded={open} aria-controls={`tweak-body-${tweak.id}`}
+          aria-label={`${t("tweak.details")}: ${name}`} onClick={(e) => { e.stopPropagation(); onOpen(); }}
+        >
+          <motion.span animate={{ rotate: open ? 180 : 0 }} style={{ display: "flex" }} aria-hidden>
+            <ChevronDown size={18} />
+          </motion.span>
+        </button>
         <Switch checked={shown} queued={!!queued} disabled={disabled} label={t("tweak.toggle", { name })} onChange={() => toggleTweak(tweak)} />
       </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: "hidden" }}>
-            <dl className="tweak-body">
+            <dl className="tweak-body" id={`tweak-body-${tweak.id}`}>
               {tweak.risk === "dangerous" && (
                 <div className="warn-box">
                   <AlertTriangle size={18} />

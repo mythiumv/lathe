@@ -18,17 +18,21 @@ export interface ContrastIssue {
   min: number;
 }
 
-/** WCAG checks for the text pairs the UI actually renders. */
+/**
+ * WCAG AA checks for the text the UI renders. Faint text and the status
+ * colours carry real content at small sizes (counts, labels, risk badges),
+ * so they need 4.5:1 on every background they appear on.
+ */
 export function contrastIssues(t: Theme): ContrastIssue[] {
   const c = t.colors;
+  const grounds: [string, string][] = [["background", c.bg], ["sidebar", c.layer], ["surface", c.surface]];
+  const texts: [string, string][] = [
+    ["text", c.text], ["muted text", c.textMuted], ["faint text", c.textFaint],
+    ["success", c.success], ["warning", c.warning], ["danger", c.danger], ["info", c.info],
+  ];
   const checks: [string, string, string, number][] = [
-    ["text / background", c.text, c.bg, 4.5],
-    ["text / surface", c.text, c.surface, 4.5],
-    ["muted text / surface", c.textMuted, c.surface, 4.5],
-    ["muted text / background", c.textMuted, c.bg, 4.5],
-    ["faint text / surface", c.textFaint, c.surface, 3],
+    ...texts.flatMap(([n, fg]) => grounds.map(([g, bg]): [string, string, string, number] => [`${n} / ${g}`, fg, bg, 4.5])),
     ["accent label / accent", c.accentText, c.accent, 4.5],
-    ["danger / surface", c.danger, c.surface, 3],
   ];
   return checks
     .map(([pair, fg, bg, min]) => ({ pair, ratio: Math.round(contrast(fg, bg) * 100) / 100, min }))

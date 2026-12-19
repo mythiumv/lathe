@@ -12,14 +12,14 @@
     "borderStrong": "#bdb8c1",
     "text": "#4a4566",
     "textMuted": "#686483",
-    "textFaint": "#847f98",
+    "textFaint": "#686386",
     "accent": "#907AA9",
     "accentText": "#0b0d12",
     "accentSoft": "#efe8e9",
     "success": "#286983",
-    "warning": "#B47A28",
-    "danger": "#B4637A",
-    "info": "#56949F",
+    "warning": "#7c6259",
+    "danger": "#875b7a",
+    "info": "#566986",
     "focus": "#907AA9"
   },
   "radius": {

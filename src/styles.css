@@ -209,7 +209,8 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .legend button:hover { color: var(--c-text); }
 .legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .theme-card { display: flex; flex-direction: column; gap: calc(var(--s) * 3); padding: calc(var(--s) * 3); border-radius: var(--r-lg); border: 1px solid var(--c-border); background: var(--c-surface); cursor: pointer; text-align: start; }
-.theme-card[aria-pressed="true"] { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.theme-card[data-active="true"] { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.theme-pick { display: flex; flex-direction: column; gap: calc(var(--s) * 3); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .theme-swatch { height: 96px; border-radius: var(--r-md); display: grid; grid-template-columns: 28% 1fr; overflow: hidden; border: 1px solid; }
 .sw-side { padding: 9px 8px; display: flex; flex-direction: column; gap: 5px; }
 .sw-main { padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
@@ -358,3 +359,10 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .shell[data-sidebar="top"] .sidebar-resizer { display: none; }
 :root[data-resizing] { cursor: col-resize; user-select: none; }
 :root[data-resizing] * { transition: none !important; }
+
+/* Tweak row details toggle */
+.tweak-expand {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; flex-shrink: 0;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-text-faint); cursor: pointer;
+}
+.tweak-expand:hover { background: var(--c-surface-hover); color: var(--c-text); }
