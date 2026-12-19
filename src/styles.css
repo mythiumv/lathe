@@ -49,7 +49,8 @@ p { margin: 0; }
   display: flex; align-items: center; gap: calc(var(--s) * 2); width: 100%; padding: calc(var(--s) * 2) calc(var(--s) * 2.5);
   border: 1px solid var(--c-border); background: var(--c-surface); border-radius: var(--r-md); color: var(--c-text-muted); cursor: pointer; font-size: 0.9rem; text-align: start;
 }
-.search-btn kbd { margin-inline-start: auto; }
+.search-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-btn kbd { margin-inline-start: auto; white-space: nowrap; flex-shrink: 0; }
 kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px solid var(--c-border); border-radius: var(--r-sm); color: var(--c-text-muted); }
 .nav-group { display: flex; flex-direction: column; gap: 2px; margin-top: calc(var(--s) * 2); }
 .nav-group-label { font-size: 0.8rem; color: var(--c-text-faint); padding: calc(var(--s) * 1.5) calc(var(--s) * 2) calc(var(--s) * 1); font-weight: 600; }

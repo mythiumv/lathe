@@ -2,10 +2,27 @@
 
 Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, interface and service settings, and it can undo every change it makes.
 
+![Lathe home screen: a dial of concentric rings, one per tweak category, showing how many tweaks are applied](docs/screenshots/home.png)
+
+**[Download the latest release](https://github.com/mythiumv/lathe/releases/latest)**: installer or portable exe, Windows 10 and 11, x64.
+
 - **Reversible.** Before a change, Lathe records the previous value of every registry value, service, scheduled task and app it touches. Revert restores those values exactly.
 - **Honest.** Each tweak shows what it does in plain English, the exact keys, services or commands it changes, a risk level, which Windows builds it supports, and whether it needs a restart.
 - **Private.** No telemetry and no analytics. Only two features use the network: the updater and the optional community gallery. Both have a switch in Settings, and the Network activity page lists every request Lathe has made.
 - **Safe defaults.** Lathe offers a System Restore point on first launch and before each batch. Dangerous tweaks sit in a locked Danger Zone that presets, imports, the wizard and "Apply recommended" never touch.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![A tweak expanded to show what it changes, its compatibility and how it was verified](docs/screenshots/category.png) | ![Smart Optimize review step listing each proposed change with its reason and exact registry value](docs/screenshots/wizard.png) |
+| Every tweak shows what it changes and how it was verified. | Smart Optimize proposes changes for your goal; you review each one. |
+| ![The locked Danger Zone with its two-step unlock](docs/screenshots/danger.png) | ![Cleanup scan results sorted by size, with unsafe areas marked Review first](docs/screenshots/cleanup.png) |
+| The Danger Zone stays locked behind a hold and a typed phrase. | Cleanup shows every area and file before it deletes anything. |
+| ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![Home screen in the light Fluid theme](docs/screenshots/home-fluid.png) |
+| Live monitor for CPU, memory, GPU, disk and network. | 33 themes, including the light Fluid theme, plus a theme editor. |
+
+Screenshots use sample data from the browser preview (`npm run dev`).
 
 ## Features
 

@@ -15,7 +15,7 @@
   "nav.settings": "Settings",
   "nav.activity": "Activity",
   "nav.network": "Network activity",
-  "nav.search": "Search tweaks, settings, themes",
+  "nav.search": "Search",
   "nav.resize": "Resize sidebar. Double-click to reset.",
   "cat.debloat": "Debloat and apps",
   "cat.debloat.desc": "Remove preinstalled apps, Copilot, Recall, Widgets and Edge prompts, and stop apps from silently coming back.",
