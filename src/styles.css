@@ -202,7 +202,8 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .spark path.area { fill: color-mix(in srgb, var(--c-accent) 18%, transparent); }
 .spark path.line { fill: none; stroke: var(--c-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .spark path.line2 { fill: none; stroke: var(--c-info); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 3; }
-.dial-track { fill: none; stroke: var(--c-border); }
+/* A faint mix of text into the card, not the border colour: High Contrast borders are pure white and would drown the arcs. */
+.dial-track { fill: none; stroke: color-mix(in srgb, var(--c-text) 12%, var(--c-surface)); }
 .dial-arc { fill: none; stroke-linecap: round; }
 .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: calc(var(--s) * 1.5) calc(var(--s) * 4); }
 .legend button { display: flex; align-items: center; gap: calc(var(--s) * 2); border: 0; background: transparent; padding: 4px 0; cursor: pointer; text-align: start; font-size: 0.86rem; color: var(--c-text-muted); }
