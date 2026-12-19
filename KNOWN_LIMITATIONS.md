@@ -49,4 +49,4 @@ These are common in other tools but are not included, because the effect is unpr
 - Windows 10 builds before 1809 (17763) are not supported.
 - ARM64 builds are not produced yet.
 - The app is not Authenticode-signed yet, so SmartScreen warns on first run.
-- Only English ships fully translated; German is partial. The language picker, RTL layout and English fallback work for any added language.
+- The interface is fully translated into English and German. Tweak names and descriptions (`tweaks.json`) are English only. The language picker, RTL layout and English fallback work for any added language.

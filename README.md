@@ -99,7 +99,7 @@ Built-in palettes come from `scripts/gen-themes.mjs`. Run `node scripts/gen-them
 2. Copy `ui.json` (and optionally `tweaks.json`) from `src/locales/en/` and translate the values. Keep the keys and the `{{placeholders}}`. Set `language.name` to the language's own name.
 3. Rebuild. The language appears in the picker automatically.
 
-Missing keys fall back to English, so a partial translation works. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) switch the layout direction automatically from the language code. `src/locales/de/` is a partial German translation you can use as an example.
+Missing keys fall back to English, so a partial translation works. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) switch the layout direction automatically from the language code. `src/locales/de/` is a complete German interface translation you can use as an example; `src/locales/locales.test.ts` checks that every key and placeholder is present.
 
 ## Sharing presets and themes
 
