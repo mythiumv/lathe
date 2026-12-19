@@ -366,3 +366,11 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-text-faint); cursor: pointer;
 }
 .tweak-expand:hover { background: var(--c-surface-hover); color: var(--c-text); }
+
+/* Skip link: hidden until focused, then shown over the sidebar. */
+.skip-link {
+  position: absolute; inset-inline-start: 12px; top: 12px; z-index: 100; transform: translateY(-200%);
+  padding: 8px 14px; border: 0; border-radius: var(--r-md); background: var(--c-accent); color: var(--c-accent-text); font: inherit; font-weight: 650; cursor: pointer;
+}
+.skip-link:focus { transform: none; }
+main.page:focus { outline: none; }

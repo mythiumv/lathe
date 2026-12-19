@@ -54,7 +54,6 @@ export function Sidebar() {
   const is = (n: PageName, arg?: string) => page.name === n && (arg === undefined || page.arg === arg);
   return (
     <>
-    <SidebarResizer />
     <nav className="sidebar" aria-label="Main">
       <div className="brand" data-tauri-drag-region>
         <img src="/icon.svg" alt="" />
@@ -90,6 +89,8 @@ export function Sidebar() {
         <NavItem page={{ name: "settings" }} icon={Settings} label={t("nav.settings")} current={is("settings")} />
       </div>
     </nav>
+    {/* After the nav in the DOM so it comes after the sidebar links in Tab order. */}
+    <SidebarResizer />
     </>
   );
 }
@@ -244,6 +245,7 @@ export function CommandPalette() {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -256,9 +258,15 @@ export function CommandPalette() {
   }, []);
   useEffect(() => {
     if (open) {
+      returnFocus.current = document.activeElement as HTMLElement | null;
       setQ("");
       setSel(0);
       setTimeout(() => inputRef.current?.focus(), 10);
+    } else {
+      // Navigating moves focus to the new page; otherwise go back to where the user was.
+      const el = returnFocus.current;
+      returnFocus.current = null;
+      if (el?.isConnected) el.focus();
     }
   }, [open]);
   const items = useMemo<Item[]>(() => {
@@ -288,7 +296,7 @@ export function CommandPalette() {
     <AnimatePresence>
       {open && (
         <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && close()}>
-          <motion.div className="dialog palette" role="dialog" aria-modal="true" aria-label={t("palette.placeholder")} initial={{ y: -12, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -8, opacity: 0 }}>
+          <motion.div className="dialog palette" role="dialog" aria-modal="true" aria-label={t("palette.placeholder")} onKeyDown={(e) => e.key === "Escape" && close()} initial={{ y: -12, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -8, opacity: 0 }}>
             <input
               ref={inputRef}
               role="combobox"
@@ -302,7 +310,6 @@ export function CommandPalette() {
                 if (e.key === "ArrowDown") { e.preventDefault(); setSel((x) => Math.min(x + 1, results.length - 1)); }
                 else if (e.key === "ArrowUp") { e.preventDefault(); setSel((x) => Math.max(x - 1, 0)); }
                 else if (e.key === "Enter") run(results[sel]);
-                else if (e.key === "Escape") close();
               }}
             />
             <div className="palette-list" id="palette-list" role="listbox">

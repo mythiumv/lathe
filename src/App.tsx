@@ -102,7 +102,7 @@ function Pages() {
   return (
     <div className="page-scroll" ref={scrollRef}>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.main key={`${page.name}-${page.arg ?? ""}`} className="page" initial={v.initial} animate={v.animate} exit={v.exit} transition={transition}>
+        <motion.main key={`${page.name}-${page.arg ?? ""}`} className="page" tabIndex={-1} initial={v.initial} animate={v.animate} exit={v.exit} transition={transition}>
           {content}
         </motion.main>
       </AnimatePresence>
@@ -212,6 +212,7 @@ export default function App() {
   return (
     <MotionProvider profile={theme.motion} setting={settings.animations}>
       <div className="shell" data-sidebar={theme.layout.sidebar}>
+        <button className="skip-link" onClick={() => document.querySelector<HTMLElement>("main.page")?.focus()}>{t("nav.skip")}</button>
         <Sidebar />
         <div className="main">
           <TitleBar />
