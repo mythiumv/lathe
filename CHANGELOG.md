@@ -5,7 +5,8 @@
 ### Added
 - Themes can change the layout, not only the colours. Layout styles: classic, floating sidebar, icon rail (widens on hover), and tiles (Home shows categories as large tiles). Top navigation has pill tabs and a narrower page. Set it in the theme editor under Layout style.
 - Picking a theme now applies its layout. Navigation position in Settings can still override it afterwards.
-- 18 themes: One Dark, Deep Ocean, Ember, Slate, Midnight Violet, Monochrome Dark, Sakura, Mint, Sand and Monochrome Light, plus layout themes Aqua Glass and Graphite (floating), Bloom and Bloom Night (tiles), Carbon and Linen (icon rail), Horizon (top tabs) and Aurora (top tabs, floating).
+- 24 themes: One Dark, Deep Ocean, Ember, Slate, Midnight Violet, Monochrome Dark, Sakura, Mint, Sand and Monochrome Light, plus layout themes Aqua Glass, Graphite and Lagoon (floating), Studio (floating, right), Southpaw (right sidebar), Bloom, Bloom Night, Citrus and Arcade (tiles), Carbon, Linen and Ink (icon rail), Horizon (top tabs) and Aurora (top tabs, floating).
+- The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Fixed
 - Drop-down menus now use the theme's colours, border and shape, instead of the plain Windows menu.

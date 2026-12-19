@@ -238,6 +238,19 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .sw-side { padding: 9px 8px; display: flex; flex-direction: column; gap: 5px; }
 .sw-main { padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
 .sw-panel { display: flex; align-items: center; gap: 8px; padding: 7px 8px; }
+/* Swatch layouts mirror the theme's layout style. */
+.theme-swatch[data-sidebar="right"] { grid-template-columns: 1fr 28%; }
+.theme-swatch[data-sidebar="right"] .sw-side { order: 2; }
+.theme-swatch[data-sidebar="top"] { grid-template-columns: 1fr; grid-template-rows: 16px 1fr; }
+.theme-swatch[data-sidebar="top"] .sw-side { flex-direction: row; align-items: center; padding: 0 8px; gap: 6px; border-inline-end: 0 !important; }
+.theme-swatch[data-sidebar="top"] .sw-side > * { width: 14% !important; margin: 0 !important; height: 4px !important; }
+.theme-swatch[data-sidebar="top"] .sw-main { padding: 7px 18%; }
+.theme-swatch[data-shell="rail"]:not([data-sidebar="top"]) { grid-template-columns: 11% 1fr; }
+.theme-swatch[data-shell="rail"]:not([data-sidebar="top"]) .sw-side > * { width: 100% !important; }
+.theme-swatch[data-shell="floating"] .sw-side { margin: 5px; border-radius: 6px; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); }
+.sw-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sw-tiles > div { height: 20px; padding: 4px; }
+.sw-tiles span { display: block; width: 9px; height: 9px; border-radius: 3px; opacity: 0.8; }
 .empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--s) * 2.5); padding: calc(var(--s) * 12) calc(var(--s) * 6); }
 .empty-state p { max-width: 52ch; }
 .empty-state .row { margin-top: calc(var(--s) * 2); }

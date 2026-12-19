@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "lagoon",
+  "name": "Lagoon",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0A1A1C",
+    "layer": "#0E2225",
+    "surface": "#122B2F",
+    "surfaceHover": "#1e373b",
+    "border": "#1F4045",
+    "borderStrong": "#506d71",
+    "text": "#E2F4F3",
+    "textMuted": "#8FB8B5",
+    "textFaint": "#769897",
+    "accent": "#36D1C4",
+    "accentText": "#0b0d12",
+    "accentSoft": "#18494a",
+    "success": "#5BD69A",
+    "warning": "#F2C86A",
+    "danger": "#FF7A7A",
+    "info": "#6EB6FF",
+    "focus": "#36D1C4"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 26
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "floating"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ink",
+  "name": "Ink",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B0C10",
+    "layer": "#0F1015",
+    "surface": "#15161C",
+    "surfaceHover": "#222329",
+    "border": "#262833",
+    "borderStrong": "#585a63",
+    "text": "#EDEEF3",
+    "textMuted": "#9EA1B0",
+    "textFaint": "#81838f",
+    "accent": "#7C8CFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#282b45",
+    "success": "#62D29A",
+    "warning": "#EFC25E",
+    "danger": "#FF6E7F",
+    "info": "#5FB3F5",
+    "focus": "#7C8CFF"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 6,
+    "xl": 8
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "mono",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "rail"
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "arcade",
+  "name": "Arcade",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B0716",
+    "layer": "#110B20",
+    "surface": "#18102C",
+    "surfaceHover": "#251d39",
+    "border": "#34205C",
+    "borderStrong": "#645485",
+    "text": "#F5EEFF",
+    "textMuted": "#B9A8E0",
+    "textFaint": "#8a7da9",
+    "accent": "#00E5FF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#143652",
+    "success": "#2CF6B3",
+    "warning": "#FFE14D",
+    "danger": "#FF4D8D",
+    "info": "#B07CFF",
+    "focus": "#00E5FF"
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "xl": 16
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "glow",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "tiles"
+  },
+  "motion": {
+    "stiffness": 600,
+    "damping": 42,
+    "mass": 0.7,
+    "durationScale": 0.7,
+    "stagger": 0.015,
+    "transition": "scale",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

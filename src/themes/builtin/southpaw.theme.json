@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "southpaw",
+  "name": "Southpaw",
+  "mode": "dark",
+  "colors": {
+    "bg": "#14161B",
+    "layer": "#191C22",
+    "surface": "#1F232A",
+    "surfaceHover": "#2b2f36",
+    "border": "#30353F",
+    "borderStrong": "#5e636b",
+    "text": "#E9EBEF",
+    "textMuted": "#A2A8B4",
+    "textFaint": "#8e929c",
+    "accent": "#F5A524",
+    "accentText": "#0b0d12",
+    "accentSoft": "#463a29",
+    "success": "#6CCB8A",
+    "warning": "#F5A524",
+    "danger": "#F27474",
+    "info": "#6CA8F0",
+    "focus": "#F5A524"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "right",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

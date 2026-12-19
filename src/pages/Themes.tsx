@@ -19,7 +19,7 @@ function Swatch({ theme }: { theme: Theme }) {
   const r = Math.min(theme.radius.md, 10);
   const bar = (w: string, color: string, h = 5) => <div style={{ height: h, width: w, background: color, borderRadius: 3 }} />;
   return (
-    <div className="theme-swatch" style={{ background: c.bg, borderColor: c.border, fontFamily: "inherit" }}>
+    <div className="theme-swatch" data-sidebar={theme.layout.sidebar} data-shell={theme.layout.shell ?? "classic"} style={{ background: c.bg, borderColor: c.border, fontFamily: "inherit" }}>
       <div className="sw-side" style={{ background: c.layer, borderInlineEnd: `1px solid ${c.border}` }}>
         {bar("70%", c.text, 4)}
         <div style={{ height: 9, borderRadius: r / 2, background: c.accentSoft, marginTop: 6 }} />
@@ -29,6 +29,13 @@ function Swatch({ theme }: { theme: Theme }) {
       </div>
       <div className="sw-main">
         {bar("45%", c.text, 6)}
+        {theme.layout.shell === "tiles" ? (
+          <div className="sw-tiles">
+            {[c.accent, c.info, c.success, c.warning, c.danger, c.accent].map((x, i) => (
+              <div key={i} style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: r }}><span style={{ background: x }} /></div>
+            ))}
+          </div>
+        ) : (
         <div className="sw-panel" style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: r }}>
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
             <circle cx="13" cy="13" r="10" fill="none" stroke={c.border} strokeWidth="3" />
@@ -42,6 +49,7 @@ function Swatch({ theme }: { theme: Theme }) {
             <div style={{ width: 7, height: 7, borderRadius: 99, background: c.accentText }} />
           </div>
         </div>
+        )}
         <div style={{ display: "flex", gap: 4 }}>
           {[c.success, c.warning, c.danger, c.info].map((x) => <div key={x} style={{ width: 7, height: 7, borderRadius: 99, background: x }} />)}
         </div>
@@ -154,6 +162,9 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
 }
 
 const FEATURED = ["lathe", "fluid", "fluid-night", "lathe-light"];
+/** Layout label key: tiles first, then top navigation, then the shell style. */
+const layoutKey = (th: Theme) => (th.layout.shell === "tiles" ? "tiles" : th.layout.sidebar === "top" ? "top" : (th.layout.shell ?? "classic"));
+const changesLayout = (th: Theme) => layoutKey(th) !== "classic" || th.layout.sidebar === "right";
 
 interface GalleryItem { kind: "theme" | "preset"; name: string; author?: string; url: string }
 
@@ -227,7 +238,7 @@ export function Themes({ focus }: { focus?: string }) {
         <span className="row spread" style={{ flexWrap: "nowrap" }}>
           <span className="grow">
             <span style={{ display: "block", fontWeight: 650 }}>{th.name}</span>
-            <span className="faint" style={{ display: "block", fontSize: "0.78rem" }}>{th.mode} · {th.motion.transition}</span>
+            <span className="faint" style={{ display: "block", fontSize: "0.78rem" }}>{th.mode} · {t(`themes.layout.${layoutKey(th)}`)}</span>
           </span>
           {active === th.id && <Check size={16} color="var(--c-accent)" aria-label={t("themes.active")} />}
         </span>
@@ -267,8 +278,13 @@ export function Themes({ focus }: { focus?: string }) {
         <div className="grid">{FEATURED.map((id) => BUILTIN_THEMES.find((x) => x.id === id)).filter((x): x is Theme => !!x).map((th) => card(th, false))}</div>
       </section>
       <section>
+        <h2 style={{ marginBottom: 4 }}>{t("themes.layouts")}</h2>
+        <p className="muted" style={{ marginBottom: 12 }}>{t("themes.layoutsLead")}</p>
+        <div className="grid">{BUILTIN_THEMES.filter((x) => !FEATURED.includes(x.id) && changesLayout(x)).map((th) => card(th, false))}</div>
+      </section>
+      <section>
         <h2 style={{ marginBottom: 12 }}>{t("themes.builtin")}</h2>
-        <div className="grid">{BUILTIN_THEMES.filter((x) => !FEATURED.includes(x.id)).map((th) => card(th, false))}</div>
+        <div className="grid">{BUILTIN_THEMES.filter((x) => !FEATURED.includes(x.id) && !changesLayout(x)).map((th) => card(th, false))}</div>
       </section>
       <section className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <h2>{t("gallery.title")}</h2>

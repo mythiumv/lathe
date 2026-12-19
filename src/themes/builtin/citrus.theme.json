@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "citrus",
+  "name": "Citrus",
+  "mode": "light",
+  "colors": {
+    "bg": "#F6F7EE",
+    "layer": "#FAFBF4",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f4f4f3",
+    "border": "#E2E5D3",
+    "borderStrong": "#b0b3a3",
+    "text": "#1A1D12",
+    "textMuted": "#5B6148",
+    "textFaint": "#6a6e60",
+    "accent": "#5C8A00",
+    "accentText": "#0b0d12",
+    "accentSoft": "#e8efdb",
+    "success": "#2E7D32",
+    "warning": "#8F5E00",
+    "danger": "#C0392B",
+    "info": "#2B6CB0",
+    "focus": "#5C8A00"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "tiles"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}
