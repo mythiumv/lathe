@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "linen",
+  "name": "Linen",
+  "mode": "light",
+  "colors": {
+    "bg": "#F5F2EC",
+    "layer": "#F9F7F2",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f4f4f3",
+    "border": "#E4DED2",
+    "borderStrong": "#b3aea3",
+    "text": "#1F1C17",
+    "textMuted": "#625A4D",
+    "textFaint": "#6f6b63",
+    "accent": "#2F6F5E",
+    "accentText": "#ffffff",
+    "accentSoft": "#e2ebe8",
+    "success": "#2d754b",
+    "warning": "#8A6100",
+    "danger": "#B03A2E",
+    "info": "#2B5C8A",
+    "focus": "#2F6F5E"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 8,
+    "lg": 12,
+    "xl": 16
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "serif",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "rail"
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

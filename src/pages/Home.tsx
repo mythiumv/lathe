@@ -134,7 +134,7 @@ export function Home() {
           <div className="hero-side">
             <div>
               <h2>{t("home.applied")}</h2>
-              <p className="faint" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("home.dialHint")}</p>
+              <p className="faint dial-hint" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("home.dialHint")}</p>
             </div>
             <div className="cat-rows" onMouseLeave={() => setHover(null)}>
               {rows.map((r) => (

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "aurora",
+  "name": "Aurora",
+  "mode": "dark",
+  "colors": {
+    "bg": "#07121A",
+    "layer": "#0B1822",
+    "surface": "#10202D",
+    "surfaceHover": "#1d2d39",
+    "border": "#1D3446",
+    "borderStrong": "#4f6473",
+    "text": "#E6F4FB",
+    "textMuted": "#93B4C6",
+    "textFaint": "#7992a1",
+    "accent": "#5CF2C2",
+    "accentText": "#0b0d12",
+    "accentSoft": "#1e4648",
+    "success": "#5CF2C2",
+    "warning": "#F7D36B",
+    "danger": "#FF7A8A",
+    "info": "#7CB8FF",
+    "focus": "#5CF2C2"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 26
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "glow",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "floating"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

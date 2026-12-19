@@ -50,6 +50,8 @@ export function useActiveTheme(): Theme {
         sidebar: settings.sidebar === "theme" ? base.layout.sidebar : settings.sidebar,
         // The theme editor previews its own width; otherwise a dragged width wins.
         sidebarWidth: preview ? base.layout.sidebarWidth : (settings.sidebarWidth ?? base.layout.sidebarWidth),
+        // Custom themes saved before layout styles existed have no shell.
+        shell: base.layout.shell ?? "classic",
       },
     };
   }, [settings, preview, sysDark]);
@@ -211,7 +213,7 @@ export default function App() {
 
   return (
     <MotionProvider profile={theme.motion} setting={settings.animations}>
-      <div className="shell" data-sidebar={theme.layout.sidebar}>
+      <div className="shell" data-sidebar={theme.layout.sidebar} data-shell={theme.layout.shell}>
         <button className="skip-link" onClick={() => document.querySelector<HTMLElement>("main.page")?.focus()}>{t("nav.skip")}</button>
         <Sidebar />
         <div className="main">

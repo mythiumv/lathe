@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "sakura",
+  "name": "Sakura",
+  "mode": "light",
+  "colors": {
+    "bg": "#FBEFF2",
+    "layer": "#FDF5F7",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f5f4f4",
+    "border": "#F0D9E0",
+    "borderStrong": "#c0abb2",
+    "text": "#2E1F26",
+    "textMuted": "#73586A",
+    "textFaint": "#76656f",
+    "accent": "#B8386A",
+    "accentText": "#ffffff",
+    "accentSoft": "#f5e3ea",
+    "success": "#2f7956",
+    "warning": "#995f0c",
+    "danger": "#C23A4A",
+    "info": "#4768a4",
+    "focus": "#B8386A"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

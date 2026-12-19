@@ -20,7 +20,7 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | ![The locked Danger Zone with its two-step unlock](docs/screenshots/danger.png) | ![Cleanup scan results sorted by size, with unsafe areas marked Review first](docs/screenshots/cleanup.png) |
 | The Danger Zone stays locked behind a hold and a typed phrase. | Cleanup shows every area and file before it deletes anything. |
 | ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![Home screen in the light Fluid theme](docs/screenshots/home-fluid.png) |
-| Live monitor for CPU, memory, GPU, disk and network. | 33 themes, including the light Fluid theme, plus a theme editor. |
+| Live monitor for CPU, memory, GPU, disk and network. | 51 themes, including the light Fluid theme, plus a theme editor. Themes can also change the layout: floating sidebar, icon rail, top tabs or a tile home screen. |
 
 Screenshots use sample data from the browser preview (`npm run dev`).
 

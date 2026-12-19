@@ -333,6 +333,7 @@
   "token.backdrop": "Fensterhintergrund",
   "token.sidebar": "Position der Seitenleiste",
   "token.sidebarWidth": "Breite der Seitenleiste",
+  "token.shell": "Layoutstil",
   "token.stiffness": "Federsteifigkeit",
   "token.damping": "Dämpfung",
   "token.mass": "Masse",

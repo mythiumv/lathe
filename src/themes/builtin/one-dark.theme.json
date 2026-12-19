@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "one-dark",
+  "name": "One Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#21252B",
+    "layer": "#252931",
+    "surface": "#282C34",
+    "surfaceHover": "#33373f",
+    "border": "#3A3F4B",
+    "borderStrong": "#636771",
+    "text": "#DCDFE4",
+    "textMuted": "#A0A7B4",
+    "textFaint": "#9398a1",
+    "accent": "#61AFEF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#324456",
+    "success": "#98C379",
+    "warning": "#E5C07B",
+    "danger": "#e0757e",
+    "info": "#56B6C2",
+    "focus": "#61AFEF"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

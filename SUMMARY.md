@@ -10,7 +10,7 @@ Latest release: **v0.1.2** (19 December 2026), https://github.com/mythiumv/lathe
 - Danger Zone for risky tweaks: hold to confirm, then type a phrase.
 - Smart Optimize: proposes safe tweaks for your hardware and goal.
 - Cleanup, Startup apps, Monitor, Benchmark and an activity log.
-- 33 themes, including the flagship Fluid; a theme editor; share codes and a theme gallery.
+- 51 themes, including the flagship Fluid; a theme editor; share codes and a theme gallery. A theme can also set the layout (classic, floating sidebar, icon rail, top tabs, tile home screen).
 - English and German interface, right-to-left support.
 - Command line and scheduled maintenance.
 - No telemetry. The only network use is the optional update check and theme gallery, and the Network activity page lists every request.

@@ -12,7 +12,7 @@ body {
   line-height: 1.5;
   overflow: hidden;
 }
-:root { --s: calc(var(--space) * 4px); }
+:root { --s: calc(var(--space) * 4px); accent-color: var(--c-accent); }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--c-accent-soft); }
 :focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: var(--r-sm); }
@@ -105,14 +105,36 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .btn.primary { background: var(--c-accent); color: var(--c-accent-text); border-color: transparent; }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--c-accent) 88%, var(--c-text)); }
 .btn.danger { background: var(--c-danger); color: var(--c-bg); border-color: transparent; }
+.btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--c-danger) 88%, var(--c-text)); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--c-text-muted); }
 .btn.ghost:hover:not(:disabled) { color: var(--c-text); background: var(--c-surface-hover); }
 .btn.small { padding: calc(var(--s) * 1) calc(var(--s) * 2.5); font-size: 0.82rem; }
 .input, select.input {
   padding: calc(var(--s) * 2) calc(var(--s) * 3); border-radius: var(--r-md); border: 1px solid var(--c-border-strong);
-  background: var(--c-bg); color: var(--c-text); min-width: 0;
+  background: var(--c-bg); color: var(--c-text); min-width: 0; font-size: 0.9rem;
 }
 .input:focus { outline: 2px solid var(--c-focus); outline-offset: -1px; }
+/* Selects: themed chevron, and a themed popup where the WebView supports customizable select. */
+select.input {
+  appearance: none; cursor: pointer; padding-inline-end: calc(var(--s) * 8);
+  background-image: linear-gradient(45deg, transparent 50%, var(--c-text-muted) 50%), linear-gradient(135deg, var(--c-text-muted) 50%, transparent 50%);
+  background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+[dir="rtl"] select.input { background-position: left 12px center, left 17px center; }
+select.input option { background: var(--c-surface); color: var(--c-text); }
+@supports (appearance: base-select) {
+  select.input, select.input::picker(select) { appearance: base-select; }
+  select.input { background-image: none; padding-inline-end: calc(var(--s) * 3); display: inline-flex; align-items: center; gap: calc(var(--s) * 2); }
+  select.input::picker-icon { color: var(--c-text-muted); }
+  select.input::picker(select) {
+    background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border-strong); border-radius: var(--r-md);
+    box-shadow: var(--shadow-2); padding: 4px; margin-block: 4px;
+  }
+  select.input option { padding: calc(var(--s) * 1.5) calc(var(--s) * 2.5); border-radius: var(--r-sm); background: transparent; }
+  select.input option:hover, select.input option:focus-visible { background: var(--c-surface-hover); outline: none; }
+  select.input option:checked { background: var(--c-accent-soft); font-weight: 600; }
+  select.input option::checkmark { color: var(--c-accent); }
+}
 .switch {
   position: relative; width: 44px; height: 26px; border-radius: 999px; border: 0; padding: 3px; cursor: pointer; flex: none;
   background: var(--c-border-strong); display: flex; align-items: center;
@@ -375,3 +397,51 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 }
 .skip-link:focus { transform: none; }
 main.page:focus { outline: none; }
+
+/* Layout styles (theme layout.shell). Classic is the base layout above. */
+/* Floating: the sidebar is an inset, rounded, raised card. */
+.shell[data-shell="floating"]:not([data-sidebar="top"]) .sidebar {
+  margin: calc(var(--s) * 2.5); margin-inline-end: 0; border: 1px solid var(--c-border); border-radius: var(--r-xl); box-shadow: var(--shadow-2);
+  background: color-mix(in srgb, var(--c-surface) calc(var(--surface-alpha) * 100%), transparent);
+}
+.shell[data-shell="floating"][data-sidebar="right"] .sidebar { margin-inline: 0 calc(var(--s) * 2.5); }
+.shell[data-shell="floating"][data-sidebar="top"] .sidebar { margin: calc(var(--s) * 2.5) calc(var(--s) * 2.5) 0; border: 1px solid var(--c-border); border-radius: var(--r-xl); box-shadow: var(--shadow-2); }
+.shell[data-shell="floating"] h1 { font-size: 2.4rem; }
+.shell[data-shell="floating"] .nav-item { border-radius: var(--r-lg); }
+.shell[data-shell="floating"] .nav-item .pill { border-radius: var(--r-lg); }
+
+/* Rail: icons only; the rail widens over the page on hover or keyboard focus (not after a click). */
+.shell[data-shell="rail"]:not([data-sidebar="top"]) { grid-template-columns: 72px 1fr; }
+.shell[data-shell="rail"][data-sidebar="right"] { grid-template-columns: 1fr 72px; }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar { position: relative; z-index: 40; width: 72px; transition: width 160ms ease, box-shadow 160ms ease; }
+.shell[data-shell="rail"][data-sidebar="right"] .sidebar { justify-self: end; }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:is(:hover, :has(:focus-visible)) { width: var(--sidebar-w); box-shadow: var(--shadow-2); background: var(--c-layer); }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-label, .nav-count, .nav-group-label, .brand span, .search-btn span, .search-btn kbd) { display: none; }
+.shell[data-shell="rail"] .sidebar-resizer { display: none; }
+:root[data-still="true"] .shell[data-shell="rail"] .sidebar { transition: none; }
+
+/* Tiles: Home shows categories as large colour tiles instead of the dial. */
+.shell[data-shell="tiles"] .panel.hero { display: block; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+.shell[data-shell="tiles"] .hero :is(.dial, .dial-hint) { display: none; }
+.shell[data-shell="tiles"] .cat-rows { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: calc(var(--s) * 3); }
+.shell[data-shell="tiles"] .cat-row {
+  grid-template-columns: 1fr auto; grid-template-rows: auto auto; row-gap: calc(var(--s) * 4); margin: 0; padding: calc(var(--s) * 4);
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-xl); color: var(--c-text); font-size: 0.92rem; font-weight: 600;
+}
+.shell[data-shell="tiles"] .cat-row:hover, .shell[data-shell="tiles"] .cat-row:focus-visible { background: var(--c-surface-hover); border-color: var(--c-border-strong); }
+.shell[data-shell="tiles"] .cat-icon {
+  grid-column: 1; grid-row: 1; justify-self: start; width: 44px; height: 44px; border-radius: var(--r-lg); align-items: center; justify-content: center;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.shell[data-shell="tiles"] .cat-icon svg { width: 22px; height: 22px; }
+.shell[data-shell="tiles"] .cat-count { grid-column: 2; grid-row: 1; align-self: start; font-size: 0.86rem; }
+.shell[data-shell="tiles"] .cat-name { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+@media (max-width: 960px) { .shell[data-shell="tiles"] .cat-rows { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+
+/* Top navigation: pill tabs and a narrower, centred page. */
+.shell[data-sidebar="top"] .page { max-width: 1080px; }
+.shell[data-sidebar="top"] .nav-group { margin-top: 0; }
+.shell[data-sidebar="top"] .nav-item { border-radius: 999px; padding-inline: calc(var(--s) * 3.5); }
+.shell[data-sidebar="top"] .nav-item .pill { border-radius: 999px; }
+.shell[data-sidebar="top"] .brand { margin: 0; padding: 0 calc(var(--s) * 3) 0 calc(var(--s) * 1); }
+.shell[data-sidebar="top"] .search-btn { width: auto; flex: none; }

@@ -25,6 +25,13 @@ describe("theme validation", () => {
   it("rejects remote images", () => {
     expect(validateTheme({ ...base, image: "https://example.com/a.png" }).theme).toBeUndefined();
   });
+  it("gives themes without a layout style the classic layout", () => {
+    const { shell: _, ...oldLayout } = base.layout;
+    expect(validateTheme({ ...base, layout: oldLayout }).theme?.layout.shell).toBe("classic");
+  });
+  it("rejects an unknown layout style", () => {
+    expect(validateTheme({ ...base, layout: { ...base.layout, shell: "sideways" } }).theme).toBeUndefined();
+  });
   it("drops unknown keys", () => {
     const { theme } = validateTheme({ ...base, css: "body{display:none}" });
     expect(theme && "css" in theme).toBe(false);

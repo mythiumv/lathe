@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "deep-ocean",
+  "name": "Deep Ocean",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B1622",
+    "layer": "#0F1C2B",
+    "surface": "#132336",
+    "surfaceHover": "#1f2f42",
+    "border": "#1F3550",
+    "borderStrong": "#50637a",
+    "text": "#E3EEF9",
+    "textMuted": "#93AECB",
+    "textFaint": "#798ea6",
+    "accent": "#3DD6F5",
+    "accentText": "#0b0d12",
+    "accentSoft": "#1b4358",
+    "success": "#4FD1A5",
+    "warning": "#F5C45A",
+    "danger": "#FF7B7B",
+    "info": "#6AA8FF",
+    "focus": "#3DD6F5"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

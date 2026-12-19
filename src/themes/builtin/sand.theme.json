@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "sand",
+  "name": "Sand",
+  "mode": "light",
+  "colors": {
+    "bg": "#F3EDE3",
+    "layer": "#F8F3EB",
+    "surface": "#FFFCF7",
+    "surfaceHover": "#f4f1ec",
+    "border": "#E3D8C6",
+    "borderStrong": "#b5ab9b",
+    "text": "#2A2219",
+    "textMuted": "#6B5C49",
+    "textFaint": "#71675b",
+    "accent": "#A65A1E",
+    "accentText": "#ffffff",
+    "accentSoft": "#f3e5d9",
+    "success": "#477128",
+    "warning": "#8c5d02",
+    "danger": "#B23A2B",
+    "info": "#3A6E8F",
+    "focus": "#A65A1E"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "serif",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

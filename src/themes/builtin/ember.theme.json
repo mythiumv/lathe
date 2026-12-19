@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "ember",
+  "name": "Ember",
+  "mode": "dark",
+  "colors": {
+    "bg": "#16110F",
+    "layer": "#1C1613",
+    "surface": "#231B17",
+    "surfaceHover": "#302723",
+    "border": "#3A2C25",
+    "borderStrong": "#695b54",
+    "text": "#F5E9E2",
+    "textMuted": "#C2AA9C",
+    "textFaint": "#9b897f",
+    "accent": "#FF8A3D",
+    "accentText": "#0b0d12",
+    "accentSoft": "#4b2f1e",
+    "success": "#8CCB6E",
+    "warning": "#F7C04A",
+    "danger": "#FF6464",
+    "info": "#E8A27C",
+    "focus": "#FF8A3D"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "glow",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

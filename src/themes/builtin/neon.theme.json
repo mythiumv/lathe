@@ -40,7 +40,8 @@
   "backdrop": "none",
   "layout": {
     "sidebar": "left",
-    "sidebarWidth": 248
+    "sidebarWidth": 248,
+    "shell": "classic"
   },
   "motion": {
     "stiffness": 600,

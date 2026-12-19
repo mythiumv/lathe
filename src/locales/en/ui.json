@@ -333,6 +333,7 @@
   "token.backdrop": "Window backdrop",
   "token.sidebar": "Sidebar position",
   "token.sidebarWidth": "Sidebar width",
+  "token.shell": "Layout style",
   "token.stiffness": "Spring stiffness",
   "token.damping": "Damping",
   "token.mass": "Mass",

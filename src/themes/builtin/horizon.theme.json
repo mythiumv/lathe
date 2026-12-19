@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "horizon",
+  "name": "Horizon",
+  "mode": "light",
+  "colors": {
+    "bg": "#EEF2F8",
+    "layer": "#F6F8FC",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f3f4",
+    "border": "#DAE1EC",
+    "borderStrong": "#a7afba",
+    "text": "#0F1724",
+    "textMuted": "#4F5D73",
+    "textFaint": "#626b79",
+    "accent": "#3456D9",
+    "accentText": "#ffffff",
+    "accentSoft": "#e3e7fa",
+    "success": "#1c794c",
+    "warning": "#8f5c03",
+    "danger": "#C7343A",
+    "info": "#3456D9",
+    "focus": "#3456D9"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,4 +1,4 @@
-import { COLOR_TOKENS, type Theme } from "./types";
+import { COLOR_TOKENS, SHELL_STYLES, type Theme } from "./types";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FONTS = ["manrope", "nunito", "serif", "mono", "system"];
@@ -33,6 +33,9 @@ export function validateTheme(input: unknown): { theme?: Theme; errors: string[]
   if (!num(o.iconStroke, 1, 3)) errors.push("Icon stroke must be 1-3.");
   if (!oneOf(o.backdrop, ["none", "mica", "acrylic"])) errors.push("Backdrop is invalid.");
   if (!oneOf(o.layout?.sidebar, ["left", "right", "top"]) || !num(o.layout?.sidebarWidth, 180, 360)) errors.push("Layout is invalid.");
+  // Themes made before layout styles existed have no shell: they keep the classic layout.
+  const shell = o.layout?.shell ?? "classic";
+  if (!oneOf(shell, SHELL_STYLES)) errors.push("Layout style is invalid.");
   const m = o.motion ?? {};
   if (!num(m.stiffness, 20, 1200) || !num(m.damping, 1, 120) || !num(m.mass, 0.1, 5) || !num(m.durationScale, 0, 3) || !num(m.stagger, 0, 0.3))
     errors.push("Motion values are out of range.");
@@ -60,7 +63,7 @@ export function validateTheme(input: unknown): { theme?: Theme; errors: string[]
       shadow: o.shadow,
       iconStroke: o.iconStroke,
       backdrop: o.backdrop,
-      layout: { sidebar: o.layout.sidebar, sidebarWidth: o.layout.sidebarWidth },
+      layout: { sidebar: o.layout.sidebar, sidebarWidth: o.layout.sidebarWidth, shell },
       motion: {
         stiffness: m.stiffness, damping: m.damping, mass: m.mass, durationScale: m.durationScale, stagger: m.stagger,
         transition: m.transition, reducedMotion: m.reducedMotion, parallax: !!m.parallax,

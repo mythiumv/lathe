@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "monochrome-dark",
+  "name": "Monochrome Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0E0E0E",
+    "layer": "#131313",
+    "surface": "#191919",
+    "surfaceHover": "#262626",
+    "border": "#2C2C2C",
+    "borderStrong": "#5d5d5d",
+    "text": "#F0F0F0",
+    "textMuted": "#A8A8A8",
+    "textFaint": "#898989",
+    "accent": "#E8E8E8",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3e3e3e",
+    "success": "#8FD19E",
+    "warning": "#E6C27A",
+    "danger": "#F08080",
+    "info": "#9EC3E6",
+    "focus": "#E8E8E8"
+  },
+  "radius": {
+    "sm": 4,
+    "md": 6,
+    "lg": 8,
+    "xl": 10
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "midnight-violet",
+  "name": "Midnight Violet",
+  "mode": "dark",
+  "colors": {
+    "bg": "#120E1C",
+    "layer": "#171224",
+    "surface": "#1D172D",
+    "surfaceHover": "#2a2439",
+    "border": "#2F2647",
+    "borderStrong": "#5f5774",
+    "text": "#EEE8FA",
+    "textMuted": "#AFA2CC",
+    "textFaint": "#8d84a4",
+    "accent": "#B48CFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#382c53",
+    "success": "#6FD6A8",
+    "warning": "#F2C46D",
+    "danger": "#FF7EA0",
+    "info": "#7FB2FF",
+    "focus": "#B48CFF"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 26
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "glow",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

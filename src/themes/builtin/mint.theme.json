@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "mint",
+  "name": "Mint",
+  "mode": "light",
+  "colors": {
+    "bg": "#EAF5F1",
+    "layer": "#F2F9F6",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f4f4",
+    "border": "#D2E8E0",
+    "borderStrong": "#a2b7b0",
+    "text": "#11251F",
+    "textMuted": "#4C6A60",
+    "textFaint": "#5b6e68",
+    "accent": "#0F8A6A",
+    "accentText": "#0b0d12",
+    "accentSoft": "#ddefea",
+    "success": "#1c7847",
+    "warning": "#956200",
+    "danger": "#BE3B3B",
+    "info": "#2369B8",
+    "focus": "#0F8A6A"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

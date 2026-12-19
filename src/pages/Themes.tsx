@@ -10,7 +10,7 @@ import { decode, encode, GALLERY_INDEX, parsePreset, parseTheme } from "../lib/s
 import { saveSettings, setState, toast, useApp } from "../lib/store";
 import { contrastIssues } from "../theme/contrast";
 import { BUILTIN_THEMES } from "../theme/registry";
-import { COLOR_TOKENS, type Theme } from "../theme/types";
+import { COLOR_TOKENS, SHELL_STYLES, type Theme } from "../theme/types";
 import { PresetPreview } from "./Settings";
 
 /** A miniature of the app drawn with the theme's own tokens. */
@@ -78,7 +78,7 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
   const up = (patch: Partial<Theme>) => setD((x) => ({ ...x, ...patch }));
   const save = () => {
     const list = custom.some((x) => x.id === d.id) ? custom.map((x) => (x.id === d.id ? d : x)) : [...custom, d];
-    void saveSettings({ customThemes: list, themeId: d.id });
+    void saveSettings({ customThemes: list, themeId: d.id, sidebar: "theme" });
     toast(t("toast.saved"), "success");
     onClose();
   };
@@ -132,6 +132,7 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
           <Slider label={t("token.fontScale")} value={d.font.scale} min={0.8} max={1.3} step={0.05} onChange={(v) => up({ font: { ...d.font, scale: v } })} />
           <Select label={t("token.density")} value={d.density} options={["compact", "comfortable"] as const} onChange={(v) => up({ density: v })} />
           <Select label={t("token.sidebar")} value={d.layout.sidebar} options={["left", "right", "top"] as const} onChange={(v) => up({ layout: { ...d.layout, sidebar: v } })} />
+          <Select label={t("token.shell")} value={d.layout.shell ?? "classic"} options={SHELL_STYLES} onChange={(v) => up({ layout: { ...d.layout, shell: v } })} />
           <Slider label={t("token.sidebarWidth")} value={d.layout.sidebarWidth} min={180} max={360} step={4} onChange={(v) => up({ layout: { ...d.layout, sidebarWidth: v } })} />
         </div>
       </div>
@@ -170,7 +171,8 @@ export function Themes({ focus }: { focus?: string }) {
     if (focus) document.getElementById(`theme-${focus}`)?.scrollIntoView({ block: "center" });
   }, [focus]);
 
-  const use = (th: Theme) => void saveSettings({ themeId: th.id, followSystem: false });
+  // Picking a theme applies its layout, so a manual navigation position is reset.
+  const use = (th: Theme) => void saveSettings({ themeId: th.id, followSystem: false, sidebar: "theme" });
   const duplicate = (th: Theme) => setEditing({ ...structuredClone(th), id: `custom-${Date.now().toString(36)}`, name: `${th.name} copy` });
   const remove = (th: Theme) => void saveSettings({ customThemes: settings.customThemes.filter((x) => x.id !== th.id), themeId: active === th.id ? "lathe" : active });
   const exportFile = async (th: Theme) => {

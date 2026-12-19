@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "bloom-night",
+  "name": "Bloom Night",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0D0E12",
+    "layer": "#121318",
+    "surface": "#1A1C22",
+    "surfaceHover": "#27292f",
+    "border": "#2A2D36",
+    "borderStrong": "#5c5e66",
+    "text": "#F1F2F5",
+    "textMuted": "#A3A7B3",
+    "textFaint": "#868992",
+    "accent": "#FF7A35",
+    "accentText": "#0b0d12",
+    "accentSoft": "#432d25",
+    "success": "#5ED39A",
+    "warning": "#F4C26B",
+    "danger": "#FF6B6B",
+    "info": "#6FA8FF",
+    "focus": "#FF7A35"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "tiles"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

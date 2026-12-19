@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "bloom",
+  "name": "Bloom",
+  "mode": "light",
+  "colors": {
+    "bg": "#F4F5F9",
+    "layer": "#F4F5F9",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f3f4",
+    "border": "#E6E8EF",
+    "borderStrong": "#b2b4ba",
+    "text": "#15171C",
+    "textMuted": "#5D6270",
+    "textFaint": "#6a6d74",
+    "accent": "#FF6A1F",
+    "accentText": "#15171C",
+    "accentSoft": "#ffeae0",
+    "success": "#1c794c",
+    "warning": "#9A6200",
+    "danger": "#c1322b",
+    "info": "#2b68c7",
+    "focus": "#FF6A1F"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "top",
+    "sidebarWidth": 248,
+    "shell": "tiles"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

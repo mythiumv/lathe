@@ -15,6 +15,9 @@ export type Transition = "fade" | "slide" | "scale" | "morph";
 export type ReducedMotion = "system" | "always" | "never";
 export type Backdrop = "none" | "mica" | "acrylic";
 export type SidebarPos = "left" | "right" | "top";
+/** Window layout: classic panel, floating inset sidebar, collapsed icon rail, or tile-based home. */
+export type ShellStyle = "classic" | "floating" | "rail" | "tiles";
+export const SHELL_STYLES: ShellStyle[] = ["classic", "floating", "rail", "tiles"];
 
 export interface MotionProfile {
   stiffness: number;
@@ -41,7 +44,7 @@ export interface Theme {
   shadow: Shadow;
   iconStroke: number;
   backdrop: Backdrop;
-  layout: { sidebar: SidebarPos; sidebarWidth: number };
+  layout: { sidebar: SidebarPos; sidebarWidth: number; shell: ShellStyle };
   motion: MotionProfile;
   /** Optional small background image (data URI only, validated). */
   image?: string;
