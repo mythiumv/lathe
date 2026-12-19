@@ -67,6 +67,17 @@ impl SystemOps for MockOps {
         self.values.lock().unwrap().remove(&(lc(path), lc(name)));
         Ok(())
     }
+    fn reg_value_names(&self, path: &str) -> Result<Vec<String>> {
+        let key = lc(path);
+        Ok(self
+            .values
+            .lock()
+            .unwrap()
+            .keys()
+            .filter(|(k, _)| *k == key)
+            .map(|(_, n)| n.clone())
+            .collect())
+    }
     fn reg_key_exists(&self, path: &str) -> Result<bool> {
         Ok(self.keys.lock().unwrap().contains(&lc(path)))
     }

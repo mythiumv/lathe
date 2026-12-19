@@ -6,7 +6,8 @@ const SYS = `${LCV}\\Policies\\System`;
 const feature = (name) =>
   cmd(`Disable-WindowsOptionalFeature -Online -FeatureName ${name} -NoRestart | Out-Null`,
       `Enable-WindowsOptionalFeature -Online -FeatureName ${name} -NoRestart -All | Out-Null`,
-      `$f = Get-WindowsOptionalFeature -Online -FeatureName ${name} -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')`);
+      // Without elevation the query fails; throw so the state reads Unknown instead of a false "applied".
+      `if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')) { throw 'Needs administrator rights' }; $f = Get-WindowsOptionalFeature -Online -FeatureName ${name} -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')`);
 
 export default [
   t("sec.smb1", "Remove SMBv1", "Disables the obsolete SMB 1.0 file sharing protocol exploited by WannaCry. Very old NAS devices may need it.",

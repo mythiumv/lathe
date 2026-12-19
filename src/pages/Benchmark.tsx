@@ -1,4 +1,5 @@
-import { Trash2 } from "lucide-react";
+import { Timer, Trash2 } from "lucide-react";
+import { EmptyState } from "../components/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -70,7 +71,7 @@ export function Benchmark() {
         {progress !== null && <div className="progress" style={{ maxWidth: 420 }}><div style={{ width: `${progress}%` }} /></div>}
       </PageHeader>
       {list.length === 0 ? (
-        <div className="panel empty">{t("bench.empty")}</div>
+        <EmptyState icon={Timer} busy={progress !== null} title={t("bench.empty")} body={t("bench.emptyBody")} />
       ) : (
         <>
           {list.length >= 2 && (

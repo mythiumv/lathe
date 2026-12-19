@@ -1,12 +1,12 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ChevronDown, Cpu, Wrench } from "lucide-react";
+import { AlertTriangle, ChevronDown, Cpu, LogOut, SearchX, Power, RefreshCw, Wrench } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toggleTweak } from "../lib/actions";
 import { useApp } from "../lib/store";
 import type { Action, Risk, Tweak } from "../lib/types";
-import { RiskBadge, Switch } from "./ui";
+import { EmptyState, RiskBadge, Switch } from "./ui";
 
 type Tr = (k: string, o?: Record<string, unknown>) => string;
 
@@ -33,6 +33,11 @@ function compat(tw: Tweak, t: Tr) {
   return parts.join(", ");
 }
 
+function RebootIcon({ kind }: { kind: Tweak["reboot"] }) {
+  const Icon = kind === "reboot" ? Power : kind === "signout" ? LogOut : RefreshCw;
+  return <Icon size={13} />;
+}
+
 export const TweakRow = memo(function TweakRow({ tweak, open, onOpen }: { tweak: Tweak; open: boolean; onOpen: () => void }) {
   const { t } = useTranslation();
   const state = useApp((s) => s.states[tweak.id]);
@@ -40,11 +45,12 @@ export const TweakRow = memo(function TweakRow({ tweak, open, onOpen }: { tweak:
   const busy = useApp((s) => !!s.busy);
   const applied = state === "applied" || state === "partial";
   const shown = queued ? queued === "apply" : applied;
-  const disabled = !tweak.osOk || state === "unavailable" || busy;
+  const ready = useApp((s) => s.statesReady);
+  const disabled = !ready || !tweak.osOk || state === "unavailable" || busy;
   const name = t(`tweak:${tweak.id}.name`);
   const hw = tweak.hw && [tweak.hw.cpu, tweak.hw.gpu, tweak.hw.chassis].filter(Boolean).join(", ");
   return (
-    <div className="tweak" id={`tweak-${tweak.id}`}>
+    <div className="tweak" id={`tweak-${tweak.id}`} data-applied={applied}>
       <div className="tweak-head" onClick={onOpen} role="button" tabIndex={0} aria-expanded={open} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), onOpen())}>
         <div className="grow">
           <div className="tweak-title">{name}</div>
@@ -56,11 +62,11 @@ export const TweakRow = memo(function TweakRow({ tweak, open, onOpen }: { tweak:
           )}
           <div className="tweak-meta">
             <RiskBadge risk={tweak.risk} />
-            {state && state !== "notapplied" && <span className="chip">{t(`state.${state}`)}</span>}
+            {state && state !== "notapplied" && state !== "applied" && <span className="chip">{t(`state.${state}`)}</span>}
             {queued && <span className="chip" style={{ color: "var(--c-warning)" }}>{t(queued === "apply" ? "tweak.queuedApply" : "tweak.queuedRevert")}</span>}
-            {tweak.reboot !== "none" && <span className="faint" style={{ fontSize: "0.8rem" }}>{t(`reboot.${tweak.reboot}`)}</span>}
-            {hw && <span className="chip"><Cpu size={12} /> {hw}</span>}
-            {!tweak.osOk && <span className="faint" style={{ fontSize: "0.8rem" }}>{t("tweak.incompatible")}</span>}
+            {tweak.reboot !== "none" && <span className="meta-item"><RebootIcon kind={tweak.reboot} /> {t(`reboot.${tweak.reboot}`)}</span>}
+            {hw && <span className="meta-item"><Cpu size={13} /> {hw}</span>}
+            {!tweak.osOk && <span className="meta-item">{t("tweak.incompatible")}</span>}
           </div>
         </div>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="faint" aria-hidden>
@@ -167,7 +173,7 @@ export function TweakList({ tweaks, scrollRef, focus }: { tweaks: Tweak[]; scrol
       requestAnimationFrame(() => v.scrollToIndex(i, { align: "center" }));
     }
   }, [focus, tweaks, v]);
-  if (!tweaks.length) return <div className="panel empty">{t("list.empty")}</div>;
+  if (!tweaks.length) return <EmptyState icon={SearchX} title={t("list.empty")} body={t("list.emptyHint")} />;
   return (
     <div ref={listRef} className="panel flush" style={{ position: "relative", height: v.getTotalSize() }}>
       {v.getVirtualItems().map((item) => {

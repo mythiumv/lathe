@@ -121,14 +121,17 @@ export function HoldButton({ ms = 3000, onDone, children, holdingLabel }: { ms?:
   );
 }
 
-export function Sparkline({ data, data2, max, height = 64 }: { data: number[]; data2?: number[]; max?: number; height?: number }) {
+/** Line chart over a fixed window of `slots` samples, newest on the right, so it never stretches while filling. */
+export function Sparkline({ data, data2, max, height = 64, slots = 60 }: { data: number[]; data2?: number[]; max?: number; height?: number; slots?: number }) {
   const w = 300;
   const top = max ?? Math.max(1, ...data, ...(data2 ?? []));
-  const pts = (d: number[]) => d.map((v, i) => [(i / Math.max(1, d.length - 1)) * w, height - (Math.min(v, top) / top) * (height - 4) - 2]);
+  const step = w / (slots - 1);
+  const pts = (d: number[]) => d.map((v, i) => [w - (d.length - 1 - i) * step, height - (Math.min(v, top) / top) * (height - 4) - 2]);
   const line = (d: number[]) => pts(d).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
     <svg className="spark" viewBox={`0 0 ${w} ${height}`} preserveAspectRatio="none" width="100%" height={height} aria-hidden>
-      {data.length > 1 && <path className="area" d={`${line(data)} L${w},${height} L0,${height} Z`} />}
+      <line className="spark-base" x1={0} x2={w} y1={height - 1} y2={height - 1} />
+      {data.length > 1 && <path className="area" d={`${line(data)} L${w},${height} L${pts(data)[0][0]},${height} Z`} />}
       {data.length > 1 && <path className="line" d={line(data)} />}
       {data2 && data2.length > 1 && <path className="line2" d={line(data2)} />}
     </svg>
@@ -139,4 +142,33 @@ export function Sparkline({ data, data2, max, height = 64 }: { data: number[]; d
 export function useStagger() {
   const { profile, still } = useMotion();
   return (i: number) => (still ? 0 : Math.min(i, 12) * profile.stagger);
+}
+
+/** Small progress ring, the app's signature mark (matches the Home dial). */
+export function Ring({ value, total, size = 18, stroke = 2.5, color = "var(--c-accent)" }: { value: number; total: number; size?: number; stroke?: number; color?: string }) {
+  const r = (size - stroke) / 2;
+  const frac = total ? value / total : 0;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="ring">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--c-border)" strokeWidth={stroke} />
+      {frac > 0 && (
+        <motion.circle
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`} initial={false} animate={{ pathLength: frac }}
+        />
+      )}
+    </svg>
+  );
+}
+
+/** Empty or waiting state: says what is missing and offers the next action. */
+export function EmptyState({ icon: Icon, title, body, children, busy }: { icon: React.ComponentType<{ size?: number }>; title: string; body?: string; children?: React.ReactNode; busy?: boolean }) {
+  return (
+    <div className="panel empty-state" data-busy={busy || undefined}>
+      <span className="empty-icon"><Icon size={22} /></span>
+      <h2>{title}</h2>
+      {body && <p className="muted">{body}</p>}
+      {children && <div className="row" style={{ justifyContent: "center" }}>{children}</div>}
+    </div>
+  );
 }

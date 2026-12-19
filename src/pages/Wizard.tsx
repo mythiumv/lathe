@@ -103,12 +103,13 @@ export function Wizard() {
           )}
           {step === 1 && (
             <>
-              <div className="grid" role="radiogroup" aria-label={t("wizard.step.goal")}>
+              <div className="grid goals" role="radiogroup" aria-label={t("wizard.step.goal")}>
                 {GOALS.map((g) => (
                   <button key={g.id} role="radio" aria-checked={goal === g.id} aria-pressed={goal === g.id} className="panel goal" onClick={() => setGoal(g.id)}>
                     <g.icon size={22} color="var(--c-accent)" />
                     <h3>{t(`wizard.goal.${g.id}`)}</h3>
                     <p className="muted" style={{ fontSize: "0.88rem" }}>{t(`wizard.goal.${g.id}.desc`)}</p>
+                    <span className="goal-count">{t("wizard.goalCount", { count: recommend(tweaks, states, g.id).length })}</span>
                   </button>
                 ))}
               </div>
@@ -130,6 +131,7 @@ export function Wizard() {
                     <label key={x.id} className="tweak" style={{ display: "flex", gap: "calc(var(--s) * 3)", padding: "calc(var(--s) * 3) calc(var(--s) * 5)", cursor: "pointer" }}>
                       <input
                         type="checkbox"
+                        className="check"
                         checked={picked.has(x.id)}
                         onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })}
                       />
@@ -145,7 +147,8 @@ export function Wizard() {
                   ))}
                 </div>
               )}
-              <div className="row">
+              <div className="sticky-actions">
+                <span className="muted grow">{t("wizard.selected", { count: picked.size, total: list.length })}</span>
                 <button className="btn ghost" onClick={() => setStep(1)}>{t("wizard.back")}</button>
                 <button className="btn primary" disabled={!picked.size} onClick={() => void apply()}>{t("wizard.apply")}</button>
               </div>

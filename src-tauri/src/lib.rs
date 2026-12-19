@@ -71,6 +71,7 @@ pub fn run() {
             commands::cleanup_files,
             commands::cleanup_run,
             commands::startup_list,
+            commands::startup_tasks,
             commands::startup_set,
             commands::bench_run,
             commands::bench_list,

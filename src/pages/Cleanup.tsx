@@ -2,7 +2,8 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
-import { Dialog } from "../components/ui";
+import { Trash2 } from "lucide-react";
+import { Dialog, EmptyState } from "../components/ui";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
 import { toast } from "../lib/store";
@@ -32,11 +33,17 @@ function FileList({ id }: { id: string }) {
   );
 }
 
+// Last scan survives page changes for this session.
+let lastScan: ScanResult[] | null = null;
+let lastSel: Set<string> = new Set();
+
 export function Cleanup() {
   const { t } = useTranslation();
-  const [scan, setScan] = useState<ScanResult[] | null>(null);
+  const [scan, setScanState] = useState<ScanResult[] | null>(lastScan);
+  const setScan = (r: ScanResult[]) => { lastScan = [...r].sort((a, b) => b.bytes - a.bytes); setScanState(lastScan); };
   const [scanning, setScanning] = useState(false);
-  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [sel, setSelState] = useState<Set<string>>(lastSel);
+  const setSel = (f: Set<string> | ((s: Set<string>) => Set<string>)) => setSelState((s) => (lastSel = typeof f === "function" ? f(s) : f));
   const [open, setOpen] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [running, setRunning] = useState(false);
@@ -66,39 +73,58 @@ export function Cleanup() {
       setRunning(false);
     }
   };
+  const total = (scan ?? []).reduce((a, x) => a + x.bytes, 0);
+  const largest = Math.max(1, ...(scan ?? []).map((x) => x.bytes));
   return (
     <>
-      <PageHeader title={t("cleanup.title")} lead={t("cleanup.lead")}>
-        <div className="row">
-          <button className="btn primary" onClick={() => void run()} disabled={scanning || running}>{scanning ? t("cleanup.scanning") : scan ? t("cleanup.rescan") : t("cleanup.scan")}</button>
-          {scan && <span className="muted">{t("cleanup.selected", { size: bytes(size) })}</span>}
-          {scan && <button className="btn danger" disabled={!sel.size || running} onClick={() => setConfirm(true)}>{t("cleanup.clean")}</button>}
-        </div>
-      </PageHeader>
+      <PageHeader title={t("cleanup.title")} lead={t("cleanup.lead")} />
       {!scan ? (
-        <div className="panel empty">{scanning ? t("cleanup.scanning") : t("cleanup.empty")}</div>
+        <EmptyState icon={Trash2} busy={scanning} title={scanning ? t("cleanup.scanning") : t("cleanup.emptyTitle")} body={t("cleanup.empty")}>
+          <button className="btn primary" onClick={() => void run()} disabled={scanning}>{t("cleanup.scan")}</button>
+        </EmptyState>
       ) : (
-        <div className="panel flush">
-          {scan.map((x) => (
-            <div key={x.id} className="tweak">
-              <div className="tweak-head" style={{ cursor: "default" }}>
-                <input type="checkbox" aria-label={t(`clean.${x.id}`)} checked={sel.has(x.id)} disabled={!x.files} onChange={() => setSel((s) => { const n = new Set(s); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })} />
-                <div className="grow">
-                  <div className="tweak-title">{t(`clean.${x.id}`)}</div>
-                  <div className="tweak-meta">
-                    <span className="muted" style={{ fontSize: "0.85rem" }}>{t("cleanup.files", { count: x.files })}</span>
-                    {x.minAgeHours > 0 && <span className="faint" style={{ fontSize: "0.8rem" }}>{t("cleanup.olderThan", { hours: x.minAgeHours })}</span>}
-                    {x.safe && <span className="chip">{t("cleanup.safe")}</span>}
-                  </div>
-                  <div className="change-line">{x.roots.join("; ")}</div>
-                </div>
-                <strong style={{ fontVariantNumeric: "tabular-nums" }}>{bytes(x.bytes)}</strong>
-                <button className="btn ghost small" disabled={!x.files} onClick={() => setOpen(open === x.id ? null : x.id)}>{open === x.id ? t("cleanup.hide") : t("cleanup.view")}</button>
-              </div>
-              {open === x.id && <FileList id={x.id} />}
+        <>
+          <section className="panel summary">
+            <div>
+              <span className="summary-label">{t("cleanup.found")}</span>
+              <span className="summary-value">{bytes(total)}</span>
             </div>
-          ))}
-        </div>
+            <div>
+              <span className="summary-label">{t("cleanup.selectedLabel")}</span>
+              <span className="summary-value accent">{bytes(size)}</span>
+            </div>
+            <div className="row" style={{ marginInlineStart: "auto" }}>
+              <button className="btn ghost" onClick={() => void run()} disabled={scanning || running}>{scanning ? t("cleanup.scanning") : t("cleanup.rescan")}</button>
+              <button className="btn primary" disabled={!sel.size || running} onClick={() => setConfirm(true)}>{t("cleanup.clean")}</button>
+            </div>
+          </section>
+          <div className="panel flush">
+            {scan.map((x) => (
+              <div key={x.id} className="tweak" data-applied={sel.has(x.id)} data-empty={!x.files || undefined}>
+                <div className="tweak-head" style={{ cursor: x.files ? "pointer" : "default" }} onClick={() => x.files && setSel((s) => { const n = new Set(s); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })}>
+                  <input type="checkbox" className="check" aria-label={t(`clean.${x.id}`)} checked={sel.has(x.id)} disabled={!x.files} onClick={(e) => e.stopPropagation()} onChange={() => setSel((s) => { const n = new Set(s); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })} />
+                  <div className="grow">
+                    <div className="row" style={{ gap: 8 }}>
+                      <span className="tweak-title">{t(`clean.${x.id}`)}</span>
+                      {!x.safe && <span className="risk risk-moderate">{t("cleanup.review")}</span>}
+                    </div>
+                    <div className="tweak-meta">
+                      <span>{t("cleanup.files", { count: x.files })}</span>
+                      {x.minAgeHours > 0 && <span>{t("cleanup.olderThan", { hours: x.minAgeHours })}</span>}
+                      <span className="mono" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "46ch" }} title={x.roots.join("; ")}>{x.roots[0]}</span>
+                    </div>
+                  </div>
+                  <div className="size-cell">
+                    <strong>{bytes(x.bytes)}</strong>
+                    <span className="size-bar"><i style={{ width: `${(x.bytes / largest) * 100}%` }} /></span>
+                  </div>
+                  <button className="btn ghost small" disabled={!x.files} onClick={(e) => { e.stopPropagation(); setOpen(open === x.id ? null : x.id); }}>{open === x.id ? t("cleanup.hide") : t("cleanup.view")}</button>
+                </div>
+                {open === x.id && <FileList id={x.id} />}
+              </div>
+            ))}
+          </div>
+        </>
       )}
       <Dialog
         open={confirm}

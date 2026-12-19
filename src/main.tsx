@@ -7,9 +7,11 @@ import "./i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import { load } from "./lib/store";
+import * as store from "./lib/store";
 
-void load();
+void store.load();
+// Dev builds expose the store so UI tests can drive navigation over the debugging port.
+if (import.meta.env.DEV) (window as unknown as { __lathe: typeof store }).__lathe = store;
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

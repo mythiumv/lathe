@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { EMPTY_FILTERS, FilterBar, TweakList, useFiltered } from "../components/TweakList";
+import { Ring } from "../components/ui";
 import { queue, recommendedIn, runBatch } from "../lib/actions";
 import { CATEGORIES } from "../lib/categories";
 import { getState, useApp } from "../lib/store";
@@ -12,6 +13,7 @@ export function Category({ id, focus, scrollRef }: { id: string; focus?: string;
   const tweaks = useApp((s) => s.tweaks);
   const states = useApp((s) => s.states);
   const busy = useApp((s) => !!s.busy);
+  const ready = useApp((s) => s.statesReady);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const list = useMemo(() => tweaks.filter((tw) => tw.category === id), [tweaks, id]);
   const compatible = list.filter((tw) => tw.osOk && tw.hwOk);
@@ -29,10 +31,15 @@ export function Category({ id, focus, scrollRef }: { id: string; focus?: string;
       <PageHeader
         title={t(`cat.${id}`)}
         lead={t(`cat.${id}.desc`)}
-        icon={Icon && <motion.span layoutId={`cat-icon-${id}`} style={{ display: "inline-flex", color: "var(--c-accent)" }}><Icon size={28} /></motion.span>}
+        icon={Icon && (
+          <span className="title-ring">
+            <Ring value={ready ? applied : 0} total={compatible.length} size={52} stroke={3.5} />
+            <motion.span layoutId={`cat-icon-${id}`} className="title-ring-icon"><Icon size={22} /></motion.span>
+          </span>
+        )}
       >
         <div className="row spread">
-          <span className="muted">{t("category.applied", { applied, total: compatible.length })}</span>
+          <span className="muted">{ready ? t("category.applied", { applied, total: compatible.length }) : t("home.checking")}</span>
           <div className="row">
             <span className="faint" style={{ fontSize: "0.85rem" }}>{rec.length ? t("category.recommendedHint", { count: rec.length }) : t("category.noneRecommended")}</span>
             <button className="btn primary" disabled={!rec.length || busy} onClick={applyRecommended}>{t("category.applyRecommended")}</button>

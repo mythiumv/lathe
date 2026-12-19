@@ -15,6 +15,8 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 pub struct WinOps {
     tasks: Mutex<Option<HashMap<String, bool>>>,
     appx: Mutex<Option<Vec<String>>>,
+    /// Results of prefetched detection scripts, consumed by `run`.
+    runs: Mutex<HashMap<String, std::result::Result<String, String>>>,
 }
 
 impl WinOps {
@@ -52,10 +54,79 @@ impl WinOps {
             .collect())
     }
 
+    /// Run many scripts in one PowerShell process. Each gets its own try/catch so
+    /// one failure does not affect the others.
+    fn run_batch(&self, scripts: &[String]) -> Vec<std::result::Result<String, String>> {
+        let mut body = String::new();
+        for (i, sc) in scripts.iter().enumerate() {
+            body.push_str(&format!(
+                "try {{ $ErrorActionPreference='Stop'; $r = (& {{ {sc}\n }}) | Out-String; \"@@L{i}@@OK$($r.Trim())\" }} catch {{ \"@@L{i}@@ER$($_.Exception.Message)\" }}\n"
+            ));
+        }
+        match self.exec(&body) {
+            Ok(text) => parse_batch(&text, scripts.len()),
+            Err(e) => vec![Err(e.to_string()); scripts.len()],
+        }
+    }
+
+    fn exec(&self, script: &str) -> Result<String> {
+        let wide: Vec<u8> = script
+            .encode_utf16()
+            .flat_map(|c| c.to_le_bytes())
+            .collect();
+        let enc = base64::engine::general_purpose::STANDARD.encode(wide);
+        let out = Command::new("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-EncodedCommand",
+                &enc,
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|e| SysError::msg(e.to_string()))?;
+        if out.status.success() {
+            Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        } else {
+            Err(SysError::msg(ps_error(&String::from_utf8_lossy(
+                &out.stderr,
+            ))))
+        }
+    }
+
     fn load_appx(&self) -> Result<Vec<String>> {
         let out = self.run("Get-AppxPackage | ForEach-Object { $_.Name }")?;
         Ok(out.lines().map(|l| l.trim().to_ascii_lowercase()).collect())
     }
+}
+
+/// Split `@@L<i>@@OK<value>` / `@@L<i>@@ER<message>` records produced by `run_batch`.
+fn parse_batch(text: &str, n: usize) -> Vec<std::result::Result<String, String>> {
+    let mut out = vec![Err("no result".to_string()); n];
+    for part in text.split("@@L").skip(1) {
+        let Some((idx, rest)) = part.split_once("@@") else {
+            continue;
+        };
+        let (Ok(i), Some(tag)) = (idx.parse::<usize>(), rest.get(..2)) else {
+            continue;
+        };
+        if let Some(slot) = out.get_mut(i) {
+            let val = rest[2..].trim().to_string();
+            *slot = if tag == "OK" { Ok(val) } else { Err(val) };
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+#[test]
+fn parse_batch_maps_results_by_index() {
+    let r = parse_batch("@@L1@@ERdenied\r\n@@L0@@OKTrue\r\n@@L9@@OKx", 3);
+    assert_eq!(r[0], Ok("True".into()));
+    assert_eq!(r[1], Err("denied".into()));
+    assert!(r[2].is_err());
 }
 
 fn utf16_bytes(s: &str) -> Vec<u8> {
@@ -118,6 +189,29 @@ impl SystemOps for WinOps {
     fn refresh(&self) {
         *self.tasks.lock().unwrap() = None;
         *self.appx.lock().unwrap() = None;
+        self.runs.lock().unwrap().clear();
+    }
+
+    fn prefetch(&self, scripts: &[String]) {
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                if let Ok(t) = self.load_tasks() {
+                    *self.tasks.lock().unwrap() = Some(t);
+                }
+            });
+            s.spawn(|| {
+                if let Ok(a) = self.load_appx() {
+                    *self.appx.lock().unwrap() = Some(a);
+                }
+            });
+            if !scripts.is_empty() {
+                let results = self.run_batch(scripts);
+                let mut runs = self.runs.lock().unwrap();
+                for (sc, r) in scripts.iter().zip(results) {
+                    runs.insert(sc.clone(), r);
+                }
+            }
+        });
     }
 
     fn reg_get(&self, path: &str, name: &str) -> Result<Option<RegValue>> {
@@ -191,6 +285,15 @@ impl SystemOps for WinOps {
         }
     }
 
+    fn reg_value_names(&self, path: &str) -> Result<Vec<String>> {
+        let Some(key) = Self::open(path, false)? else {
+            return Ok(Vec::new());
+        };
+        Ok(key
+            .enum_values()
+            .filter_map(|v| v.ok().map(|(name, _)| name))
+            .collect())
+    }
     fn reg_key_exists(&self, path: &str) -> Result<bool> {
         Ok(Self::open(path, false)?.is_some())
     }
@@ -311,29 +414,9 @@ impl SystemOps for WinOps {
     }
 
     fn run(&self, script: &str) -> Result<String> {
-        let wide: Vec<u8> = script
-            .encode_utf16()
-            .flat_map(|c| c.to_le_bytes())
-            .collect();
-        let enc = base64::engine::general_purpose::STANDARD.encode(wide);
-        let out = Command::new("powershell.exe")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-EncodedCommand",
-                &enc,
-            ])
-            .creation_flags(CREATE_NO_WINDOW)
-            .output()
-            .map_err(|e| SysError::msg(e.to_string()))?;
-        if out.status.success() {
-            Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
-        } else {
-            Err(SysError::msg(ps_error(&String::from_utf8_lossy(
-                &out.stderr,
-            ))))
+        if let Some(r) = self.runs.lock().unwrap().remove(script) {
+            return r.map_err(SysError::msg);
         }
+        self.exec(script)
     }
 }

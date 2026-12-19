@@ -42,6 +42,7 @@ export const api = {
   cleanupFiles: (id: string) => call<{ path: string; size: number }[]>("cleanup_files", { id }),
   cleanupRun: (ids: string[]) => call<{ deleted: number; freed: number; skipped: number }>("cleanup_run", { ids }),
   startupList: () => call<StartupEntry[]>("startup_list"),
+  startupTasks: () => call<StartupEntry[]>("startup_tasks"),
   startupSet: (id: string, enabled: boolean) => call<void>("startup_set", { id, enabled }),
   benchRun: (label: string, onProgress: (p: number) => void) => call<Benchmark>("bench_run", { label, onProgress: channel(onProgress) }),
   benchList: () => call<Benchmark[]>("bench_list"),

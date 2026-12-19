@@ -13,18 +13,37 @@ import { BUILTIN_THEMES } from "../theme/registry";
 import { COLOR_TOKENS, type Theme } from "../theme/types";
 import { PresetPreview } from "./Settings";
 
+/** A miniature of the app drawn with the theme's own tokens. */
 function Swatch({ theme }: { theme: Theme }) {
   const c = theme.colors;
+  const r = Math.min(theme.radius.md, 10);
+  const bar = (w: string, color: string, h = 5) => <div style={{ height: h, width: w, background: color, borderRadius: 3 }} />;
   return (
-    <div className="theme-swatch" style={{ background: c.bg, borderRadius: theme.radius.md }}>
-      <div style={{ background: c.layer, borderInlineEnd: `1px solid ${c.border}` }} />
-      <div style={{ padding: 10, display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={{ height: 8, width: "60%", background: c.text, borderRadius: 4 }} />
-        <div style={{ height: 6, width: "80%", background: c.textMuted, borderRadius: 4, opacity: 0.8 }} />
-        <div style={{ display: "flex", gap: 6, marginTop: "auto" }}>
-          <div style={{ height: 14, width: 34, background: c.accent, borderRadius: 99 }} />
-          <div style={{ height: 14, width: 14, background: c.success, borderRadius: 99 }} />
-          <div style={{ height: 14, width: 14, background: c.danger, borderRadius: 99 }} />
+    <div className="theme-swatch" style={{ background: c.bg, borderColor: c.border, fontFamily: "inherit" }}>
+      <div className="sw-side" style={{ background: c.layer, borderInlineEnd: `1px solid ${c.border}` }}>
+        {bar("70%", c.text, 4)}
+        <div style={{ height: 9, borderRadius: r / 2, background: c.accentSoft, marginTop: 6 }} />
+        {bar("80%", c.textFaint, 3)}
+        {bar("60%", c.textFaint, 3)}
+        {bar("75%", c.textFaint, 3)}
+      </div>
+      <div className="sw-main">
+        {bar("45%", c.text, 6)}
+        <div className="sw-panel" style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: r }}>
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
+            <circle cx="13" cy="13" r="10" fill="none" stroke={c.border} strokeWidth="3" />
+            <circle cx="13" cy="13" r="10" fill="none" stroke={c.accent} strokeWidth="3" strokeDasharray="40 63" strokeLinecap="round" transform="rotate(-90 13 13)" />
+          </svg>
+          <div style={{ flex: 1, display: "grid", gap: 4 }}>
+            {bar("80%", c.textMuted, 4)}
+            {bar("55%", c.textFaint, 3)}
+          </div>
+          <div style={{ width: 18, height: 10, borderRadius: 99, background: c.accent, display: "flex", justifyContent: "flex-end", padding: 1.5 }}>
+            <div style={{ width: 7, height: 7, borderRadius: 99, background: c.accentText }} />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 4 }}>
+          {[c.success, c.warning, c.danger, c.info].map((x) => <div key={x} style={{ width: 7, height: 7, borderRadius: 99, background: x }} />)}
         </div>
       </div>
     </div>
@@ -133,6 +152,8 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
   );
 }
 
+const FEATURED = ["lathe", "fluid", "fluid-night", "lathe-light"];
+
 interface GalleryItem { kind: "theme" | "preset"; name: string; author?: string; url: string }
 
 export function Themes({ focus }: { focus?: string }) {
@@ -238,8 +259,12 @@ export function Themes({ focus }: { focus?: string }) {
         </section>
       )}
       <section>
+        <h2 style={{ marginBottom: 12 }}>{t("themes.featured")}</h2>
+        <div className="grid">{FEATURED.map((id) => BUILTIN_THEMES.find((x) => x.id === id)).filter((x): x is Theme => !!x).map((th) => card(th, false))}</div>
+      </section>
+      <section>
         <h2 style={{ marginBottom: 12 }}>{t("themes.builtin")}</h2>
-        <div className="grid">{BUILTIN_THEMES.map((th) => card(th, false))}</div>
+        <div className="grid">{BUILTIN_THEMES.filter((x) => !FEATURED.includes(x.id)).map((th) => card(th, false))}</div>
       </section>
       <section className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <h2>{t("gallery.title")}</h2>

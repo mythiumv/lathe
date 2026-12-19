@@ -75,13 +75,11 @@ pub fn list(ops: &dyn SystemOps) -> Vec<Entry> {
     ];
     for (hive, key, approved) in runs {
         let path = format!("{hive}\\{key}");
-        let names = ops
-            .run(&format!(
-                "(Get-Item -LiteralPath 'Registry::{}').GetValueNames() -join \"`n\"",
-                reg_ps(&path)
-            ))
-            .unwrap_or_default();
-        for name in names.lines().map(str::trim).filter(|n| !n.is_empty()) {
+        for name in ops.reg_value_names(&path).unwrap_or_default() {
+            let name = name.as_str();
+            if name.is_empty() {
+                continue;
+            }
             let command = match ops.reg_get(&path, name) {
                 Ok(Some(RegValue::Sz(s) | RegValue::ExpandSz(s))) => s,
                 _ => continue,
@@ -133,6 +131,12 @@ pub fn list(ops: &dyn SystemOps) -> Vec<Entry> {
             });
         }
     }
+    out
+}
+
+/// Logon and boot tasks outside \\Microsoft\\. Slow (PowerShell), so the UI loads it separately.
+pub fn list_tasks(ops: &dyn SystemOps) -> Vec<Entry> {
+    let mut out = Vec::new();
     let tasks = ops
         .run(
             "Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\\Microsoft\\*' -and ($_.Triggers | Where-Object { $_.CimClass.CimClassName -in 'MSFT_TaskLogonTrigger','MSFT_TaskBootTrigger' }) } | \
@@ -158,12 +162,6 @@ pub fn list(ops: &dyn SystemOps) -> Vec<Entry> {
         });
     }
     out
-}
-
-fn reg_ps(path: &str) -> String {
-    path.replacen("HKCU", "HKEY_CURRENT_USER", 1)
-        .replacen("HKLM", "HKEY_LOCAL_MACHINE", 1)
-        .replace('\'', "''")
 }
 
 pub fn set_enabled(ops: &dyn SystemOps, e: &Entry, enabled: bool) -> Result<(), String> {

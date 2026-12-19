@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { AlertTriangle, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -7,76 +7,117 @@ import { createRestorePoint } from "../lib/actions";
 import { api } from "../lib/api";
 import { CATEGORIES, DIAL_COLORS } from "../lib/categories";
 import { bytes, when } from "../lib/format";
-import { navigate, useApp } from "../lib/store";
+import { navigate, useApp, type PageName } from "../lib/store";
 import type { LogEntry } from "../lib/types";
+import { useMotion } from "../theme/motion";
 
 function useCategoryCounts() {
   const tweaks = useApp((s) => s.tweaks);
   const states = useApp((s) => s.states);
   return useMemo(() => {
-    const rows = CATEGORIES.map((c) => {
+    const rows = CATEGORIES.map((c, i) => {
       const list = tweaks.filter((t) => t.category === c.id && t.osOk && t.hwOk);
-      return { ...c, total: list.length, applied: list.filter((t) => states[t.id] === "applied").length };
+      return { ...c, color: DIAL_COLORS[i % DIAL_COLORS.length], total: list.length, applied: list.filter((t) => states[t.id] === "applied").length };
     }).filter((r) => r.total > 0);
     return { rows, applied: rows.reduce((a, r) => a + r.applied, 0), total: rows.reduce((a, r) => a + r.total, 0) };
   }, [tweaks, states]);
 }
 
-/** Concentric rings, one per category: the arc is the applied share. */
-function Dial({ rows }: { rows: ReturnType<typeof useCategoryCounts>["rows"] }) {
-  const size = 300;
+type Rows = ReturnType<typeof useCategoryCounts>["rows"];
+
+/**
+ * The signature dial: a machined bezel with ticks around concentric category rings.
+ * Each ring's bright arc is the applied share of that category.
+ */
+function Dial({ rows, applied, total, hover, ready }: { rows: Rows; applied: number; total: number; hover: string | null; ready: boolean }) {
+  const { t } = useTranslation();
+  const { still } = useMotion();
+  const size = 360;
   const c = size / 2;
-  const stroke = 6;
-  const gap = 3.5;
+  const bezel = c - 4;
+  const stroke = 5;
+  const gap = 3.2;
+  const first = bezel - 22;
+  const ticks = Array.from({ length: 72 }, (_, i) => i);
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-hidden style={{ flex: "none", maxWidth: "100%" }}>
-      {rows.map((r, i) => {
-        const radius = c - stroke - i * (stroke + gap);
-        if (radius < 20) return null;
-        const frac = r.total ? r.applied / r.total : 0;
-        return (
-          <g key={r.id} transform={`rotate(-90 ${c} ${c})`}>
-            <circle className="dial-track" cx={c} cy={c} r={radius} strokeWidth={stroke} />
-            {frac > 0 && <motion.circle
-              className="dial-arc"
-              cx={c}
-              cy={c}
-              r={radius}
-              strokeWidth={stroke}
-              stroke={DIAL_COLORS[i % DIAL_COLORS.length]}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: frac }}
-              transition={{ type: "spring", stiffness: 60, damping: 18, delay: i * 0.035 }}
-            />}
-          </g>
-        );
-      })}
-    </svg>
+    <div className="dial" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+        <circle cx={c} cy={c} r={bezel} className="dial-bezel" />
+        {ticks.map((i) => {
+          const major = i % 6 === 0;
+          const a = (i / ticks.length) * Math.PI * 2 - Math.PI / 2;
+          const r1 = bezel - 3;
+          const r2 = bezel - (major ? 12 : 7);
+          return <line key={i} x1={c + r1 * Math.cos(a)} y1={c + r1 * Math.sin(a)} x2={c + r2 * Math.cos(a)} y2={c + r2 * Math.sin(a)} className={major ? "dial-tick major" : "dial-tick"} />;
+        })}
+        {rows.map((r, i) => {
+          const radius = first - i * (stroke + gap);
+          if (radius < 58) return null;
+          const frac = r.total ? r.applied / r.total : 0;
+          const dim = hover && hover !== r.id;
+          return (
+            <g key={r.id} transform={`rotate(-90 ${c} ${c})`} style={{ opacity: dim ? 0.25 : 1, transition: "opacity 200ms" }}>
+              <circle className="dial-track" cx={c} cy={c} r={radius} strokeWidth={stroke} />
+              {frac > 0 && (
+                <motion.circle
+                  className="dial-arc" cx={c} cy={c} r={radius} strokeWidth={stroke} stroke={r.color}
+                  initial={{ pathLength: still ? frac : 0 }} animate={{ pathLength: frac }}
+                  transition={{ type: "spring", stiffness: 50, damping: 16, delay: still ? 0 : 0.15 + i * 0.04 }}
+                />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="dial-readout" aria-live="polite">
+        {ready ? (
+          <>
+            <motion.span className="dial-value" key={applied} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{applied}</motion.span>
+            <span className="dial-caption">{t("home.appliedOf", { applied, total })}</span>
+          </>
+        ) : (
+          <span className="dial-caption checking">{t("home.checking")}</span>
+        )}
+      </div>
+    </div>
   );
 }
+
+const TOOLS: { name: PageName; icon: typeof Trash2; key: string; hint: string }[] = [
+  { name: "cleanup", icon: Trash2, key: "nav.cleanup", hint: "home.tool.cleanup" },
+  { name: "startup", icon: Rocket, key: "nav.startup", hint: "home.tool.startup" },
+  { name: "monitor", icon: Activity, key: "nav.monitor", hint: "home.tool.monitor" },
+  { name: "benchmark", icon: Timer, key: "nav.benchmark", hint: "home.tool.benchmark" },
+];
 
 export function Home() {
   const { t } = useTranslation();
   const info = useApp((s) => s.info)!;
   const modules = useApp((s) => s.settings.homeModules);
   const { rows, applied, total } = useCategoryCounts();
+  const ready = useApp((s) => s.statesReady);
+  const [hover, setHover] = useState<string | null>(null);
   const [recent, setRecent] = useState<LogEntry[]>([]);
   useEffect(() => {
-    void api.activityLog(6).then(setRecent);
+    void api.activityLog(5).then(setRecent);
   }, [applied]);
   const hw = info.hardware;
-  const facts: [string, string][] = [
-    [t("hw.windows"), t("hw.build", { name: hw.osName, version: hw.displayVersion, build: hw.build, ubr: hw.ubr })],
-    [t("hw.cpu"), `${hw.cpuName}${hw.hybrid ? ` (${t("hw.hybrid")})` : ""}`],
-    [t("hw.gpu"), hw.gpus.map((g) => g.name).join(", ") || "–"],
-    [t("hw.ram"), bytes(hw.ramBytes, 0)],
-    [t("hw.disk"), hw.disks.map((d) => `${d.model} (${d.kind})`).join(", ") || "–"],
-    [t("hw.device"), hw.laptop ? t("hw.laptop") : t("hw.desktop")],
+  const specs = [
+    { icon: MonitorIcon, text: `${hw.osName} ${hw.displayVersion}`, title: t("hw.build", { name: hw.osName, version: hw.displayVersion, build: hw.build, ubr: hw.ubr }) },
+    { icon: Cpu, text: hw.cpuName.replace(/\s+\d+-Core Processor$/i, "").replace(/\(R\)|\(TM\)/g, ""), title: hw.cpuName },
+    ...hw.gpus.slice(0, 1).map((g) => ({ icon: MonitorIcon, text: g.name.replace(/^NVIDIA |^AMD |^Intel\(R\) /, ""), title: g.name })),
+    { icon: MemoryStick, text: bytes(hw.ramBytes, 0), title: t("hw.ram") },
+    ...hw.disks.filter((d) => d.kind !== "Unknown").slice(0, 1).map((d) => ({ icon: HardDrive, text: d.kind, title: d.model })),
   ];
   return (
     <>
       <PageHeader title={t("home.greeting")}>
-        <div className="row">
+        <div className="row spread">
+          <ul className="specs" aria-label={t("home.system")}>
+            {specs.map((s, i) => (
+              <li key={i} title={s.title}><s.icon size={14} /> {s.text}</li>
+            ))}
+          </ul>
           <button className="btn" onClick={() => void createRestorePoint()}>
             <ShieldCheck size={16} /> {t("home.restore")}
           </button>
@@ -88,75 +129,70 @@ export function Home() {
         </div>
       )}
       {modules.includes("dial") && (
-        <section className="panel" style={{ display: "flex", gap: "calc(var(--s) * 8)", flexWrap: "wrap", alignItems: "center" }}>
-          <Dial rows={rows} />
-          <div className="grow" style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)", minWidth: 260 }}>
-            <div className="stat">
-              <span className="label">{t("home.applied")}</span>
-              <span className="value" style={{ fontSize: "2.6rem" }}>{applied}</span>
-              <span className="muted">{t("home.appliedOf", { applied, total })}</span>
+        <section className="panel hero">
+          <Dial rows={rows} applied={applied} total={total} hover={hover} ready={ready} />
+          <div className="hero-side">
+            <div>
+              <h2>{t("home.applied")}</h2>
+              <p className="faint" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("home.dialHint")}</p>
             </div>
-            <p className="faint" style={{ fontSize: "0.86rem", maxWidth: "48ch" }}>{t("home.dialHint")}</p>
-            <div className="legend">
-              {rows.map((r, i) => (
-                <button key={r.id} onClick={() => navigate({ name: "category", arg: r.id })}>
-                  <i style={{ background: DIAL_COLORS[i % DIAL_COLORS.length] }} />
-                  <motion.span layoutId={`cat-icon-${r.id}`} style={{ display: "inline-flex" }}><r.icon size={15} /></motion.span>
-                  <span className="grow">{t(`cat.${r.id}`)}</span>
-                  <span className="faint" style={{ fontVariantNumeric: "tabular-nums" }}>{r.applied}/{r.total}</span>
+            <div className="cat-rows" onMouseLeave={() => setHover(null)}>
+              {rows.map((r) => (
+                <button key={r.id} className="cat-row" onMouseEnter={() => setHover(r.id)} onFocus={() => setHover(r.id)} onBlur={() => setHover(null)} onClick={() => navigate({ name: "category", arg: r.id })}>
+                  <motion.span layoutId={`cat-icon-${r.id}`} className="cat-icon" style={{ color: r.color }}><r.icon size={15} /></motion.span>
+                  <span className="cat-name">{t(`cat.${r.id}`)}</span>
+                  <span className="cat-count">{ready ? r.applied : "–"}<span className="faint">/{r.total}</span></span>
                 </button>
               ))}
             </div>
           </div>
         </section>
       )}
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
-        {modules.includes("overview") && (
-          <section className="panel">
-            <h2 style={{ marginBottom: "calc(var(--s) * 3)" }}>{t("home.system")}</h2>
-            <dl style={{ margin: 0, display: "grid", gap: "calc(var(--s) * 2.5)" }}>
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="faint" style={{ fontSize: "0.8rem", fontWeight: 600 }}>{k}</dt>
-                  <dd style={{ margin: 0 }}>{v}</dd>
-                </div>
-              ))}
-            </dl>
+      <div className="home-grid">
+        {modules.includes("wizard") && (
+          <section className="panel feature">
+            <span className="empty-icon"><Sparkles size={22} /></span>
+            <div className="grow">
+              <h2>{t("home.wizardTitle")}</h2>
+              <p className="muted" style={{ marginTop: 6 }}>{t("home.wizardBody")}</p>
+            </div>
+            <button className="btn primary" onClick={() => navigate({ name: "wizard" })}>
+              {t("home.wizardCta")} <ArrowRight size={16} />
+            </button>
           </section>
         )}
-        <div style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)" }}>
-          {modules.includes("wizard") && (
-            <section className="panel" style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 3)" }}>
-              <h2>{t("home.wizardTitle")}</h2>
-              <p className="muted">{t("home.wizardBody")}</p>
-              <div>
-                <button className="btn primary" onClick={() => navigate({ name: "wizard" })}>
-                  <Sparkles size={16} /> {t("home.wizardCta")}
-                </button>
-              </div>
-            </section>
-          )}
-          {modules.includes("recent") && (
-            <section className="panel">
-              <div className="section-title">
-                <h2>{t("home.recent")}</h2>
-                <button className="btn ghost small" onClick={() => navigate({ name: "activity" })}>{t("nav.activity")}</button>
-              </div>
-              {recent.length === 0 ? (
-                <p className="muted">{t("home.recentEmpty")}</p>
-              ) : (
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
-                  {recent.map((e, i) => (
-                    <li key={i} className="row spread" style={{ fontSize: "0.88rem" }}>
-                      <span>{e.target.includes(".") && !e.target.includes(",") ? t(`tweak:${e.target}.name`, { defaultValue: e.target }) : e.target} <span className="faint">({e.kind})</span></span>
-                      <span className="faint">{when(e.ts)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
-        </div>
+        {modules.includes("overview") && (
+          <section className="tools">
+            {TOOLS.map((x) => (
+              <button key={x.name} className="panel tool" onClick={() => navigate({ name: x.name })}>
+                <x.icon size={18} />
+                <span className="tool-name">{t(x.key)}</span>
+                <span className="faint tool-hint">{t(x.hint)}</span>
+              </button>
+            ))}
+          </section>
+        )}
+        {modules.includes("recent") && (
+          <section className="panel recent">
+            <div className="section-title">
+              <h2>{t("home.recent")}</h2>
+              <button className="btn ghost small" onClick={() => navigate({ name: "activity" })}>{t("nav.activity")}</button>
+            </div>
+            {recent.length === 0 ? (
+              <p className="muted" style={{ fontSize: "0.9rem" }}>{t("home.recentEmpty")}</p>
+            ) : (
+              <ul className="recent-list">
+                {recent.map((e, i) => (
+                  <li key={i}>
+                    <span className="grow">{e.target.includes(".") && !e.target.includes(",") ? t(`tweak:${e.target}.name`, { defaultValue: e.target }) : e.target}</span>
+                    <span className="chip">{e.kind}</span>
+                    <span className="faint">{when(e.ts)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     </>
   );

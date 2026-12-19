@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Globe } from "lucide-react";
 import { PageHeader } from "../App";
+import { EmptyState } from "../components/ui";
 import { runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { when } from "../lib/format";
@@ -29,6 +31,7 @@ export function Activity() {
           </div>
           <button className="btn" disabled={!ids.length || busy} onClick={() => void runBatch([], ids)}>{t("activity.revertAll")}</button>
         </div>
+        {!ids.length && <p className="muted" style={{ padding: "0 calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t("activity.noChanges")}</p>}
         <table className="table">
           <tbody>
             {ids.map((id) => (
@@ -43,7 +46,7 @@ export function Activity() {
       </section>
       <section className="panel flush">
         <h2 style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>{t("activity.log")}</h2>
-        {!log.length ? <div className="empty">{t("activity.empty")}</div> : (
+        {!log.length ? <p className="muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t("activity.empty")}</p> : (
           <table className="table">
             <tbody>
               {log.map((e, i) => (
@@ -70,7 +73,7 @@ export function Network() {
     <>
       <PageHeader title={t("network.title")} lead={t("network.lead")} />
       <section className="panel flush">
-        {!log.length ? <div className="empty">{t("network.empty")}</div> : (
+        {!log.length ? <EmptyState icon={Globe} title={t("network.empty")} body={t("network.emptyBody")} /> : (
           <table className="table">
             <tbody>
               {log.map((e, i) => (

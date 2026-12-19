@@ -1,3 +1,4 @@
+import { Copy, Minus, Square, X } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -137,7 +138,8 @@ function UpdatePrompt() {
   const portable = useApp((s) => s.info?.portable);
   const [update, setUpdate] = useState<{ version: string; downloadUrl: string } | null>(null);
   useEffect(() => {
-    if (!ready || mode !== "auto" || !inTauri) return;
+    // Dev builds never auto-check: there is no release for a dev version.
+    if (!ready || mode !== "auto" || !inTauri || import.meta.env.DEV) return;
     api.updateCheck().then(setUpdate).catch(() => undefined);
   }, [ready, mode]);
   if (!update) return null;
@@ -162,6 +164,34 @@ function UpdatePrompt() {
   );
 }
 
+/** Custom title bar: the whole strip drags the window; controls follow Windows conventions. */
+function TitleBar() {
+  const { t } = useTranslation();
+  const [max, setMax] = useState(false);
+  const win = useRef<import("@tauri-apps/api/window").Window | null>(null);
+  useEffect(() => {
+    if (!inTauri) return;
+    let off: (() => void) | undefined;
+    void import("@tauri-apps/api/window").then(async ({ getCurrentWindow }) => {
+      const w = (win.current = getCurrentWindow());
+      setMax(await w.isMaximized());
+      off = await w.onResized(async () => setMax(await w.isMaximized()));
+    });
+    return () => off?.();
+  }, []);
+  if (!inTauri) return null;
+  return (
+    <div className="titlebar" data-tauri-drag-region onDoubleClick={() => void win.current?.toggleMaximize()}>
+      <div className="grow" data-tauri-drag-region />
+      <div className="win-controls">
+        <button aria-label={t("window.minimize")} onClick={() => void win.current?.minimize()}><Minus size={16} /></button>
+        <button aria-label={t(max ? "window.restore" : "window.maximize")} onClick={() => void win.current?.toggleMaximize()}>{max ? <Copy size={13} /> : <Square size={13} />}</button>
+        <button className="close" aria-label={t("window.close")} onClick={() => void win.current?.close()}><X size={17} /></button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const { t } = useTranslation();
   const theme = useActiveTheme();
@@ -180,6 +210,7 @@ export default function App() {
       <div className="shell" data-sidebar={theme.layout.sidebar}>
         <Sidebar />
         <div className="main">
+          <TitleBar />
           {!ready ? (
             <div className="empty" style={{ margin: "auto" }}>{t("common.loading")}</div>
           ) : error ? (

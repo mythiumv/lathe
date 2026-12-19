@@ -28,29 +28,38 @@ export function DangerZone({ focus, scrollRef }: { focus?: string; scrollRef: Re
   return (
     <>
       <PageHeader title={t("danger.title")} lead={t("danger.lead")} icon={<ShieldAlert size={28} color="var(--c-danger)" />}>
-        <div className="note-box">{t("danger.restoreNote")}</div>
       </PageHeader>
       <AnimatePresence mode="wait">
         {!unlocked ? (
-          <motion.section key="locked" className="panel" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)", borderColor: "var(--c-danger)" }}>
-            <div className="row"><Lock size={18} color="var(--c-danger)" /><h2>{t("danger.locked")}</h2></div>
-            <p className="muted">{t("danger.unlockSteps")}</p>
-            {!held ? (
-              <div><HoldButton onDone={() => setHeld(true)} holdingLabel={t("danger.holding")}>{t("danger.hold")}</HoldButton></div>
-            ) : (
-              <form className="row" onSubmit={(e) => { e.preventDefault(); void setUnlocked(true); }}>
-                <label className="field grow" style={{ maxWidth: 420 }}>
-                  <span className="field-label">{t("danger.typePhrase", { phrase: DANGER_PHRASE })}</span>
-                  <input className="input" autoFocus value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="off" spellCheck={false} />
-                </label>
-                <button className="btn danger" type="submit" disabled={phrase.trim() !== DANGER_PHRASE} style={{ alignSelf: "flex-end" }}>
-                  <Unlock size={16} /> {t("danger.unlock")}
-                </button>
-              </form>
-            )}
-            <ul className="muted" style={{ margin: 0, paddingInlineStart: 18, fontSize: "0.88rem" }}>
-              {list.map((tw) => <li key={tw.id}>{t(`tweak:${tw.id}.name`)}</li>)}
-            </ul>
+          <motion.section key="locked" className="panel vault" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            <div className="vault-main">
+              <span className="vault-icon"><Lock size={24} /></span>
+              <h2>{t("danger.locked")}</h2>
+              <ol className="vault-steps">
+                <li data-done={held || undefined}>
+                  <span>{t("danger.step1")}</span>
+                  {!held && <HoldButton onDone={() => setHeld(true)} holdingLabel={t("danger.holding")}>{t("danger.hold")}</HoldButton>}
+                </li>
+                <li data-active={held || undefined}>
+                  <span>{t("danger.typePhrase", { phrase: DANGER_PHRASE })}</span>
+                  {held && (
+                    <form className="row" onSubmit={(e) => { e.preventDefault(); void setUnlocked(true); }}>
+                      <input className="input grow" style={{ maxWidth: 320 }} autoFocus value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="off" spellCheck={false} aria-label={t("danger.typePhrase", { phrase: DANGER_PHRASE })} placeholder={DANGER_PHRASE} />
+                      <button className="btn danger" type="submit" disabled={phrase.trim() !== DANGER_PHRASE}>
+                        <Unlock size={16} /> {t("danger.unlock")}
+                      </button>
+                    </form>
+                  )}
+                </li>
+              </ol>
+              <p className="faint" style={{ fontSize: "0.84rem" }}>{t("danger.restoreNote")}</p>
+            </div>
+            <div className="vault-list">
+              <h3>{t("danger.inside", { count: list.length })}</h3>
+              <ul>
+                {list.map((tw) => <li key={tw.id}>{t(`tweak:${tw.id}.name`)}</li>)}
+              </ul>
+            </div>
           </motion.section>
         ) : (
           <motion.div key="open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)" }}>

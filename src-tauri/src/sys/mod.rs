@@ -76,10 +76,15 @@ impl StartType {
 pub trait SystemOps: Send + Sync {
     /// Refresh any cached bulk state (task and Appx lists).
     fn refresh(&self) {}
+    /// Warm caches before a detection pass. `run` may then answer these scripts from
+    /// the cache (once each), so many small detections cost one process instead of many.
+    fn prefetch(&self, _scripts: &[String]) {}
     fn reg_get(&self, path: &str, name: &str) -> Result<Option<RegValue>>;
     fn reg_set(&self, path: &str, name: &str, value: &RegValue) -> Result<()>;
     fn reg_delete(&self, path: &str, name: &str) -> Result<()>;
     fn reg_key_exists(&self, path: &str) -> Result<bool>;
+    /// Names of the values directly under a key; empty when the key is missing.
+    fn reg_value_names(&self, path: &str) -> Result<Vec<String>>;
     /// Delete a key only when it holds no values and no subkeys.
     fn reg_delete_key_if_empty(&self, path: &str) -> Result<bool>;
     fn service_start(&self, name: &str) -> Result<Option<StartType>>;

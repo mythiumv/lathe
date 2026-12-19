@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
-import { Sparkline } from "../components/ui";
+import { Activity } from "lucide-react";
+import { EmptyState, Sparkline } from "../components/ui";
 import { api } from "../lib/api";
 import { bytes, rate } from "../lib/format";
 import type { Sample } from "../lib/types";
@@ -55,7 +56,7 @@ export function Monitor() {
     <>
       <PageHeader title={t("monitor.title")} lead={t("monitor.lead")} />
       {!s ? (
-        <div className="panel empty">{t("common.loading")}</div>
+        <EmptyState icon={Activity} busy title={t("monitor.starting")} />
       ) : (
         <>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
@@ -85,9 +86,12 @@ export function Monitor() {
           </div>
           <section className="panel">
             <h2 style={{ marginBottom: "calc(var(--s) * 3)" }}>{t("monitor.cores")}</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(36px, 1fr))", gap: 6, alignItems: "end", height: 90 }}>
+            <div className="cores">
               {s.cores.map((c, i) => (
-                <div key={i} title={`#${i}: ${c.toFixed(0)}%`} style={{ height: `${Math.max(4, c)}%`, background: "var(--c-accent)", opacity: 0.35 + c / 160, borderRadius: "var(--r-sm)", transition: "height 0.4s" }} />
+                <div key={i} className="core" title={`#${i}: ${c.toFixed(0)}%`}>
+                  <div className="core-track"><i style={{ height: `${Math.max(2, c)}%` }} /></div>
+                  <span>{c.toFixed(0)}</span>
+                </div>
               ))}
             </div>
           </section>

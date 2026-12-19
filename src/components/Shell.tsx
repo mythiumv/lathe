@@ -10,7 +10,7 @@ import { CATEGORIES } from "../lib/categories";
 import { navigate, setState, useApp, type Page, type PageName } from "../lib/store";
 import type { Change } from "../lib/types";
 import { BUILTIN_THEMES } from "../theme/registry";
-import { Dialog } from "./ui";
+import { Dialog, Ring } from "./ui";
 
 const TOOLS: { name: PageName; icon: typeof Home; key: string }[] = [
   { name: "cleanup", icon: Trash2, key: "nav.cleanup" },
@@ -19,13 +19,18 @@ const TOOLS: { name: PageName; icon: typeof Home; key: string }[] = [
   { name: "benchmark", icon: Timer, key: "nav.benchmark" },
 ];
 
-function NavItem({ page, icon: Icon, label, count, current, danger }: { page: Page; icon: typeof Home; label: string; count?: string; current: boolean; danger?: boolean }) {
+function NavItem({ page, icon: Icon, label, count, current, danger }: { page: Page; icon: typeof Home; label: string; count?: [number, number]; current: boolean; danger?: boolean }) {
   return (
     <button className={`nav-item${danger ? " danger" : ""}`} aria-current={current ? "page" : undefined} onClick={() => navigate(page)}>
       {current && <motion.span layoutId="nav-pill" className="pill" />}
       <Icon size={18} />
       <span className="nav-label">{label}</span>
-      {count && <span className="nav-count">{count}</span>}
+      {count && count[1] > 0 && (
+        <span className="nav-count" title={`${count[0]} / ${count[1]}`}>
+          {count[0] > 0 && <span>{count[0]}</span>}
+          <Ring value={count[0]} total={count[1]} size={15} stroke={2.25} />
+        </span>
+      )}
     </button>
   );
 }
@@ -45,10 +50,11 @@ export function Sidebar() {
     }
     return c;
   }, [tweaks, states]);
+  const statesReady = useApp((s) => s.statesReady);
   const is = (n: PageName, arg?: string) => page.name === n && (arg === undefined || page.arg === arg);
   return (
     <nav className="sidebar" aria-label="Main">
-      <div className="brand">
+      <div className="brand" data-tauri-drag-region>
         <img src="/icon.svg" alt="" />
         <span>{t("app.name")}</span>
       </div>
@@ -64,7 +70,7 @@ export function Sidebar() {
       <div className="nav-group">
         <div className="nav-group-label">{t("nav.tweaks")}</div>
         {CATEGORIES.filter((c) => counts[c.id]).map((c) => (
-          <NavItem key={c.id} page={{ name: "category", arg: c.id }} icon={c.icon} label={t(`cat.${c.id}`)} count={`${counts[c.id][0]}/${counts[c.id][1]}`} current={is("category", c.id)} />
+          <NavItem key={c.id} page={{ name: "category", arg: c.id }} icon={c.icon} label={t(`cat.${c.id}`)} count={statesReady ? (counts[c.id] as [number, number]) : undefined} current={is("category", c.id)} />
         ))}
         <NavItem page={{ name: "danger" }} icon={ShieldAlert} label={t("nav.danger")} current={is("danger")} danger />
       </div>
@@ -92,12 +98,14 @@ export function PendingTray() {
   const settings = useApp((s) => s.settings);
   const [review, setReview] = useState(false);
   const [plan, setPlan] = useState<Record<string, Change[]> | null>(null);
+  const [recorded, setRecorded] = useState<Set<string>>(new Set());
   const ids = Object.keys(pending);
   useEffect(() => {
     if (!review) return;
     setPlan(null);
     const apply = ids.filter((id) => pending[id] === "apply");
     void api.planTweaks(apply).then(setPlan);
+    void api.changeLog().then((log) => setRecorded(new Set(Object.keys(log))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [review]);
   const show = ids.length > 0 || !!busy;
@@ -145,7 +153,7 @@ export function PendingTray() {
       >
         {settings.dryRun && <div className="note-box">{t("tray.dryRunOn")}</div>}
         <label className="row" style={{ gap: 8 }}>
-          <input type="checkbox" checked={settings.restoreBeforeBatch} onChange={(e) => setState((s) => ({ settings: { ...s.settings, restoreBeforeBatch: e.target.checked } }))} />
+          <input type="checkbox" className="check" checked={settings.restoreBeforeBatch} onChange={(e) => setState((s) => ({ settings: { ...s.settings, restoreBeforeBatch: e.target.checked } }))} />
           {t("tray.restorePoint")}
         </label>
         {ids.map((id) => (
@@ -155,7 +163,7 @@ export function PendingTray() {
               <span className="chip">{t(pending[id] === "apply" ? "tweak.queuedApply" : "tweak.queuedRevert")}</span>
             </div>
             {pending[id] === "revert" ? (
-              <p className="muted" style={{ fontSize: "0.85rem" }}>{t("tray.revertNote")}</p>
+              <p className="muted" style={{ fontSize: "0.85rem" }}>{t(recorded.has(id) ? "tray.revertNote" : "tray.revertDefault")}</p>
             ) : !plan ? (
               <p className="faint">{t("tray.loading")}</p>
             ) : (

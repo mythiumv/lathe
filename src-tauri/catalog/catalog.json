@@ -2032,8 +2032,7 @@
   "goals": [
    "balanced",
    "privacy",
-   "work",
-   "gaming"
+   "work"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -2068,8 +2067,7 @@
   ],
   "goals": [
    "balanced",
-   "work",
-   "gaming"
+   "work"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -2114,8 +2112,7 @@
   ],
   "goals": [
    "balanced",
-   "work",
-   "gaming"
+   "work"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -8141,7 +8138,7 @@
     "type": "cmd",
     "apply": "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart | Out-Null",
     "revert": "Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart -All | Out-Null",
-    "detect": "$f = Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')"
+    "detect": "if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')) { throw 'Needs administrator rights' }; $f = Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')"
    }
   ],
   "category": "security"
@@ -8510,7 +8507,7 @@
     "type": "cmd",
     "apply": "Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart | Out-Null",
     "revert": "Enable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart -All | Out-Null",
-    "detect": "$f = Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')"
+    "detect": "if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')) { throw 'Needs administrator rights' }; $f = Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -ErrorAction SilentlyContinue; (-not $f) -or ($f.State -eq 'Disabled') -or ($f.State -eq 'DisabledWithPayloadRemoved')"
    }
   ],
   "category": "security"

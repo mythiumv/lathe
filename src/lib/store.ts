@@ -76,6 +76,8 @@ export interface AppState {
   info: AppInfo | null;
   tweaks: Tweak[];
   states: Record<string, TweakState>;
+  /** False until the first detection pass finishes. */
+  statesReady: boolean;
   settings: Settings;
   pending: Record<string, "apply" | "revert">;
   busy: Busy | null;
@@ -91,6 +93,7 @@ let state: AppState = {
   info: null,
   tweaks: [],
   states: {},
+  statesReady: false,
   settings: DEFAULT_SETTINGS,
   pending: {},
   busy: null,
@@ -140,7 +143,7 @@ export async function saveSettings(patch: Partial<Settings>) {
 
 export async function refreshStates() {
   const states = await api.tweakStates();
-  setState({ states });
+  setState({ states, statesReady: true });
 }
 
 export async function load() {

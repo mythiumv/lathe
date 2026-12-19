@@ -86,6 +86,18 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
     );
     blocking(move || {
         ops.refresh();
+        let scripts: Vec<String> = cat
+            .iter()
+            .filter(|t| t.os_ok(&p))
+            .flat_map(|t| &t.actions)
+            .filter_map(|a| match a {
+                engine::Action::Cmd {
+                    detect: Some(d), ..
+                } => Some(d.clone()),
+                _ => None,
+            })
+            .collect();
+        ops.prefetch(&scripts);
         cat.iter()
             .map(|t| {
                 let s = if t.os_ok(&p) {
@@ -405,10 +417,20 @@ pub async fn startup_list(app: State<'_, App>) -> R<Vec<startup::Entry>> {
 }
 
 #[tauri::command]
+pub async fn startup_tasks(app: State<'_, App>) -> R<Vec<startup::Entry>> {
+    let ops = app.ops.clone();
+    blocking(move || startup::list_tasks(ops.as_ref())).await
+}
+
+#[tauri::command]
 pub async fn startup_set(app: State<'_, App>, id: String, enabled: bool) -> R<()> {
     let (ops, store) = (app.ops.clone(), app.store.clone());
     blocking(move || {
-        let entries = startup::list(ops.as_ref());
+        let entries = if id.starts_with("task|") {
+            startup::list_tasks(ops.as_ref())
+        } else {
+            startup::list(ops.as_ref())
+        };
         let e = entries
             .iter()
             .find(|e| e.id == id)
