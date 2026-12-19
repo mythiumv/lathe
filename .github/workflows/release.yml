@@ -13,17 +13,34 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
+      # Without the signing key the updater files can't be signed. Skip cleanly
+      # so a release built and uploaded locally is left alone.
+      - id: key
+        shell: pwsh
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if (-not $env:KEY) {
+            echo "::notice::TAURI_SIGNING_PRIVATE_KEY is not set, so CI does not build this release. Build and upload it locally (README > Releases)."
+            "skip=true" >> $env:GITHUB_OUTPUT
+          }
       - uses: actions/checkout@v4
+        if: steps.key.outputs.skip != 'true'
       - uses: actions/setup-node@v4
+        if: steps.key.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.key.outputs.skip != 'true'
       - uses: Swatinem/rust-cache@v2
+        if: steps.key.outputs.skip != 'true'
         with:
           workspaces: src-tauri
       - run: npm ci
+        if: steps.key.outputs.skip != 'true'
       - uses: tauri-apps/tauri-action@v0
+        if: steps.key.outputs.skip != 'true'
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -37,6 +54,7 @@ jobs:
           releaseDraft: true
           includeUpdaterJson: true
       - name: Attach portable exe
+        if: steps.key.outputs.skip != 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

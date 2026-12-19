@@ -124,7 +124,16 @@ To set up signing once:
 3. Add two GitHub Actions secrets: `TAURI_SIGNING_PRIVATE_KEY` (the content of the private key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. Never commit the private key. `.gitignore` excludes `*.key`.
 
-Push a tag such as `v0.2.0`. The release workflow builds the installer and the portable exe, signs the update artifacts and publishes a draft release with `latest.json`.
+Push a tag such as `v0.2.0`. The release workflow builds the installer and the portable exe, signs the update artifacts and publishes a draft release with `latest.json`. If the `TAURI_SIGNING_PRIVATE_KEY` secret is not set, the workflow skips instead, and you build the release locally:
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw path\to\lathe-updater.key
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+npx tauri build
+node scripts/latest-json.mjs "Release notes"
+Copy-Item src-tauri/target/release/lathe.exe Lathe-0.2.0-portable.exe
+gh release create v0.2.0 src-tauri/target/release/bundle/nsis/Lathe_0.2.0_x64-setup.exe src-tauri/target/release/bundle/nsis/Lathe_0.2.0_x64-setup.exe.sig src-tauri/target/release/bundle/nsis/latest.json Lathe-0.2.0-portable.exe
+```
 
 Authenticode code signing is not set up yet. Until it is, Windows SmartScreen will warn on first run. A future step is to add a certificate (for example through Azure Trusted Signing) and set `bundle.windows.signCommand`.
 
