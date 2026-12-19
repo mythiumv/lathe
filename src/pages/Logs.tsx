@@ -1,0 +1,90 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { PageHeader } from "../App";
+import { runBatch } from "../lib/actions";
+import { api } from "../lib/api";
+import { when } from "../lib/format";
+import { useApp } from "../lib/store";
+import type { LogEntry, NetEntry } from "../lib/types";
+
+export function Activity() {
+  const { t } = useTranslation();
+  const states = useApp((s) => s.states);
+  const busy = useApp((s) => !!s.busy);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [changes, setChanges] = useState<Record<string, { appliedAt: string }>>({});
+  useEffect(() => {
+    void api.activityLog(1000).then(setLog);
+    void api.changeLog().then(setChanges);
+  }, [states]);
+  const ids = Object.keys(changes);
+  return (
+    <>
+      <PageHeader title={t("activity.title")} lead={t("activity.lead")} />
+      <section className="panel flush">
+        <div className="row spread" style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5)" }}>
+          <div>
+            <h2>{t("activity.changes")}</h2>
+            <p className="muted" style={{ fontSize: "0.86rem" }}>{t("activity.changesLead")}</p>
+          </div>
+          <button className="btn" disabled={!ids.length || busy} onClick={() => void runBatch([], ids)}>{t("activity.revertAll")}</button>
+        </div>
+        <table className="table">
+          <tbody>
+            {ids.map((id) => (
+              <tr key={id}>
+                <td>{t(`tweak:${id}.name`)}<div className="faint mono">{id}</div></td>
+                <td className="faint">{when(changes[id].appliedAt)}</td>
+                <td className="num"><button className="btn small" disabled={busy} onClick={() => void runBatch([], [id])}>{t("activity.revert")}</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="panel flush">
+        <h2 style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>{t("activity.log")}</h2>
+        {!log.length ? <div className="empty">{t("activity.empty")}</div> : (
+          <table className="table">
+            <tbody>
+              {log.map((e, i) => (
+                <tr key={i}>
+                  <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(e.ts)}</td>
+                  <td><span className="chip">{e.kind}</span></td>
+                  <td className="mono" style={{ wordBreak: "break-all" }}>{e.target}</td>
+                  <td className="muted" style={{ wordBreak: "break-word" }}>{e.message}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
+  );
+}
+
+export function Network() {
+  const { t } = useTranslation();
+  const [log, setLog] = useState<NetEntry[]>([]);
+  useEffect(() => void api.networkLog().then(setLog), []);
+  return (
+    <>
+      <PageHeader title={t("network.title")} lead={t("network.lead")} />
+      <section className="panel flush">
+        {!log.length ? <div className="empty">{t("network.empty")}</div> : (
+          <table className="table">
+            <tbody>
+              {log.map((e, i) => (
+                <tr key={i}>
+                  <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(e.ts)}</td>
+                  <td>{e.purpose}</td>
+                  <td className="mono" style={{ wordBreak: "break-all" }}>{e.method} {e.url}</td>
+                  <td className="muted">{e.result}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
+  );
+}

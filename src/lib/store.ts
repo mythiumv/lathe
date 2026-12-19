@@ -1,0 +1,163 @@
+import { useSyncExternalStore } from "react";
+import { api } from "./api";
+import type { AppInfo, Tweak, TweakState } from "./types";
+import type { Theme } from "../theme/types";
+import type { AnimationSetting } from "../theme/motion";
+
+export type PageName =
+  | "home" | "category" | "danger" | "wizard" | "cleanup" | "startup" | "monitor"
+  | "benchmark" | "themes" | "settings" | "activity" | "network";
+
+export interface Page {
+  name: PageName;
+  arg?: string;
+  focus?: string;
+}
+
+export interface Settings {
+  applyMode: "instant" | "queue";
+  dryRun: boolean;
+  language: string;
+  themeId: string;
+  followSystem: boolean;
+  darkThemeId: string;
+  lightThemeId: string;
+  animations: AnimationSetting;
+  updates: "auto" | "manual" | "off";
+  galleryEnabled: boolean;
+  dangerUnlocked: boolean;
+  restoreBeforeBatch: boolean;
+  firstRunDone: boolean;
+  sidebar: "theme" | "left" | "right" | "top";
+  density: "theme" | "compact" | "comfortable";
+  homeModules: string[];
+  customThemes: Theme[];
+  maintenance: { enabled: boolean; frequency: "daily" | "weekly"; time: string };
+  maintenanceCategories: string[] | null;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  applyMode: "queue",
+  dryRun: false,
+  language: "en",
+  themeId: "lathe",
+  followSystem: false,
+  darkThemeId: "lathe",
+  lightThemeId: "lathe-light",
+  animations: "system",
+  updates: "auto",
+  galleryEnabled: false,
+  dangerUnlocked: false,
+  restoreBeforeBatch: true,
+  firstRunDone: false,
+  sidebar: "theme",
+  density: "theme",
+  homeModules: ["overview", "dial", "wizard", "recent"],
+  customThemes: [],
+  maintenance: { enabled: false, frequency: "weekly", time: "12:00" },
+  maintenanceCategories: null,
+};
+
+export interface Toast {
+  id: number;
+  kind: "info" | "success" | "error";
+  text: string;
+}
+
+export interface Busy {
+  label: string;
+  done: number;
+  total: number;
+  current?: string;
+}
+
+export interface AppState {
+  ready: boolean;
+  info: AppInfo | null;
+  tweaks: Tweak[];
+  states: Record<string, TweakState>;
+  settings: Settings;
+  pending: Record<string, "apply" | "revert">;
+  busy: Busy | null;
+  toasts: Toast[];
+  page: Page;
+  previewTheme: Theme | null;
+  paletteOpen: boolean;
+  error: string | null;
+}
+
+let state: AppState = {
+  ready: false,
+  info: null,
+  tweaks: [],
+  states: {},
+  settings: DEFAULT_SETTINGS,
+  pending: {},
+  busy: null,
+  toasts: [],
+  page: { name: "home" },
+  previewTheme: null,
+  paletteOpen: false,
+  error: null,
+};
+
+const listeners = new Set<() => void>();
+
+export function getState() {
+  return state;
+}
+
+export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
+  state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  listeners.forEach((l) => l());
+}
+
+export function useApp<T>(select: (s: AppState) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => select(state),
+  );
+}
+
+let toastId = 0;
+export function toast(text: string, kind: Toast["kind"] = "info") {
+  const id = ++toastId;
+  setState((s) => ({ toasts: [...s.toasts, { id, kind, text }] }));
+  setTimeout(() => setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), kind === "error" ? 8000 : 4000);
+}
+
+export function navigate(page: Page) {
+  setState({ page, paletteOpen: false });
+}
+
+export async function saveSettings(patch: Partial<Settings>) {
+  setState((s) => ({ settings: { ...s.settings, ...patch } }));
+  await api.setSettings(patch as Record<string, unknown>);
+}
+
+export async function refreshStates() {
+  const states = await api.tweakStates();
+  setState({ states });
+}
+
+export async function load() {
+  try {
+    const [info, tweaks, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.getSettings()]);
+    setState({ info, tweaks, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
+    await refreshStates();
+  } catch (e) {
+    setState({ error: String(e), ready: true });
+  }
+}
+
+export const isApplied = (s: TweakState | undefined) => s === "applied";
+
+/** Danger Zone tweaks are visible only when unlocked and never part of bulk flows. */
+export const isDanger = (t: Tweak) => t.risk === "dangerous";
+
+export function visible(t: Tweak) {
+  return t.osOk;
+}

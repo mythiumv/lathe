@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "fluid",
+  "name": "Fluid",
+  "mode": "light",
+  "colors": {
+    "bg": "#E9ECFB",
+    "layer": "#F2F3FD",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f4f4f5",
+    "border": "#DCDFF5",
+    "borderStrong": "#acaec5",
+    "text": "#1A1C33",
+    "textMuted": "#585D85",
+    "textFaint": "#7f839d",
+    "accent": "#5B5BF0",
+    "accentText": "#ffffff",
+    "accentSoft": "#e8e8fd",
+    "success": "#1F9D6B",
+    "warning": "#B26A00",
+    "danger": "#D8435B",
+    "info": "#2B7BE4",
+    "focus": "#5B5BF0"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 18,
+    "lg": 26,
+    "xl": 34
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 24,
+  "transparency": 0.82,
+  "shadow": "soft",
+  "iconStroke": 2,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

@@ -1,0 +1,199 @@
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { CommandPalette, PendingTray, Sidebar, Toasts } from "./components/Shell";
+import { Dialog } from "./components/ui";
+import { setLanguage } from "./i18n";
+import { createRestorePoint } from "./lib/actions";
+import { api, inTauri } from "./lib/api";
+import { saveSettings, useApp } from "./lib/store";
+import { Activity, Network } from "./pages/Logs";
+import { Benchmark } from "./pages/Benchmark";
+import { Category } from "./pages/Category";
+import { Cleanup } from "./pages/Cleanup";
+import { DangerZone } from "./pages/DangerZone";
+import { Home } from "./pages/Home";
+import { Monitor } from "./pages/Monitor";
+import { SettingsPage } from "./pages/Settings";
+import { Startup } from "./pages/Startup";
+import { Themes } from "./pages/Themes";
+import { Wizard } from "./pages/Wizard";
+import { applyTheme } from "./theme/apply";
+import { MotionProvider, pageVariants, useMotion } from "./theme/motion";
+import { findTheme } from "./theme/registry";
+import type { Theme } from "./theme/types";
+
+function useSystemDark() {
+  const [dark, setDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(prefers-color-scheme: dark)");
+    const on = () => setDark(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return dark;
+}
+
+/** The theme in effect: preview (editor) > follow-system > selected, plus layout overrides. */
+export function useActiveTheme(): Theme {
+  const settings = useApp((s) => s.settings);
+  const preview = useApp((s) => s.previewTheme);
+  const sysDark = useSystemDark();
+  return useMemo(() => {
+    const id = settings.followSystem ? (sysDark ? settings.darkThemeId : settings.lightThemeId) : settings.themeId;
+    const base = preview ?? findTheme(id, settings.customThemes);
+    return {
+      ...base,
+      density: settings.density === "theme" ? base.density : settings.density,
+      layout: { ...base.layout, sidebar: settings.sidebar === "theme" ? base.layout.sidebar : settings.sidebar },
+    };
+  }, [settings, preview, sysDark]);
+}
+
+/** Page header with optional parallax (theme motion profile). */
+export function PageHeader({ title, lead, children, icon }: { title: string; lead?: string; children?: ReactNode; icon?: ReactNode }) {
+  const { profile, still } = useMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const scroller = typeof document !== "undefined" ? (document.querySelector(".page-scroll") as HTMLElement | null) : null;
+  const { scrollY } = useScroll({ container: scroller ? { current: scroller } : undefined });
+  const y = useTransform(scrollY, [0, 300], [0, profile.parallax && !still ? 60 : 0]);
+  const opacity = useTransform(scrollY, [0, 260], [1, profile.parallax && !still ? 0.35 : 1]);
+  return (
+    <motion.header ref={ref} className="page-head" style={{ y, opacity }}>
+      <div className="row" style={{ gap: "calc(var(--s) * 3)" }}>
+        {icon}
+        <h1>{title}</h1>
+      </div>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </motion.header>
+  );
+}
+
+function Pages() {
+  const page = useApp((s) => s.page);
+  const { profile, page: transition } = useMotion();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const v = pageVariants(profile.transition);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [page.name, page.arg]);
+  const content = (() => {
+    switch (page.name) {
+      case "home": return <Home />;
+      case "category": return <Category id={page.arg!} focus={page.focus} scrollRef={scrollRef} />;
+      case "danger": return <DangerZone focus={page.focus} scrollRef={scrollRef} />;
+      case "wizard": return <Wizard />;
+      case "cleanup": return <Cleanup />;
+      case "startup": return <Startup />;
+      case "monitor": return <Monitor />;
+      case "benchmark": return <Benchmark />;
+      case "themes": return <Themes focus={page.focus} />;
+      case "settings": return <SettingsPage />;
+      case "activity": return <Activity />;
+      case "network": return <Network />;
+    }
+  })();
+  return (
+    <div className="page-scroll" ref={scrollRef}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.main key={`${page.name}-${page.arg ?? ""}`} className="page" initial={v.initial} animate={v.animate} exit={v.exit} transition={transition}>
+          {content}
+        </motion.main>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function FirstRun() {
+  const { t } = useTranslation();
+  const ready = useApp((s) => s.ready);
+  const done = useApp((s) => s.settings.firstRunDone);
+  const error = useApp((s) => s.error);
+  const open = ready && !done && !error;
+  const skip = () => void saveSettings({ firstRunDone: true });
+  return (
+    <Dialog
+      open={open}
+      onClose={skip}
+      title={t("first.title")}
+      footer={
+        <>
+          <button className="btn ghost" onClick={skip}>{t("first.skip")}</button>
+          <button className="btn primary" onClick={() => void createRestorePoint()}>{t("first.create")}</button>
+        </>
+      }
+    >
+      <p>{t("first.body")}</p>
+      <p className="muted" style={{ fontSize: "0.88rem" }}>{t("first.note")}</p>
+    </Dialog>
+  );
+}
+
+function UpdatePrompt() {
+  const { t } = useTranslation();
+  const ready = useApp((s) => s.ready);
+  const mode = useApp((s) => s.settings.updates);
+  const portable = useApp((s) => s.info?.portable);
+  const [update, setUpdate] = useState<{ version: string; downloadUrl: string } | null>(null);
+  useEffect(() => {
+    if (!ready || mode !== "auto" || !inTauri) return;
+    api.updateCheck().then(setUpdate).catch(() => undefined);
+  }, [ready, mode]);
+  if (!update) return null;
+  return (
+    <Dialog
+      open
+      onClose={() => setUpdate(null)}
+      title={t("update.available", { version: update.version })}
+      footer={
+        <>
+          <button className="btn ghost" onClick={() => setUpdate(null)}>{t("update.later")}</button>
+          {portable ? (
+            <a className="btn primary" href={update.downloadUrl} target="_blank" rel="noreferrer">{t("settings.downloadPage")}</a>
+          ) : (
+            <button className="btn primary" onClick={() => void api.updateInstall(() => undefined)}>{t("update.install")}</button>
+          )}
+        </>
+      }
+    >
+      {portable && <p className="muted">{t("settings.portableUpdate")}</p>}
+    </Dialog>
+  );
+}
+
+export default function App() {
+  const { t } = useTranslation();
+  const theme = useActiveTheme();
+  const settings = useApp((s) => s.settings);
+  const ready = useApp((s) => s.ready);
+  const error = useApp((s) => s.error);
+
+  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => setLanguage(settings.language), [settings.language]);
+  useEffect(() => {
+    if (inTauri) void api.setBackdrop(theme.backdrop, theme.mode === "dark").catch(() => undefined);
+  }, [theme.backdrop, theme.mode]);
+
+  return (
+    <MotionProvider profile={theme.motion} setting={settings.animations}>
+      <div className="shell" data-sidebar={theme.layout.sidebar}>
+        <Sidebar />
+        <div className="main">
+          {!ready ? (
+            <div className="empty" style={{ margin: "auto" }}>{t("common.loading")}</div>
+          ) : error ? (
+            <div className="empty" style={{ margin: "auto" }} role="alert">{t("common.error", { error })}</div>
+          ) : (
+            <Pages />
+          )}
+          <PendingTray />
+        </div>
+      </div>
+      <CommandPalette />
+      <Toasts />
+      <FirstRun />
+      <UpdatePrompt />
+    </MotionProvider>
+  );
+}

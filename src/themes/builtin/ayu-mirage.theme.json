@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "ayu-mirage",
+  "name": "Ayu Mirage",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1C212B",
+    "layer": "#1F2430",
+    "surface": "#242936",
+    "surfaceHover": "#2e333e",
+    "border": "#33415E",
+    "borderStrong": "#596377",
+    "text": "#CCCAC2",
+    "textMuted": "#9DA5B4",
+    "textFaint": "#737a88",
+    "accent": "#FFCC66",
+    "accentText": "#0b0d12",
+    "accentSoft": "#4b463f",
+    "success": "#87D96C",
+    "warning": "#FFA659",
+    "danger": "#F28779",
+    "info": "#5CCFE6",
+    "focus": "#FFCC66"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

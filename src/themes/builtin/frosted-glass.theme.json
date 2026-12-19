@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "frosted-glass",
+  "name": "Frosted Glass",
+  "mode": "light",
+  "colors": {
+    "bg": "#DDE6EE",
+    "layer": "#E8EEF3",
+    "surface": "#F7FAFC",
+    "surfaceHover": "#ebeff1",
+    "border": "#C9D5E0",
+    "borderStrong": "#9aa6b2",
+    "text": "#0E1A26",
+    "textMuted": "#4B5B6B",
+    "textFaint": "#74808b",
+    "accent": "#0F7BB8",
+    "accentText": "#ffffff",
+    "accentSoft": "#d7e8f2",
+    "success": "#1E8A54",
+    "warning": "#9A6500",
+    "danger": "#C0392B",
+    "info": "#0F7BB8",
+    "focus": "#0F7BB8"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 14,
+    "lg": 20,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 30,
+  "transparency": 0.6,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "acrylic",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

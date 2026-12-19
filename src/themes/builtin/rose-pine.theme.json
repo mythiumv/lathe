@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "mode": "dark",
+  "colors": {
+    "bg": "#191724",
+    "layer": "#1C1A2B",
+    "surface": "#1F1D2E",
+    "surfaceHover": "#2b293a",
+    "border": "#26233A",
+    "borderStrong": "#555269",
+    "text": "#E0DEF4",
+    "textMuted": "#908CAA",
+    "textFaint": "#726f88",
+    "accent": "#EBBCBA",
+    "accentText": "#0b0d12",
+    "accentSoft": "#443a47",
+    "success": "#9CCFD8",
+    "warning": "#F6C177",
+    "danger": "#EB6F92",
+    "info": "#C4A7E7",
+    "focus": "#EBBCBA"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

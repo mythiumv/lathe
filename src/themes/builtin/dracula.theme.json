@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "dracula",
+  "name": "Dracula",
+  "mode": "dark",
+  "colors": {
+    "bg": "#21222C",
+    "layer": "#252631",
+    "surface": "#282A36",
+    "surfaceHover": "#343641",
+    "border": "#44475A",
+    "borderStrong": "#717380",
+    "text": "#F8F8F2",
+    "textMuted": "#B4B9D6",
+    "textFaint": "#83879e",
+    "accent": "#BD93F9",
+    "accentText": "#0b0d12",
+    "accentSoft": "#433d59",
+    "success": "#50FA7B",
+    "warning": "#F1FA8C",
+    "danger": "#FF5555",
+    "info": "#8BE9FD",
+    "focus": "#BD93F9"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

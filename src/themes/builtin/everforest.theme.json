@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "everforest",
+  "name": "Everforest",
+  "mode": "dark",
+  "colors": {
+    "bg": "#232A2E",
+    "layer": "#272E33",
+    "surface": "#2D353B",
+    "surfaceHover": "#373e42",
+    "border": "#3D484D",
+    "borderStrong": "#636864",
+    "text": "#D3C6AA",
+    "textMuted": "#A7B0A0",
+    "textFaint": "#7c857d",
+    "accent": "#A7C080",
+    "accentText": "#0b0d12",
+    "accentSoft": "#434e47",
+    "success": "#83C092",
+    "warning": "#DBBC7F",
+    "danger": "#E67E80",
+    "info": "#7FBBB3",
+    "focus": "#A7C080"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

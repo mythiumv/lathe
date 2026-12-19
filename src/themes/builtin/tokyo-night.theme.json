@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "mode": "dark",
+  "colors": {
+    "bg": "#16161E",
+    "layer": "#1A1B26",
+    "surface": "#1F2335",
+    "surfaceHover": "#292d41",
+    "border": "#292E42",
+    "borderStrong": "#4f556f",
+    "text": "#C0CAF5",
+    "textMuted": "#9AA5CE",
+    "textFaint": "#6f7898",
+    "accent": "#7AA2F7",
+    "accentText": "#0b0d12",
+    "accentSoft": "#2f3a58",
+    "success": "#9ECE6A",
+    "warning": "#E0AF68",
+    "danger": "#F7768E",
+    "info": "#7DCFFF",
+    "focus": "#7AA2F7"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

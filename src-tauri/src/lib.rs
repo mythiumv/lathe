@@ -29,6 +29,11 @@ pub fn run() {
         std::process::exit(code);
     }
 
+    if tauri::webview_version().is_err() {
+        webview_missing();
+        std::process::exit(1);
+    }
+
     let hardware = hardware::detect(ops.as_ref());
     let platform = hardware::platform(&hardware);
     let state = commands::App {
@@ -80,4 +85,39 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Lathe");
+}
+
+/// Guided screen for machines without the Edge WebView2 Runtime: explain, then offer the official download page.
+fn webview_missing() {
+    use windows::core::HSTRING;
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        MessageBoxW, IDYES, MB_ICONINFORMATION, MB_YESNO, SW_SHOWNORMAL,
+    };
+    const URL: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
+    let text = format!(
+        "Lathe needs the Microsoft Edge WebView2 Runtime to draw its window, and it is not installed on this PC.\n\n\
+         1. Choose Yes to open the download page.\n\
+         2. Download the \"Evergreen Bootstrapper\" and run it.\n\
+         3. Start Lathe again.\n\n\
+         The installer version of Lathe installs the runtime automatically.\n\n{URL}"
+    );
+    unsafe {
+        let r = MessageBoxW(
+            None,
+            &HSTRING::from(text),
+            &HSTRING::from("Lathe: WebView2 Runtime required"),
+            MB_YESNO | MB_ICONINFORMATION,
+        );
+        if r == IDYES {
+            ShellExecuteW(
+                None,
+                &HSTRING::from("open"),
+                &HSTRING::from(URL),
+                None,
+                None,
+                SW_SHOWNORMAL,
+            );
+        }
+    }
 }

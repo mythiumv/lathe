@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "fluid-night",
+  "name": "Fluid Night",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0E0F1E",
+    "layer": "#15162B",
+    "surface": "#1C1D38",
+    "surfaceHover": "#282944",
+    "border": "#2C2E52",
+    "borderStrong": "#5c5e7d",
+    "text": "#ECEDFF",
+    "textMuted": "#A3A6D6",
+    "textFaint": "#74769f",
+    "accent": "#8E8CFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#31315c",
+    "success": "#5ED3A0",
+    "warning": "#F4C26B",
+    "danger": "#FF7A93",
+    "info": "#6FB2FF",
+    "focus": "#8E8CFF"
+  },
+  "radius": {
+    "sm": 12,
+    "md": 18,
+    "lg": 26,
+    "xl": 34
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 28,
+  "transparency": 0.78,
+  "shadow": "glow",
+  "iconStroke": 2,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

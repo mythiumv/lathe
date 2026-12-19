@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "pastel",
+  "name": "Pastel",
+  "mode": "light",
+  "colors": {
+    "bg": "#F6EEF6",
+    "layer": "#FAF4FA",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f5f4f5",
+    "border": "#EADBEA",
+    "borderStrong": "#bbadbc",
+    "text": "#2D2433",
+    "textMuted": "#6A5A72",
+    "textFaint": "#8d8392",
+    "accent": "#B06AB3",
+    "accentText": "#0b0d12",
+    "accentSoft": "#f4eaf4",
+    "success": "#3E9A73",
+    "warning": "#A86A00",
+    "danger": "#C94F6D",
+    "info": "#4D8FCC",
+    "focus": "#B06AB3"
+  },
+  "radius": {
+    "sm": 10,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "nunito",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

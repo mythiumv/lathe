@@ -1,0 +1,58 @@
+// Typed wrappers around Tauri commands. In a plain browser (vite dev without
+// Tauri) a mock backend is used so the UI can be developed and screenshot.
+import { Channel, invoke as tauriInvoke } from "@tauri-apps/api/core";
+import type { AppInfo, BatchResult, Benchmark, Change, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState } from "./types";
+
+export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+type Args = Record<string, unknown>;
+
+async function call<T>(cmd: string, args?: Args): Promise<T> {
+  if (inTauri) return tauriInvoke<T>(cmd, args);
+  const { mockInvoke } = await import("./mock");
+  return mockInvoke(cmd, args ?? {}) as Promise<T>;
+}
+
+function channel<T>(onMessage: (m: T) => void): Channel<T> | { onmessage: (m: T) => void } {
+  if (inTauri) {
+    const c = new Channel<T>();
+    c.onmessage = onMessage;
+    return c;
+  }
+  return { onmessage: onMessage };
+}
+
+export const api = {
+  appInfo: () => call<AppInfo>("app_info"),
+  listTweaks: () => call<Tweak[]>("list_tweaks"),
+  tweakStates: () => call<Record<string, TweakState>>("tweak_states"),
+  planTweaks: (ids: string[]) => call<Record<string, Change[]>>("plan_tweaks", { ids }),
+  applyTweaks: (ids: string[], opts: { dryRun: boolean; allowDangerous: boolean; restorePoint: boolean }, onProgress: (p: Progress) => void) =>
+    call<BatchResult>("apply_tweaks", { ids, ...opts, onProgress: channel(onProgress) }),
+  revertTweaks: (ids: string[], onProgress: (p: Progress) => void) => call<BatchResult>("revert_tweaks", { ids, onProgress: channel(onProgress) }),
+  changeLog: () => call<Record<string, { appliedAt: string }>>("change_log"),
+  createRestorePoint: (description: string) => call<void>("create_restore_point", { description }),
+  getSettings: () => call<Record<string, unknown>>("get_settings"),
+  setSettings: (patch: Record<string, unknown>) => call<Record<string, unknown>>("set_settings", { patch }),
+  unlockDanger: (phrase: string, unlock: boolean) => call<void>("unlock_danger", { phrase, unlock }),
+  activityLog: (limit: number) => call<LogEntry[]>("activity_log", { limit }),
+  networkLog: () => call<NetEntry[]>("network_log"),
+  monitorSample: () => call<Sample>("monitor_sample"),
+  cleanupScan: () => call<ScanResult[]>("cleanup_scan"),
+  cleanupFiles: (id: string) => call<{ path: string; size: number }[]>("cleanup_files", { id }),
+  cleanupRun: (ids: string[]) => call<{ deleted: number; freed: number; skipped: number }>("cleanup_run", { ids }),
+  startupList: () => call<StartupEntry[]>("startup_list"),
+  startupSet: (id: string, enabled: boolean) => call<void>("startup_set", { id, enabled }),
+  benchRun: (label: string, onProgress: (p: number) => void) => call<Benchmark>("bench_run", { label, onProgress: channel(onProgress) }),
+  benchList: () => call<Benchmark[]>("bench_list"),
+  benchDelete: (ts: string) => call<void>("bench_delete", { ts }),
+  scheduleSet: (enabled: boolean, frequency: string, time: string) => call<void>("schedule_set", { enabled, frequency, time }),
+  setBackdrop: (kind: string, dark: boolean) => call<void>("set_backdrop", { kind, dark }),
+  readTextFile: (path: string) => call<string>("read_text_file", { path }),
+  writeTextFile: (path: string, contents: string) => call<void>("write_text_file", { path, contents }),
+  galleryFetch: (url: string) => call<string>("gallery_fetch", { url }),
+  updateCheck: () => call<{ version: string; notes: string | null; downloadUrl: string } | null>("update_check"),
+  updateInstall: (onProgress: (bytes: number) => void) => call<void>("update_install", { onProgress: channel(onProgress) }),
+};
+
+export const DANGER_PHRASE = "I understand the risks";

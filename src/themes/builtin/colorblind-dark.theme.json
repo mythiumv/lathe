@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "colorblind-dark",
+  "name": "Colorblind Safe Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#10141A",
+    "layer": "#151A21",
+    "surface": "#1B2129",
+    "surfaceHover": "#282e35",
+    "border": "#2E3641",
+    "borderStrong": "#5e656e",
+    "text": "#EEF2F6",
+    "textMuted": "#A6B0BC",
+    "textFaint": "#757e89",
+    "accent": "#56B4E9",
+    "accentText": "#0b0d12",
+    "accentSoft": "#263b4c",
+    "success": "#009E73",
+    "warning": "#E69F00",
+    "danger": "#D55E00",
+    "info": "#56B4E9",
+    "focus": "#56B4E9"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "high-contrast-light",
+  "name": "High Contrast Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#FFFFFF",
+    "layer": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f2f2f2",
+    "border": "#000000",
+    "borderStrong": "#000000",
+    "text": "#000000",
+    "textMuted": "#000000",
+    "textFaint": "#1F1F1F",
+    "accent": "#00009C",
+    "accentText": "#ffffff",
+    "accentSoft": "#dbdbf1",
+    "success": "#005A00",
+    "warning": "#7A4B00",
+    "danger": "#A00000",
+    "info": "#00009C",
+    "focus": "#C000C0"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 6,
+    "xl": 8
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 2.25,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

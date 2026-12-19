@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "rose-pine-dawn",
+  "name": "Rosé Pine Dawn",
+  "mode": "light",
+  "colors": {
+    "bg": "#F2E9E1",
+    "layer": "#F7F0E8",
+    "surface": "#FFFAF3",
+    "surfaceHover": "#f7f2ed",
+    "border": "#DFDAD9",
+    "borderStrong": "#bdb8c1",
+    "text": "#4a4566",
+    "textMuted": "#686483",
+    "textFaint": "#847f98",
+    "accent": "#907AA9",
+    "accentText": "#0b0d12",
+    "accentSoft": "#efe8e9",
+    "success": "#286983",
+    "warning": "#B47A28",
+    "danger": "#B4637A",
+    "info": "#56949F",
+    "focus": "#907AA9"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

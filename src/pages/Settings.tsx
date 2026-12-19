@@ -1,0 +1,204 @@
+import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { PageHeader } from "../App";
+import { Dialog, Segmented, Switch } from "../components/ui";
+import { LANGUAGES } from "../i18n";
+import { createRestorePoint, queue } from "../lib/actions";
+import { api, inTauri } from "../lib/api";
+import { decode, encode, makePreset, parsePreset } from "../lib/share";
+import { getState, navigate, saveSettings, toast, useApp, type Settings } from "../lib/store";
+import { BUILTIN_THEMES } from "../theme/registry";
+
+function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <div className="setting">
+      <div className="grow">
+        <div>{label}</div>
+        {desc && <div className="desc">{desc}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function usePresetImport() {
+  const tweaks = useApp((s) => s.tweaks);
+  const [preview, setPreview] = useState<ReturnType<typeof parsePreset> | null>(null);
+  const open = (value: unknown) => {
+    try {
+      setPreview(parsePreset(value, tweaks));
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+  return { preview, open, close: () => setPreview(null) };
+}
+
+export function PresetPreview({ preview, onClose }: { preview: ReturnType<typeof parsePreset> | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Dialog
+      open={!!preview}
+      onClose={onClose}
+      title={t("preset.previewTitle")}
+      footer={<><button className="btn ghost" onClick={onClose}>{t("common.cancel")}</button><button className="btn primary" onClick={() => { queue(preview!.ids); onClose(); toast(t("toast.imported"), "success"); }}>{t("preset.queue")}</button></>}
+    >
+      {preview && (
+        <>
+          <strong>{preview.name}</strong>
+          <p>{t("preset.previewBody", { count: preview.ids.length })}</p>
+          {preview.stripped > 0 && <div className="warn-box">{t("preset.stripped", { count: preview.stripped })}</div>}
+          {preview.unknown > 0 && <p className="muted">{t("preset.unknown", { count: preview.unknown })}</p>}
+          <ul style={{ maxHeight: 240, overflow: "auto", margin: 0 }}>{preview.ids.map((id) => <li key={id}>{t(`tweak:${id}.name`)}</li>)}</ul>
+        </>
+      )}
+    </Dialog>
+  );
+}
+
+export function SettingsPage() {
+  const { t } = useTranslation();
+  const s = useApp((x) => x.settings);
+  const info = useApp((x) => x.info)!;
+  const set = (p: Partial<Settings>) => void saveSettings(p);
+  const preset = usePresetImport();
+  const [code, setCode] = useState<string | null>(null);
+  const [update, setUpdate] = useState<string | null>(null);
+
+  const appliedIds = () => Object.entries(getState().states).filter(([, v]) => v === "applied").map(([k]) => k)
+    .filter((id) => getState().tweaks.find((x) => x.id === id)?.risk !== "dangerous");
+  const exportPreset = async () => {
+    const json = JSON.stringify(makePreset("My Lathe preset", appliedIds()), null, 2);
+    if (!inTauri) return void navigator.clipboard.writeText(json);
+    const path = await saveDialog({ defaultPath: "my.preset.json", filters: [{ name: "Lathe preset", extensions: ["json"] }] });
+    if (path) { await api.writeTextFile(path, json); toast(t("toast.saved"), "success"); }
+  };
+  const importPreset = async () => {
+    const path = await openDialog({ filters: [{ name: "Lathe preset", extensions: ["json"] }] });
+    if (typeof path === "string") preset.open(JSON.parse(await api.readTextFile(path)));
+  };
+  const pasteCode = async () => {
+    try {
+      const d = await decode(code ?? "");
+      if (d.kind !== "preset") throw new Error("This is a theme code. Paste it on the Themes page.");
+      setCode(null);
+      preset.open(d.value);
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+  const checkUpdate = async () => {
+    try {
+      const u = await api.updateCheck();
+      setUpdate(u ? t("settings.updateAvailable", { version: u.version }) : t("settings.upToDate"));
+    } catch (e) {
+      setUpdate(String(e));
+    }
+  };
+  const setSchedule = async (enabled: boolean, frequency = s.maintenance.frequency, time = s.maintenance.time) => {
+    try {
+      await api.scheduleSet(enabled, frequency, time);
+      set({ maintenance: { enabled, frequency, time } });
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title={t("settings.title")} />
+      <section className="panel">
+        <h2>{t("settings.apply")}</h2>
+        <Row label={t("settings.applyMode")} desc={t(`settings.applyMode.${s.applyMode}`)}>
+          <Segmented label={t("settings.applyMode")} value={s.applyMode} onChange={(v) => set({ applyMode: v })} options={[{ value: "instant", label: "Instant" }, { value: "queue", label: "Queue" }]} />
+        </Row>
+        <Row label={t("settings.dryRun")} desc={t("settings.dryRunDesc")}><Switch label={t("settings.dryRun")} checked={s.dryRun} onChange={() => set({ dryRun: !s.dryRun })} /></Row>
+        <Row label={t("settings.restoreBeforeBatch")}><Switch label={t("settings.restoreBeforeBatch")} checked={s.restoreBeforeBatch} onChange={() => set({ restoreBeforeBatch: !s.restoreBeforeBatch })} /></Row>
+        <Row label={t("settings.restorePoint")}><button className="btn" onClick={() => void createRestorePoint()}>{t("settings.restorePoint")}</button></Row>
+      </section>
+
+      <section className="panel">
+        <h2>{t("settings.appearance")}</h2>
+        <Row label={t("nav.themes")}><button className="btn" onClick={() => navigate({ name: "themes" })}>{t("nav.themes")}</button></Row>
+        <Row label={t("settings.followSystem")}><Switch label={t("settings.followSystem")} checked={s.followSystem} onChange={() => set({ followSystem: !s.followSystem })} /></Row>
+        {s.followSystem && (
+          <>
+            <Row label={t("settings.darkTheme")}>
+              <select className="input" value={s.darkThemeId} onChange={(e) => set({ darkThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "dark").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+            </Row>
+            <Row label={t("settings.lightTheme")}>
+              <select className="input" value={s.lightThemeId} onChange={(e) => set({ lightThemeId: e.target.value })}>{[...BUILTIN_THEMES, ...s.customThemes].filter((x) => x.mode === "light").map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+            </Row>
+          </>
+        )}
+        <Row label={t("settings.animations")}>
+          <Segmented label={t("settings.animations")} value={s.animations} onChange={(v) => set({ animations: v })} options={(["on", "system", "off"] as const).map((v) => ({ value: v, label: t(`settings.animations.${v}`) }))} />
+        </Row>
+        <Row label={t("settings.sidebar")}>
+          <select className="input" value={s.sidebar} onChange={(e) => set({ sidebar: e.target.value as Settings["sidebar"] })}>{(["theme", "left", "right", "top"] as const).map((v) => <option key={v} value={v}>{t(`settings.sidebar.${v}`)}</option>)}</select>
+        </Row>
+        <Row label={t("settings.density")}>
+          <select className="input" value={s.density} onChange={(e) => set({ density: e.target.value as Settings["density"] })}>{(["theme", "compact", "comfortable"] as const).map((v) => <option key={v} value={v}>{t(`settings.density.${v}`)}</option>)}</select>
+        </Row>
+        <Row label={t("settings.homeModules")}>
+          <div className="row" style={{ gap: 6 }}>
+            {["overview", "dial", "wizard", "recent"].map((m) => (
+              <button key={m} className="chip" aria-pressed={s.homeModules.includes(m)} onClick={() => set({ homeModules: s.homeModules.includes(m) ? s.homeModules.filter((x) => x !== m) : [...s.homeModules, m] })}>{t(`settings.module.${m}`)}</button>
+            ))}
+          </div>
+        </Row>
+        <Row label={t("settings.language")} desc={t("settings.languageHint")}>
+          <select className="input" value={s.language} onChange={(e) => set({ language: e.target.value })}>{LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
+        </Row>
+      </section>
+
+      <section className="panel">
+        <h2>{t("settings.presets")}</h2>
+        <div className="row" style={{ paddingTop: "calc(var(--s) * 3)" }}>
+          <button className="btn" onClick={() => void exportPreset()}>{t("settings.exportPreset")}</button>
+          <button className="btn" onClick={() => void importPreset()} disabled={!inTauri}>{t("settings.importPreset")}</button>
+          <button className="btn" onClick={async () => { await navigator.clipboard.writeText(await encode("preset", makePreset("Shared preset", appliedIds()))); toast(t("toast.copied"), "success"); }}>{t("settings.copyPreset")}</button>
+          <button className="btn" onClick={() => setCode("")}>{t("settings.pastePreset")}</button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>{t("settings.maintenance")}</h2>
+        <p className="muted" style={{ fontSize: "0.88rem", marginTop: 6 }}>{t("settings.maintenanceDesc")}</p>
+        <Row label={t("settings.maintenanceEnabled")}><Switch label={t("settings.maintenanceEnabled")} checked={s.maintenance.enabled} onChange={() => void setSchedule(!s.maintenance.enabled)} /></Row>
+        <Row label={t("settings.frequency")}>
+          <Segmented label={t("settings.frequency")} value={s.maintenance.frequency} onChange={(v) => s.maintenance.enabled ? void setSchedule(true, v) : set({ maintenance: { ...s.maintenance, frequency: v } })} options={[{ value: "daily", label: t("settings.daily") }, { value: "weekly", label: t("settings.weekly") }]} />
+        </Row>
+        <Row label={t("settings.time")}>
+          <input type="time" className="input" value={s.maintenance.time} onChange={(e) => s.maintenance.enabled ? void setSchedule(true, undefined, e.target.value) : set({ maintenance: { ...s.maintenance, time: e.target.value } })} />
+        </Row>
+      </section>
+
+      <section className="panel">
+        <h2>{t("settings.privacy")}</h2>
+        <p className="muted" style={{ fontSize: "0.88rem", marginTop: 6 }}>{t("settings.privacyLead")}</p>
+        <Row label={t("settings.updates")} desc={update ?? undefined}>
+          <div className="row">
+            <select className="input" value={s.updates} onChange={(e) => set({ updates: e.target.value as Settings["updates"] })}>{(["auto", "manual", "off"] as const).map((v) => <option key={v} value={v}>{t(`settings.updates.${v}`)}</option>)}</select>
+            <button className="btn" disabled={s.updates === "off" || !inTauri} onClick={() => void checkUpdate()}>{t("settings.checkNow")}</button>
+          </div>
+        </Row>
+        <Row label={t("settings.gallery")} desc={t("settings.galleryDesc")}><Switch label={t("settings.gallery")} checked={s.galleryEnabled} onChange={() => set({ galleryEnabled: !s.galleryEnabled })} /></Row>
+        <Row label={t("nav.network")}><button className="btn" onClick={() => navigate({ name: "network" })}>{t("nav.network")}</button></Row>
+      </section>
+
+      <section className="panel">
+        <h2>{t("settings.about")}</h2>
+        <Row label="Lathe"><span className="muted">{info.version}</span></Row>
+        <Row label={t("settings.dataDir")}><span className="mono muted">{info.dataDir}</span></Row>
+        <Row label={t("settings.portable")}><span className="muted">{info.portable ? t("common.on") : t("common.off")}</span></Row>
+      </section>
+
+      <Dialog open={code !== null} onClose={() => setCode(null)} title={t("settings.pastePreset")} footer={<button className="btn primary" onClick={() => void pasteCode()}>{t("common.confirm")}</button>}>
+        <textarea className="input" rows={5} value={code ?? ""} onChange={(e) => setCode(e.target.value)} spellCheck={false} />
+      </Dialog>
+      <PresetPreview preview={preset.preview} onClose={preset.close} />
+    </>
+  );
+}

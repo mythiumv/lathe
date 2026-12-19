@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "nord",
+  "name": "Nord",
+  "mode": "dark",
+  "colors": {
+    "bg": "#2E3440",
+    "layer": "#323844",
+    "surface": "#3B4252",
+    "surfaceHover": "#464c5c",
+    "border": "#4C566A",
+    "borderStrong": "#747c8d",
+    "text": "#ECEFF4",
+    "textMuted": "#C0C8D6",
+    "textFaint": "#9199a8",
+    "accent": "#88C0D0",
+    "accentText": "#0b0d12",
+    "accentSoft": "#495969",
+    "success": "#A3BE8C",
+    "warning": "#EBCB8B",
+    "danger": "#c98088",
+    "info": "#81A1C1",
+    "focus": "#88C0D0"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

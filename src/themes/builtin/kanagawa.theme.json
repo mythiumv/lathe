@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "kanagawa",
+  "name": "Kanagawa",
+  "mode": "dark",
+  "colors": {
+    "bg": "#16161D",
+    "layer": "#1A1A22",
+    "surface": "#1F1F28",
+    "surfaceHover": "#2a2a31",
+    "border": "#2A2A37",
+    "borderStrong": "#575558",
+    "text": "#DCD7BA",
+    "textMuted": "#A6A69C",
+    "textFaint": "#777773",
+    "accent": "#7E9CD8",
+    "accentText": "#0b0d12",
+    "accentSoft": "#303648",
+    "success": "#98BB6C",
+    "warning": "#E6C384",
+    "danger": "#E46876",
+    "info": "#7FB4CA",
+    "focus": "#7E9CD8"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

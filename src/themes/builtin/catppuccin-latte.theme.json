@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "catppuccin-latte",
+  "name": "Catppuccin Latte",
+  "mode": "light",
+  "colors": {
+    "bg": "#DCE0E8",
+    "layer": "#E6E9EF",
+    "surface": "#EFF1F5",
+    "surfaceHover": "#e7e9ee",
+    "border": "#CCD0DA",
+    "borderStrong": "#acb0be",
+    "text": "#404359",
+    "textMuted": "#5C5F77",
+    "textFaint": "#787b8f",
+    "accent": "#8839EF",
+    "accentText": "#ffffff",
+    "accentSoft": "#e1d7f4",
+    "success": "#429435",
+    "warning": "#ad7837",
+    "danger": "#D20F39",
+    "info": "#1E66F5",
+    "focus": "#8839EF"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,0 +1,52 @@
+# Known limitations
+
+This file lists what Lathe does not do, does only partly, or leaves out on purpose. It is part of the quality gate: when a tweak cannot be verified, it goes here instead of into the catalog.
+
+## Behaviour of the app
+
+- **Per-user settings apply to the elevated account.** Lathe runs as administrator. HKCU tweaks change the hive of the account that approved the elevation prompt. If a standard user elevates with an administrator's credentials, the administrator's settings change, not the standard user's.
+- **Store app removal is per user.** Debloat removes apps for the current user. Revert reinstalls from the package files that remain in `WindowsApps`. If Windows has removed those files (for example after a feature update or `DISM` cleanup), revert reports a failure and the app must be reinstalled from the Microsoft Store.
+- **Some policies only work on Pro, Enterprise or Education.** Group Policy values written to the registry are ignored by Home for several settings, mainly Windows Update deferral and some telemetry levels. Their descriptions say so, but Lathe cannot detect the effective policy result.
+- **Overlapping tweaks.** A few tweaks touch related settings (for example "Visual effects: best performance" and "Turn off animations"). Reverting one does not revert the other.
+- **Windows can undo tweaks.** Feature updates sometimes reset settings, re-enable services or reinstall apps. The state column always shows the live value, so a reset shows as "Not applied".
+- **Detection of the boot logo setting** reads `bcdedit` output, which is localized. Detection works on English systems; on others the state may show as "Unknown" while apply and revert still work.
+- **Taskbar Widgets button (`TaskbarDa`).** Windows 11 protects this value with the User Choice Protection Driver on recent builds. Lathe uses the supported Widgets policy instead of writing the protected value.
+
+## Monitor and benchmark
+
+- **AMD and Intel GPU telemetry.** GPU utilisation, memory and temperature come from NVML and are available only on NVIDIA GPUs. AMD ADLX has no maintained Rust binding; adding one is a future step. Other GPUs show N/A.
+- **CPU temperature.** Lathe does not install a kernel driver. The "ACPI zone" value comes from `MSAcpi_ThermalZoneTemperature`, which many boards do not expose and which is not the CPU package temperature.
+- **Disk activity** is the sum of per-process I/O and includes cached reads.
+- **Startup impact** is an estimate based on the size of the executable, not a measurement.
+- **Benchmark variance.** Boot time comes from the Diagnostics-Performance event log and needs a full restart (not Fast Startup resume) between runs. Idle numbers vary run to run; compare several runs before drawing conclusions.
+
+## Cleanup
+
+- Files in use are skipped and counted.
+- Browser caches are cleaned only for Edge, Chrome and Firefox default locations.
+- Component store cleanup (`DISM /StartComponentCleanup /ResetBase`) is left out: it cannot be reverted and removes the ability to uninstall updates.
+
+## Left out of the catalog on purpose
+
+These are common in other tools but are not included, because the effect is unproven, depends on hardware in ways Lathe cannot verify, or causes harm on modern Windows:
+
+| Item | Reason |
+| --- | --- |
+| Disabling Prefetch/SysMain on SSDs | Windows already tunes this for SSDs; disabling slows app launch. (SysMain is available as an Advanced service toggle.) |
+| Nagle's algorithm (`TcpAckFrequency`, `TCPNoDelay`) | Per-interface, only affects specific legacy games, no measurable effect for most traffic. |
+| HPET / `useplatformclock` / `disabledynamictick` | Results depend on platform; can worsen timer resolution and input latency. |
+| `Win32PrioritySeparation` values | Folklore values with no documented, reproducible benefit. |
+| "Reserved" QoS bandwidth (`NonBestEffortLimit`) | Windows does not reserve 20% bandwidth; the setting only affects QoS-tagged traffic. |
+| Disabling IPv6 | Microsoft documents that this breaks Windows components; not supported. |
+| Core parking registry edits | Handled by the power plan and the scheduler; hybrid CPUs depend on it. |
+| `SvcHostSplitThresholdInKB` | Memory saving is negligible; reduces service isolation. |
+| `LargeSystemCache`, `IoPageLockLimit` | No effect on current Windows versions. |
+| Gaming "Do not disturb while gaming" | The registry value for this was not verifiable across builds. |
+| Vendor GPU settings (NVIDIA Control Panel, AMD Software) | Stored in vendor databases, not documented registry keys. Lathe does not write them. |
+
+## Platform
+
+- Windows 10 builds before 1809 (17763) are not supported.
+- ARM64 builds are not produced yet.
+- The app is not Authenticode-signed yet, so SmartScreen warns on first run.
+- Only English ships fully translated; German is partial. The language picker, RTL layout and English fallback work for any added language.

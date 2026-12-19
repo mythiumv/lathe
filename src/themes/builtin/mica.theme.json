@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "mica",
+  "name": "Mica",
+  "mode": "dark",
+  "colors": {
+    "bg": "#202020",
+    "layer": "#272727",
+    "surface": "#2D2D2D",
+    "surfaceHover": "#3a3a3a",
+    "border": "#3A3A3A",
+    "borderStrong": "#6b6b6b",
+    "text": "#FFFFFF",
+    "textMuted": "#C5C5C5",
+    "textFaint": "#909090",
+    "accent": "#60CDFF",
+    "accentText": "#0b0d12",
+    "accentSoft": "#364a53",
+    "success": "#6CCB5F",
+    "warning": "#FCE100",
+    "danger": "#FF99A4",
+    "info": "#60CDFF",
+    "focus": "#60CDFF"
+  },
+  "radius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 8,
+    "xl": 12
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 0.55,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "mica",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 600,
+    "damping": 42,
+    "mass": 0.7,
+    "durationScale": 0.7,
+    "stagger": 0.015,
+    "transition": "scale",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

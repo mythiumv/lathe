@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "lathe",
+  "name": "Lathe",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0F131B",
+    "layer": "#141923",
+    "surface": "#1A202C",
+    "surfaceHover": "#262c38",
+    "border": "#2A3242",
+    "borderStrong": "#59606e",
+    "text": "#E6EAF2",
+    "textMuted": "#9AA5B8",
+    "textFaint": "#6d7687",
+    "accent": "#7FE0C4",
+    "accentText": "#0b0d12",
+    "accentSoft": "#2c4347",
+    "success": "#6FD39A",
+    "warning": "#F2C063",
+    "danger": "#F27A7A",
+    "info": "#4AA8FF",
+    "focus": "#7FE0C4"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

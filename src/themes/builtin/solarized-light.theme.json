@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "solarized-light",
+  "name": "Solarized Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#EEE8D5",
+    "layer": "#F5EFDC",
+    "surface": "#FDF6E3",
+    "surfaceHover": "#f1ecdb",
+    "border": "#DDD6C1",
+    "borderStrong": "#a8aea1",
+    "text": "#073642",
+    "textMuted": "#526a71",
+    "textFaint": "#6b8182",
+    "accent": "#268BD2",
+    "accentText": "#0b0d12",
+    "accentSoft": "#dfe7e1",
+    "success": "#738A05",
+    "warning": "#A57705",
+    "danger": "#C9302C",
+    "info": "#279891",
+    "focus": "#268BD2"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

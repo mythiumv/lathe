@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "amoled",
+  "name": "AMOLED Black",
+  "mode": "dark",
+  "colors": {
+    "bg": "#000000",
+    "layer": "#000000",
+    "surface": "#0A0A0A",
+    "surfaceHover": "#181818",
+    "border": "#222222",
+    "borderStrong": "#565656",
+    "text": "#F2F2F2",
+    "textMuted": "#A0A0A0",
+    "textFaint": "#6c6c6c",
+    "accent": "#4FC3F7",
+    "accentText": "#0b0d12",
+    "accentSoft": "#162b35",
+    "success": "#66BB6A",
+    "warning": "#FFCA28",
+    "danger": "#EF5350",
+    "info": "#4FC3F7",
+    "focus": "#4FC3F7"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

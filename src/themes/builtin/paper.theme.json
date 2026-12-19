@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "paper",
+  "name": "Paper",
+  "mode": "light",
+  "colors": {
+    "bg": "#F3F3F1",
+    "layer": "#F8F8F6",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f4f4f4",
+    "border": "#E2E2DE",
+    "borderStrong": "#b1b1ad",
+    "text": "#1C1C1A",
+    "textMuted": "#5D5D57",
+    "textFaint": "#83837f",
+    "accent": "#2B4C7E",
+    "accentText": "#ffffff",
+    "accentSoft": "#e1e6ed",
+    "success": "#2E7D4F",
+    "warning": "#8A6100",
+    "danger": "#B03A2E",
+    "info": "#2B4C7E",
+    "focus": "#2B4C7E"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 6,
+    "xl": 8
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "serif",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

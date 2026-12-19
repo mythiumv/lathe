@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "gruvbox-light",
+  "name": "Gruvbox Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#F2E5BC",
+    "layer": "#F6EBC8",
+    "surface": "#FBF1C7",
+    "surfaceHover": "#f1e8c0",
+    "border": "#D5C4A1",
+    "borderStrong": "#afa186",
+    "text": "#3C3836",
+    "textMuted": "#504945",
+    "textFaint": "#867e6e",
+    "accent": "#AF3A03",
+    "accentText": "#ffffff",
+    "accentSoft": "#f0d7ac",
+    "success": "#79740E",
+    "warning": "#B57614",
+    "danger": "#9D0006",
+    "info": "#076678",
+    "focus": "#AF3A03"
+  },
+  "radius": {
+    "sm": 4,
+    "md": 6,
+    "lg": 8,
+    "xl": 12
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

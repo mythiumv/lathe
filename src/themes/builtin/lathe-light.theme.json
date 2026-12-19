@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "lathe-light",
+  "name": "Lathe Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#EEF1F5",
+    "layer": "#F5F7FA",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f3f4",
+    "border": "#D9DEE7",
+    "borderStrong": "#a7acb6",
+    "text": "#121722",
+    "textMuted": "#566074",
+    "textFaint": "#7e8491",
+    "accent": "#127A62",
+    "accentText": "#ffffff",
+    "accentSoft": "#deece9",
+    "success": "#17834F",
+    "warning": "#9A6200",
+    "danger": "#C23B3B",
+    "info": "#1F6FC5",
+    "focus": "#127A62"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 380,
+    "damping": 36,
+    "mass": 0.9,
+    "durationScale": 1,
+    "stagger": 0.025,
+    "transition": "slide",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

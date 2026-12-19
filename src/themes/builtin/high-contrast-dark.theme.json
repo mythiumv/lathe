@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "high-contrast-dark",
+  "name": "High Contrast Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#000000",
+    "layer": "#000000",
+    "surface": "#000000",
+    "surfaceHover": "#0f0f0f",
+    "border": "#FFFFFF",
+    "borderStrong": "#FFFFFF",
+    "text": "#FFFFFF",
+    "textMuted": "#FFFFFF",
+    "textFaint": "#E0E0E0",
+    "accent": "#FFE500",
+    "accentText": "#0b0d12",
+    "accentSoft": "#2e2900",
+    "success": "#3FFF5A",
+    "warning": "#FFB000",
+    "danger": "#FF5C5C",
+    "info": "#FFE500",
+    "focus": "#00E5FF"
+  },
+  "radius": {
+    "sm": 2,
+    "md": 4,
+    "lg": 6,
+    "xl": 8
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 2.25,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 500,
+    "damping": 50,
+    "mass": 1,
+    "durationScale": 0.6,
+    "stagger": 0,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

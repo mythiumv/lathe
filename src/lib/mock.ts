@@ -1,0 +1,57 @@
+// Browser-only mock backend for UI development. Never bundled into the
+// Tauri code path (loaded with a dynamic import only when Tauri is absent).
+import catalog from "../../src-tauri/catalog/catalog.json";
+import type { Tweak, TweakState } from "./types";
+
+const applied = new Set<string>(["privacy.advertising_id", "explorer.show_extensions", "privacy.bing_search", "debloat.widgets", "gaming.game_mode"]);
+let settings: Record<string, unknown> = { firstRunDone: true };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const hardware = {
+  osName: "Windows 11", displayVersion: "24H2", build: 26100, ubr: 2605, isWin11: true,
+  cpuName: "AMD Ryzen 7 7800X3D 8-Core Processor", cpuVendor: "amd", cores: 8, threads: 16, hybrid: false,
+  gpus: [{ name: "NVIDIA GeForce RTX 4070", vendor: "nvidia" }], ramBytes: 34359738368,
+  disks: [{ model: "Samsung SSD 990 PRO 2TB", kind: "NVMe SSD", size: 2000398934016 }], laptop: false, hasBattery: false,
+};
+
+export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<unknown> {
+  await sleep(60);
+  const progress = async (ids: string[], fn: (id: string) => void) => {
+    for (const [index, id] of ids.entries()) {
+      await sleep(120);
+      fn(id);
+      a.onProgress?.onmessage?.({ index, total: ids.length, id, ok: true, error: null });
+    }
+    return { ok: ids, failed: [], restorePoint: null };
+  };
+  switch (cmd) {
+    case "app_info": return { version: "0.1.0", portable: false, admin: true, dataDir: "C:\\Users\\you\\AppData\\Roaming\\Lathe", hardware };
+    case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
+    case "tweak_states": return Object.fromEntries((catalog as Tweak[]).map((t) => [t.id, (applied.has(t.id) ? "applied" : "notapplied") as TweakState]));
+    case "plan_tweaks": return Object.fromEntries((a.ids as string[]).map((id) => [id, (catalog as Tweak[]).find((t) => t.id === id)!.actions.map((x: any) => ({ target: x.path ? `${x.path}\\${x.name}` : x.name ?? x.package ?? "PowerShell", from: "(not set)", to: x.set ? `${x.set.kind} ${x.set.value}` : x.start ?? "Disabled" }))]));
+    case "apply_tweaks": return progress(a.ids, (id) => applied.add(id));
+    case "revert_tweaks": return progress(a.ids, (id) => applied.delete(id));
+    case "change_log": return Object.fromEntries([...applied].map((id) => [id, { appliedAt: new Date().toISOString() }]));
+    case "get_settings": return settings;
+    case "set_settings": settings = { ...settings, ...a.patch }; return settings;
+    case "unlock_danger": if (a.unlock && a.phrase !== "I understand the risks") throw "Confirmation phrase does not match."; settings.dangerUnlocked = a.unlock; return null;
+    case "activity_log": return [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
+    case "network_log": return [];
+    case "monitor_sample": {
+      const t = Date.now() / 1000;
+      return { cpu: 18 + 10 * Math.sin(t / 3), cores: Array.from({ length: 16 }, (_, i) => 10 + 30 * Math.abs(Math.sin(t / 4 + i))), memUsed: 12.4e9 + 4e8 * Math.sin(t), memTotal: 34.3e9, diskRead: 2e6 * Math.abs(Math.sin(t)), diskWrite: 6e5, netRx: 1.2e5, netTx: 3e4, gpuName: "NVIDIA GeForce RTX 4070", gpuUtil: Math.round(8 + 6 * Math.sin(t / 2)), gpuTemp: 41, gpuMemUsed: 1.9e9, gpuMemTotal: 12.8e9, acpiTemp: null, processes: 231, intervalMs: 1000 };
+    }
+    case "cleanup_scan": return ["userTemp", "systemTemp", "thumbnails", "updateDownloads", "deliveryOptimization", "crashDumps", "errorReports", "windowsLogs", "directxShaders", "gpuShaders", "edgeCache", "chromeCache", "firefoxCache", "recycleBin"].map((id, i) => ({ id, safe: i < 10 && i !== 7, minAgeHours: i < 2 ? 24 : 0, files: 40 * (i + 1), bytes: (i + 1) * 37e6, roots: ["C:\\Example"] }));
+    case "cleanup_files": return Array.from({ length: 40 }, (_, i) => ({ path: `C:\\Users\\you\\AppData\\Local\\Temp\\file${i}.tmp`, size: 1024 * (i + 1) }));
+    case "cleanup_run": return { deleted: 120, freed: 2.1e8, skipped: 3 };
+    case "startup_list": return [
+      { id: "1", name: "Discord", command: "C:\\Users\\you\\AppData\\Local\\Discord\\Update.exe --processStart Discord.exe", source: "runKey", location: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", enabled: true, impact: "medium" },
+      { id: "2", name: "Steam", command: "\"C:\\Program Files (x86)\\Steam\\steam.exe\" -silent", source: "runKey", location: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", enabled: false, impact: "low" },
+    ];
+    case "startup_set": return null;
+    case "bench_run": for (let p = 0; p <= 100; p += 20) { await sleep(150); a.onProgress?.onmessage?.(p); } return { ts: new Date().toISOString(), label: a.label, bootMs: 14200, idleRamBytes: 5.1e9, processes: 212, services: 98, backgroundCpu: 2.4, diskLatencyMs: 0.42, startupItems: 6 };
+    case "bench_list": return [];
+    case "update_check": return null;
+    default: return null;
+  }
+}

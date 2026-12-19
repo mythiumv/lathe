@@ -1,0 +1,281 @@
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Activity, Gauge, Home, LayoutGrid, Network, Palette, Rocket, Search, Settings, ShieldAlert, Sparkles, Timer, Trash2,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { applyPending } from "../lib/actions";
+import { api } from "../lib/api";
+import { CATEGORIES } from "../lib/categories";
+import { navigate, setState, useApp, type Page, type PageName } from "../lib/store";
+import type { Change } from "../lib/types";
+import { BUILTIN_THEMES } from "../theme/registry";
+import { Dialog } from "./ui";
+
+const TOOLS: { name: PageName; icon: typeof Home; key: string }[] = [
+  { name: "cleanup", icon: Trash2, key: "nav.cleanup" },
+  { name: "startup", icon: Rocket, key: "nav.startup" },
+  { name: "monitor", icon: Activity, key: "nav.monitor" },
+  { name: "benchmark", icon: Timer, key: "nav.benchmark" },
+];
+
+function NavItem({ page, icon: Icon, label, count, current, danger }: { page: Page; icon: typeof Home; label: string; count?: string; current: boolean; danger?: boolean }) {
+  return (
+    <button className={`nav-item${danger ? " danger" : ""}`} aria-current={current ? "page" : undefined} onClick={() => navigate(page)}>
+      {current && <motion.span layoutId="nav-pill" className="pill" />}
+      <Icon size={18} />
+      <span className="nav-label">{label}</span>
+      {count && <span className="nav-count">{count}</span>}
+    </button>
+  );
+}
+
+export function Sidebar() {
+  const { t } = useTranslation();
+  const page = useApp((s) => s.page);
+  const tweaks = useApp((s) => s.tweaks);
+  const states = useApp((s) => s.states);
+  const counts = useMemo(() => {
+    const c: Record<string, [number, number]> = {};
+    for (const tw of tweaks) {
+      if (!tw.osOk || !tw.hwOk || tw.risk === "dangerous") continue;
+      const e = (c[tw.category] ??= [0, 0]);
+      e[1]++;
+      if (states[tw.id] === "applied") e[0]++;
+    }
+    return c;
+  }, [tweaks, states]);
+  const is = (n: PageName, arg?: string) => page.name === n && (arg === undefined || page.arg === arg);
+  return (
+    <nav className="sidebar" aria-label="Main">
+      <div className="brand">
+        <img src="/icon.svg" alt="" />
+        <span>{t("app.name")}</span>
+      </div>
+      <button className="search-btn" onClick={() => setState({ paletteOpen: true })}>
+        <Search size={16} />
+        <span>{t("nav.search")}</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <div className="nav-group">
+        <NavItem page={{ name: "home" }} icon={Home} label={t("nav.home")} current={is("home")} />
+        <NavItem page={{ name: "wizard" }} icon={Sparkles} label={t("nav.wizard")} current={is("wizard")} />
+      </div>
+      <div className="nav-group">
+        <div className="nav-group-label">{t("nav.tweaks")}</div>
+        {CATEGORIES.filter((c) => counts[c.id]).map((c) => (
+          <NavItem key={c.id} page={{ name: "category", arg: c.id }} icon={c.icon} label={t(`cat.${c.id}`)} count={`${counts[c.id][0]}/${counts[c.id][1]}`} current={is("category", c.id)} />
+        ))}
+        <NavItem page={{ name: "danger" }} icon={ShieldAlert} label={t("nav.danger")} current={is("danger")} danger />
+      </div>
+      <div className="nav-group">
+        <div className="nav-group-label">{t("nav.tools")}</div>
+        {TOOLS.map((x) => (
+          <NavItem key={x.name} page={{ name: x.name }} icon={x.icon} label={t(x.key)} current={is(x.name)} />
+        ))}
+      </div>
+      <div className="nav-spacer" />
+      <div className="nav-group">
+        <NavItem page={{ name: "themes" }} icon={Palette} label={t("nav.themes")} current={is("themes")} />
+        <NavItem page={{ name: "activity" }} icon={LayoutGrid} label={t("nav.activity")} current={is("activity")} />
+        <NavItem page={{ name: "network" }} icon={Network} label={t("nav.network")} current={is("network")} />
+        <NavItem page={{ name: "settings" }} icon={Settings} label={t("nav.settings")} current={is("settings")} />
+      </div>
+    </nav>
+  );
+}
+
+export function PendingTray() {
+  const { t } = useTranslation();
+  const pending = useApp((s) => s.pending);
+  const busy = useApp((s) => s.busy);
+  const settings = useApp((s) => s.settings);
+  const [review, setReview] = useState(false);
+  const [plan, setPlan] = useState<Record<string, Change[]> | null>(null);
+  const ids = Object.keys(pending);
+  useEffect(() => {
+    if (!review) return;
+    setPlan(null);
+    const apply = ids.filter((id) => pending[id] === "apply");
+    void api.planTweaks(apply).then(setPlan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [review]);
+  const show = ids.length > 0 || !!busy;
+  return (
+    <>
+      <AnimatePresence>
+        {show && (
+          <motion.div className="tray" role="region" aria-label={t("tray.title")} initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
+            {busy ? (
+              <div className="grow" aria-live="polite">
+                <div className="row spread">
+                  <strong>{busy.label}</strong>
+                  <span className="muted">{t("busy.progress", { done: busy.done, total: busy.total })}</span>
+                </div>
+                <div className="progress" style={{ marginTop: 8 }}>
+                  <motion.div animate={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} />
+                </div>
+                {busy.current && <div className="faint" style={{ fontSize: "0.8rem", marginTop: 4 }}>{t(`tweak:${busy.current}.name`)}</div>}
+              </div>
+            ) : (
+              <>
+                <div className="grow">
+                  <strong>{t("tray.count", { count: ids.length })}</strong>
+                  {settings.dryRun && <div className="faint" style={{ fontSize: "0.8rem" }}>{t("settings.dryRun")}</div>}
+                </div>
+                <button className="btn ghost" onClick={() => setState({ pending: {} })}>{t("tray.clear")}</button>
+                <button className="btn" onClick={() => setReview(true)}>{t("tray.review")}</button>
+                <button className="btn primary" onClick={() => void applyPending()}>{t("tray.apply")}</button>
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <Dialog
+        open={review}
+        onClose={() => setReview(false)}
+        title={t("tray.diffTitle")}
+        wide
+        footer={
+          <>
+            <button className="btn ghost" onClick={() => setReview(false)}>{t("common.cancel")}</button>
+            <button className="btn primary" onClick={() => { setReview(false); void applyPending(); }} disabled={!ids.length}>{t("tray.apply")}</button>
+          </>
+        }
+      >
+        {settings.dryRun && <div className="note-box">{t("tray.dryRunOn")}</div>}
+        <label className="row" style={{ gap: 8 }}>
+          <input type="checkbox" checked={settings.restoreBeforeBatch} onChange={(e) => setState((s) => ({ settings: { ...s.settings, restoreBeforeBatch: e.target.checked } }))} />
+          {t("tray.restorePoint")}
+        </label>
+        {ids.map((id) => (
+          <div key={id}>
+            <div className="row spread">
+              <strong>{t(`tweak:${id}.name`)}</strong>
+              <span className="chip">{t(pending[id] === "apply" ? "tweak.queuedApply" : "tweak.queuedRevert")}</span>
+            </div>
+            {pending[id] === "revert" ? (
+              <p className="muted" style={{ fontSize: "0.85rem" }}>{t("tray.revertNote")}</p>
+            ) : !plan ? (
+              <p className="faint">{t("tray.loading")}</p>
+            ) : (
+              <table className="diff">
+                <thead><tr><th>{t("tweak.changes")}</th><th>{t("tray.from")}</th><th>{t("tray.to")}</th></tr></thead>
+                <tbody>
+                  {(plan[id] ?? []).map((c, i) => (
+                    <tr key={i}><td className="mono">{c.target}</td><td className="mono">{c.from}</td><td className="mono to">{c.to}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ))}
+      </Dialog>
+    </>
+  );
+}
+
+interface Item { group: string; label: string; hint?: string; go: () => void }
+
+export function CommandPalette() {
+  const { t } = useTranslation();
+  const open = useApp((s) => s.paletteOpen);
+  const tweaks = useApp((s) => s.tweaks);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setState((s) => ({ paletteOpen: !s.paletteOpen }));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (open) {
+      setQ("");
+      setSel(0);
+      setTimeout(() => inputRef.current?.focus(), 10);
+    }
+  }, [open]);
+  const items = useMemo<Item[]>(() => {
+    const pages: Item[] = [
+      ["home", "nav.home"], ["wizard", "nav.wizard"], ["cleanup", "nav.cleanup"], ["startup", "nav.startup"], ["monitor", "nav.monitor"],
+      ["benchmark", "nav.benchmark"], ["danger", "nav.danger"], ["themes", "nav.themes"], ["settings", "nav.settings"], ["activity", "nav.activity"], ["network", "nav.network"],
+    ].map(([n, k]) => ({ group: "pages", label: t(k), go: () => navigate({ name: n as PageName }) }));
+    const cats: Item[] = CATEGORIES.map((c) => ({ group: "pages", label: t(`cat.${c.id}`), go: () => navigate({ name: "category", arg: c.id }) }));
+    const settings: Item[] = ["settings.applyMode", "settings.dryRun", "settings.language", "settings.updates", "settings.maintenance", "settings.gallery", "settings.animations"].map((k) => ({
+      group: "pages", label: t(k), hint: t("nav.settings"), go: () => navigate({ name: "settings" }),
+    }));
+    const tw: Item[] = tweaks.filter((x) => x.osOk).map((x) => ({
+      group: "tweaks", label: t(`tweak:${x.id}.name`), hint: t(`cat.${x.category}`),
+      go: () => navigate(x.category === "danger" ? { name: "danger", focus: x.id } : { name: "category", arg: x.category, focus: x.id }),
+    }));
+    const th: Item[] = BUILTIN_THEMES.map((x) => ({ group: "themes", label: x.name, go: () => navigate({ name: "themes", focus: x.id }) }));
+    return [...pages, ...cats, ...settings, ...tw, ...th];
+  }, [tweaks, t]);
+  const results = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const r = s ? items.filter((i) => i.label.toLowerCase().includes(s) || i.hint?.toLowerCase().includes(s)) : items.filter((i) => i.group === "pages");
+    return r.slice(0, 60);
+  }, [q, items]);
+  const close = () => setState({ paletteOpen: false });
+  const run = (i: Item | undefined) => { if (i) { i.go(); close(); } };
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && close()}>
+          <motion.div className="dialog palette" role="dialog" aria-modal="true" aria-label={t("palette.placeholder")} initial={{ y: -12, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -8, opacity: 0 }}>
+            <input
+              ref={inputRef}
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="palette-list"
+              aria-activedescendant={`pal-${sel}`}
+              placeholder={t("palette.placeholder")}
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setSel(0); }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); setSel((x) => Math.min(x + 1, results.length - 1)); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); setSel((x) => Math.max(x - 1, 0)); }
+                else if (e.key === "Enter") run(results[sel]);
+                else if (e.key === "Escape") close();
+              }}
+            />
+            <div className="palette-list" id="palette-list" role="listbox">
+              {!results.length && <div className="empty">{t("palette.empty")}</div>}
+              {results.map((r, i) => (
+                <div key={`${r.group}-${r.label}-${i}`}>
+                  {(i === 0 || results[i - 1].group !== r.group) && <div className="palette-group">{t(`palette.group.${r.group}`)}</div>}
+                  <button id={`pal-${i}`} role="option" aria-selected={i === sel} className="palette-item" onMouseEnter={() => setSel(i)} onClick={() => run(r)}>
+                    {r.group === "themes" ? <Palette size={16} /> : r.group === "tweaks" ? <Gauge size={16} /> : <LayoutGrid size={16} />}
+                    <span className="grow">{r.label}</span>
+                    {r.hint && <span className="faint" style={{ fontSize: "0.8rem" }}>{r.hint}</span>}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function Toasts() {
+  const toasts = useApp((s) => s.toasts);
+  return (
+    <div className="toasts" aria-live="polite">
+      <AnimatePresence>
+        {toasts.map((x) => (
+          <motion.div key={x.id} className={`toast ${x.kind}`} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} role={x.kind === "error" ? "alert" : "status"}>
+            {x.text}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}

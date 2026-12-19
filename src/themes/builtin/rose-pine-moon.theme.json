@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "rose-pine-moon",
+  "name": "Rosé Pine Moon",
+  "mode": "dark",
+  "colors": {
+    "bg": "#232136",
+    "layer": "#26233D",
+    "surface": "#2A273F",
+    "surfaceHover": "#35324a",
+    "border": "#393552",
+    "borderStrong": "#635f7b",
+    "text": "#E0DEF4",
+    "textMuted": "#9693b0",
+    "textFaint": "#75728e",
+    "accent": "#C4A7E7",
+    "accentText": "#0b0d12",
+    "accentSoft": "#463e5d",
+    "success": "#9CCFD8",
+    "warning": "#F6C177",
+    "danger": "#EB6F92",
+    "info": "#3E8FB0",
+    "focus": "#C4A7E7"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

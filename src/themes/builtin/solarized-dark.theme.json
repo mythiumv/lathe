@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "solarized-dark",
+  "name": "Solarized Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#002B36",
+    "layer": "#032F3B",
+    "surface": "#073642",
+    "surfaceHover": "#15414b",
+    "border": "#174652",
+    "borderStrong": "#4d6f73",
+    "text": "#EEE8D5",
+    "textMuted": "#93A1A1",
+    "textFaint": "#6d8587",
+    "accent": "#2AA198",
+    "accentText": "#0b0d12",
+    "accentSoft": "#0d4951",
+    "success": "#859900",
+    "warning": "#B58900",
+    "danger": "#de4e48",
+    "info": "#268BD2",
+    "focus": "#2AA198"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "mode": "dark",
+  "colors": {
+    "bg": "#11111B",
+    "layer": "#181825",
+    "surface": "#1E1E2E",
+    "surfaceHover": "#29293a",
+    "border": "#313244",
+    "borderStrong": "#585b70",
+    "text": "#CDD6F4",
+    "textMuted": "#A6ADC8",
+    "textFaint": "#767b92",
+    "accent": "#CBA6F7",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3d3652",
+    "success": "#A6E3A1",
+    "warning": "#F9E2AF",
+    "danger": "#F38BA8",
+    "info": "#89B4FA",
+    "focus": "#CBA6F7"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

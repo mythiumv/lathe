@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "tokyo-storm",
+  "name": "Tokyo Night Storm",
+  "mode": "dark",
+  "colors": {
+    "bg": "#1F2335",
+    "layer": "#222639",
+    "surface": "#24283B",
+    "surfaceHover": "#2d3246",
+    "border": "#3B4261",
+    "borderStrong": "#5c6486",
+    "text": "#C0CAF5",
+    "textMuted": "#A9B1D6",
+    "textFaint": "#7a81a0",
+    "accent": "#BB9AF7",
+    "accentText": "#0b0d12",
+    "accentSoft": "#3f3d5d",
+    "success": "#9ECE6A",
+    "warning": "#E0AF68",
+    "danger": "#F7768E",
+    "info": "#7DCFFF",
+    "focus": "#BB9AF7"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

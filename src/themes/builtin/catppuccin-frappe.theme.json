@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "catppuccin-frappe",
+  "name": "Catppuccin Frappé",
+  "mode": "dark",
+  "colors": {
+    "bg": "#232634",
+    "layer": "#292C3C",
+    "surface": "#303446",
+    "surfaceHover": "#393d51",
+    "border": "#414559",
+    "borderStrong": "#626880",
+    "text": "#C6D0F5",
+    "textMuted": "#A5ADCE",
+    "textFaint": "#7c839e",
+    "accent": "#F4B8E4",
+    "accentText": "#0b0d12",
+    "accentSoft": "#534c62",
+    "success": "#A6D189",
+    "warning": "#E5C890",
+    "danger": "#E78284",
+    "info": "#8CAAEE",
+    "focus": "#F4B8E4"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 22
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "deep",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

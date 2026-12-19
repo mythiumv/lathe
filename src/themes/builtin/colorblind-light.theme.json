@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "colorblind-light",
+  "name": "Colorblind Safe Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#F1F3F5",
+    "layer": "#F7F8FA",
+    "surface": "#FFFFFF",
+    "surfaceHover": "#f3f3f4",
+    "border": "#D6DBE1",
+    "borderStrong": "#a5aab0",
+    "text": "#11161C",
+    "textMuted": "#4F5966",
+    "textFaint": "#838992",
+    "accent": "#0072B2",
+    "accentText": "#ffffff",
+    "accentSoft": "#dbebf4",
+    "success": "#007A5A",
+    "warning": "#9A6A00",
+    "danger": "#B34700",
+    "info": "#0072B2",
+    "focus": "#0072B2"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "manrope",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "soft",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248
+  },
+  "motion": {
+    "stiffness": 320,
+    "damping": 34,
+    "mass": 1,
+    "durationScale": 1,
+    "stagger": 0.02,
+    "transition": "fade",
+    "reducedMotion": "system",
+    "parallax": false
+  }
+}

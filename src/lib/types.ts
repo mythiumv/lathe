@@ -1,0 +1,143 @@
+export type Risk = "safe" | "moderate" | "advanced" | "dangerous";
+export type TweakState = "applied" | "notapplied" | "partial" | "unavailable" | "unknown";
+
+export type RegValue =
+  | { kind: "dword" | "qword"; value: number }
+  | { kind: "sz" | "expandsz"; value: string }
+  | { kind: "multisz"; value: string[] }
+  | { kind: "binary"; value: number[] };
+
+export type Action =
+  | { type: "reg"; path: string; name: string; set: RegValue | null; default: RegValue | null }
+  | { type: "service"; name: string; start: string; default: string | null }
+  | { type: "task"; path: string; enabled: boolean }
+  | { type: "appx"; package: string }
+  | { type: "cmd"; apply: string; revert: string; detect: string | null };
+
+export interface Tweak {
+  id: string;
+  category: string;
+  risk: Risk;
+  os: { win10: boolean; win11: boolean; minBuild: number | null; maxBuild: number | null };
+  hw: { cpu?: string | null; gpu?: string | null; chassis?: string | null } | null;
+  reboot: "none" | "explorer" | "signout" | "reboot";
+  tags: string[];
+  goals: string[];
+  verified: string;
+  recommended: boolean;
+  vendorTool: string | null;
+  actions: Action[];
+  osOk: boolean;
+  hwOk: boolean;
+}
+
+export interface Change {
+  target: string;
+  from: string;
+  to: string;
+}
+
+export interface Progress {
+  index: number;
+  total: number;
+  id: string;
+  ok: boolean;
+  error: string | null;
+}
+
+export interface BatchResult {
+  ok: string[];
+  failed: [string, string][];
+  restorePoint: string | null;
+}
+
+export interface Hardware {
+  osName: string;
+  displayVersion: string;
+  build: number;
+  ubr: number;
+  isWin11: boolean;
+  cpuName: string;
+  cpuVendor: string;
+  cores: number;
+  threads: number;
+  hybrid: boolean;
+  gpus: { name: string; vendor: string }[];
+  ramBytes: number;
+  disks: { model: string; kind: string; size: number }[];
+  laptop: boolean;
+  hasBattery: boolean;
+}
+
+export interface AppInfo {
+  version: string;
+  portable: boolean;
+  admin: boolean;
+  dataDir: string;
+  hardware: Hardware;
+}
+
+export interface Sample {
+  cpu: number;
+  cores: number[];
+  memUsed: number;
+  memTotal: number;
+  diskRead: number;
+  diskWrite: number;
+  netRx: number;
+  netTx: number;
+  gpuName: string | null;
+  gpuUtil: number | null;
+  gpuTemp: number | null;
+  gpuMemUsed: number | null;
+  gpuMemTotal: number | null;
+  acpiTemp: number | null;
+  processes: number;
+  intervalMs: number;
+}
+
+export interface ScanResult {
+  id: string;
+  safe: boolean;
+  minAgeHours: number;
+  files: number;
+  bytes: number;
+  roots: string[];
+}
+
+export interface StartupEntry {
+  id: string;
+  name: string;
+  command: string;
+  source: "runKey" | "folder" | "task";
+  location: string;
+  enabled: boolean;
+  impact: "low" | "medium" | "high";
+}
+
+export interface Benchmark {
+  ts: string;
+  label: string;
+  bootMs: number | null;
+  idleRamBytes: number;
+  processes: number;
+  services: number | null;
+  backgroundCpu: number;
+  diskLatencyMs: number | null;
+  startupItems: number;
+}
+
+export interface LogEntry {
+  ts: string;
+  kind: string;
+  target: string;
+  message: string;
+}
+
+export interface NetEntry {
+  ts: string;
+  method: string;
+  url: string;
+  purpose: string;
+  result: string;
+}

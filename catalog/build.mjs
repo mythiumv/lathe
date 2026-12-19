@@ -24,5 +24,7 @@ for (const file of readdirSync(join(here, "src")).filter((f) => f.endsWith(".mjs
 
 mkdirSync(join(root, "src-tauri", "catalog"), { recursive: true });
 writeFileSync(join(root, "src-tauri", "catalog", "catalog.json"), JSON.stringify(defs, null, 1) + "\n");
-writeFileSync(join(root, "src", "locales", "en", "tweaks.json"), JSON.stringify(text, null, 2) + "\n");
+const flat = {};
+for (const [id, tx] of Object.entries(text)) for (const [k, v] of Object.entries(tx)) flat[`${id}.${k}`] = v;
+writeFileSync(join(root, "src", "locales", "en", "tweaks.json"), JSON.stringify(flat, null, 2) + "\n");
 console.log(`catalog: ${defs.length} tweaks`, counts);
