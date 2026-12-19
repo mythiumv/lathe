@@ -1,0 +1,601 @@
+//! Tauri command layer. Heavy work runs on the blocking pool so the UI never
+//! waits on PowerShell, WMI or the file system.
+
+use crate::engine::{self, Platform, Risk, Tweak, TweakState};
+use crate::hardware::Hardware;
+use crate::monitor::Monitor;
+use crate::store::Store;
+use crate::sys::SystemOps;
+use crate::{bench, cleanup, cli, net, startup};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use tauri::ipc::Channel;
+use tauri::{AppHandle, Manager, State};
+
+pub struct App {
+    pub ops: Arc<dyn SystemOps>,
+    pub catalog: Arc<Vec<Tweak>>,
+    pub store: Arc<Store>,
+    pub hardware: Hardware,
+    pub platform: Platform,
+    pub monitor: Mutex<Option<Monitor>>,
+    pub admin: bool,
+    /// Serializes apply/revert batches.
+    pub busy: tokio::sync::Mutex<()>,
+}
+
+type R<T> = Result<T, String>;
+
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> R<T> {
+    tokio::task::spawn_blocking(f)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppInfo {
+    version: &'static str,
+    portable: bool,
+    admin: bool,
+    data_dir: String,
+    hardware: Hardware,
+}
+
+#[tauri::command]
+pub fn app_info(app: State<'_, App>) -> AppInfo {
+    AppInfo {
+        version: env!("CARGO_PKG_VERSION"),
+        portable: app.store.portable,
+        admin: app.admin,
+        data_dir: app.store.dir.to_string_lossy().into_owned(),
+        hardware: app.hardware.clone(),
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TweakView {
+    #[serde(flatten)]
+    tweak: Tweak,
+    os_ok: bool,
+    hw_ok: bool,
+}
+
+#[tauri::command]
+pub fn list_tweaks(app: State<'_, App>) -> Vec<TweakView> {
+    app.catalog
+        .iter()
+        .map(|t| TweakView {
+            os_ok: t.os_ok(&app.platform),
+            hw_ok: t.hw_ok(&app.platform),
+            tweak: t.clone(),
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>> {
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        ops.refresh();
+        cat.iter()
+            .map(|t| {
+                let s = if t.os_ok(&p) {
+                    engine::detect(ops.as_ref(), t, store.record(&t.id).is_some())
+                } else {
+                    TweakState::Unavailable
+                };
+                (t.id.clone(), s)
+            })
+            .collect()
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn plan_tweaks(
+    app: State<'_, App>,
+    ids: Vec<String>,
+) -> R<HashMap<String, Vec<engine::Change>>> {
+    let (ops, cat) = (app.ops.clone(), app.catalog.clone());
+    blocking(move || {
+        ops.refresh();
+        cat.iter()
+            .filter(|t| ids.contains(&t.id))
+            .map(|t| (t.id.clone(), engine::plan(ops.as_ref(), t)))
+            .collect()
+    })
+    .await
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Progress {
+    index: usize,
+    total: usize,
+    id: String,
+    ok: bool,
+    error: Option<String>,
+}
+
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct BatchResult {
+    ok: Vec<String>,
+    failed: Vec<(String, String)>,
+    restore_point: Option<String>,
+}
+
+fn restore_point_script(desc: &str) -> String {
+    format!(
+        "$k = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore'; \
+         $old = (Get-ItemProperty $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency; \
+         Set-ItemProperty $k -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord; \
+         try {{ Enable-ComputerRestore -Drive \"$env:SystemDrive\\\" -ErrorAction SilentlyContinue; \
+               Checkpoint-Computer -Description '{}' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop }} \
+         finally {{ if ($null -eq $old) {{ Remove-ItemProperty $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue }} \
+                   else {{ Set-ItemProperty $k -Name SystemRestorePointCreationFrequency -Value $old }} }}",
+        desc.replace('\'', "''").chars().take(200).collect::<String>()
+    )
+}
+
+fn make_restore_point(ops: &dyn SystemOps, store: &Store, desc: &str) -> R<()> {
+    let r = ops
+        .run(&restore_point_script(desc))
+        .map(|_| ())
+        .map_err(|e| e.to_string());
+    match &r {
+        Ok(()) => store.log("restore", desc, "restore point created"),
+        Err(e) => store.log("error", "restore point", e),
+    }
+    r
+}
+
+#[tauri::command]
+pub async fn create_restore_point(app: State<'_, App>, description: String) -> R<()> {
+    let (ops, store) = (app.ops.clone(), app.store.clone());
+    blocking(move || make_restore_point(ops.as_ref(), &store, &description)).await?
+}
+
+/// Apply tweaks in order, streaming progress. Danger Zone tweaks require the
+/// zone to be unlocked and `allow_dangerous`; the first one forces a restore point.
+#[tauri::command]
+pub async fn apply_tweaks(
+    app: State<'_, App>,
+    ids: Vec<String>,
+    dry_run: bool,
+    allow_dangerous: bool,
+    restore_point: bool,
+    on_progress: Channel<Progress>,
+) -> R<BatchResult> {
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        let tweaks: Vec<&Tweak> = ids
+            .iter()
+            .filter_map(|id| cat.iter().find(|t| &t.id == id))
+            .collect();
+        let mut res = BatchResult::default();
+        let has_danger = tweaks.iter().any(|t| t.risk == Risk::Dangerous);
+        if has_danger && !(allow_dangerous && store.setting_bool("dangerUnlocked")) {
+            return Err("Danger Zone tweaks require the Danger Zone to be unlocked.".to_string());
+        }
+        if !dry_run && (restore_point || (has_danger && !store.setting_bool("dangerRestoreDone"))) {
+            let desc = if has_danger {
+                "Lathe: before Danger Zone change"
+            } else {
+                "Lathe: before applying tweaks"
+            };
+            match make_restore_point(ops.as_ref(), &store, desc) {
+                Ok(()) => {
+                    res.restore_point = Some(desc.into());
+                    if has_danger {
+                        store.patch_settings(json!({ "dangerRestoreDone": true }));
+                    }
+                }
+                Err(e) if has_danger => {
+                    return Err(format!(
+                        "A restore point is required before Danger Zone changes: {e}"
+                    ))
+                }
+                Err(_) => {}
+            }
+        }
+        let total = tweaks.len();
+        for (index, t) in tweaks.into_iter().enumerate() {
+            let r = if !t.os_ok(&p) {
+                Err("not supported on this Windows build".to_string())
+            } else if dry_run {
+                let plan = engine::plan(ops.as_ref(), t);
+                store.log(
+                    "dry-run",
+                    &t.id,
+                    &serde_json::to_string(&plan).unwrap_or_default(),
+                );
+                Ok(())
+            } else {
+                match engine::apply(ops.as_ref(), t) {
+                    Ok(prev) => {
+                        // Keep the oldest snapshot so re-applying never loses the original state.
+                        if store.record(&t.id).is_none() {
+                            store.set_record(&t.id, prev);
+                        }
+                        store.log("apply", &t.id, "applied");
+                        Ok(())
+                    }
+                    Err(e) => {
+                        store.log("error", &t.id, &format!("apply failed: {e}"));
+                        Err(e.to_string())
+                    }
+                }
+            };
+            let _ = on_progress.send(Progress {
+                index,
+                total,
+                id: t.id.clone(),
+                ok: r.is_ok(),
+                error: r.clone().err(),
+            });
+            match r {
+                Ok(()) => res.ok.push(t.id.clone()),
+                Err(e) => res.failed.push((t.id.clone(), e)),
+            }
+        }
+        Ok(res)
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn revert_tweaks(
+    app: State<'_, App>,
+    ids: Vec<String>,
+    on_progress: Channel<Progress>,
+) -> R<BatchResult> {
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store) = (app.ops.clone(), app.catalog.clone(), app.store.clone());
+    blocking(move || {
+        let tweaks: Vec<&Tweak> = ids
+            .iter()
+            .filter_map(|id| cat.iter().find(|t| &t.id == id))
+            .collect();
+        let total = tweaks.len();
+        let mut res = BatchResult::default();
+        for (index, t) in tweaks.into_iter().enumerate() {
+            let rec = store.record(&t.id);
+            let r = engine::revert(ops.as_ref(), t, rec.as_ref().map(|r| r.prev.as_slice()))
+                .map_err(|e| e.to_string());
+            match &r {
+                Ok(()) => {
+                    store.clear_record(&t.id);
+                    let how = if rec.is_some() {
+                        "reverted to recorded state"
+                    } else {
+                        "reverted to Windows defaults"
+                    };
+                    store.log("revert", &t.id, how);
+                }
+                Err(e) => store.log("error", &t.id, &format!("revert failed: {e}")),
+            }
+            let _ = on_progress.send(Progress {
+                index,
+                total,
+                id: t.id.clone(),
+                ok: r.is_ok(),
+                error: r.clone().err(),
+            });
+            match r {
+                Ok(()) => res.ok.push(t.id.clone()),
+                Err(e) => res.failed.push((t.id.clone(), e)),
+            }
+        }
+        res
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn change_log(app: State<'_, App>) -> Value {
+    serde_json::to_value(app.store.changes()).unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn get_settings(app: State<'_, App>) -> Value {
+    let mut s = app.store.settings();
+    // The unlock flag is only changed through unlock_danger.
+    if let Some(o) = s.as_object_mut() {
+        o.remove("dangerRestoreDone");
+    }
+    s
+}
+
+#[tauri::command]
+pub fn set_settings(app: State<'_, App>, mut patch: Value) -> Value {
+    if let Some(o) = patch.as_object_mut() {
+        o.remove("dangerUnlocked");
+        o.remove("dangerRestoreDone");
+    }
+    app.store.patch_settings(patch)
+}
+
+pub const DANGER_PHRASE: &str = "I understand the risks";
+
+#[tauri::command]
+pub fn unlock_danger(app: State<'_, App>, phrase: String, unlock: bool) -> R<()> {
+    if unlock && phrase.trim() != DANGER_PHRASE {
+        return Err("Confirmation phrase does not match.".into());
+    }
+    app.store
+        .patch_settings(json!({ "dangerUnlocked": unlock }));
+    app.store.log(
+        "danger",
+        "danger-zone",
+        if unlock { "unlocked" } else { "locked" },
+    );
+    Ok(())
+}
+
+#[tauri::command]
+pub fn activity_log(app: State<'_, App>, limit: usize) -> Vec<Value> {
+    app.store.activity(limit.min(5000))
+}
+
+#[tauri::command]
+pub fn network_log(app: State<'_, App>) -> Vec<Value> {
+    app.store.network()
+}
+
+#[tauri::command]
+pub async fn monitor_sample(app: State<'_, App>) -> R<crate::monitor::Sample> {
+    let app = app.inner();
+    let mut m = app.monitor.lock().map_err(|e| e.to_string())?;
+    Ok(m.get_or_insert_with(Monitor::new).sample())
+}
+
+#[tauri::command]
+pub async fn cleanup_scan() -> R<Vec<cleanup::ScanResult>> {
+    blocking(cleanup::scan).await
+}
+
+#[tauri::command]
+pub async fn cleanup_files(id: String) -> R<Vec<cleanup::FileEntry>> {
+    blocking(move || {
+        cleanup::find(&id)
+            .map(|c| cleanup::files(&c))
+            .unwrap_or_default()
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn cleanup_run(app: State<'_, App>, ids: Vec<String>) -> R<cleanup::CleanResult> {
+    let store = app.store.clone();
+    blocking(move || {
+        let r = cleanup::clean(&ids);
+        store.log(
+            "cleanup",
+            &ids.join(","),
+            &format!(
+                "freed {} bytes, {} files, {} skipped",
+                r.freed, r.deleted, r.skipped
+            ),
+        );
+        r
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn startup_list(app: State<'_, App>) -> R<Vec<startup::Entry>> {
+    let ops = app.ops.clone();
+    blocking(move || startup::list(ops.as_ref())).await
+}
+
+#[tauri::command]
+pub async fn startup_set(app: State<'_, App>, id: String, enabled: bool) -> R<()> {
+    let (ops, store) = (app.ops.clone(), app.store.clone());
+    blocking(move || {
+        let entries = startup::list(ops.as_ref());
+        let e = entries
+            .iter()
+            .find(|e| e.id == id)
+            .ok_or("startup entry not found")?;
+        startup::set_enabled(ops.as_ref(), e, enabled)?;
+        store.log(
+            "startup",
+            &e.name,
+            if enabled { "enabled" } else { "disabled" },
+        );
+        Ok(())
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn bench_run(app: State<'_, App>, label: String, on_progress: Channel<u32>) -> R<Value> {
+    let (ops, store) = (app.ops.clone(), app.store.clone());
+    blocking(move || {
+        let items = startup::list(ops.as_ref())
+            .iter()
+            .filter(|e| e.enabled)
+            .count();
+        let mut snap = bench::run(ops.as_ref(), &store.dir, items, |p| {
+            let _ = on_progress.send(p);
+        });
+        snap["label"] = json!(label.chars().take(60).collect::<String>());
+        let mut list = store.benchmarks();
+        list.push(snap.clone());
+        store.save_benchmarks(&list);
+        snap
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn bench_list(app: State<'_, App>) -> Vec<Value> {
+    app.store.benchmarks()
+}
+
+#[tauri::command]
+pub fn bench_delete(app: State<'_, App>, ts: String) {
+    let list: Vec<Value> = app
+        .store
+        .benchmarks()
+        .into_iter()
+        .filter(|b| b["ts"] != json!(ts))
+        .collect();
+    app.store.save_benchmarks(&list);
+}
+
+#[tauri::command]
+pub async fn schedule_set(
+    app: State<'_, App>,
+    enabled: bool,
+    frequency: String,
+    time: String,
+) -> R<()> {
+    let store = app.store.clone();
+    blocking(move || {
+        cli::schedule(enabled, &frequency, &time)?;
+        store.patch_settings(
+            json!({ "maintenance": { "enabled": enabled, "frequency": frequency, "time": time } }),
+        );
+        store.log(
+            "schedule",
+            cli::TASK_NAME,
+            if enabled { "registered" } else { "removed" },
+        );
+        Ok(())
+    })
+    .await?
+}
+
+#[tauri::command]
+pub fn set_backdrop(app: AppHandle, kind: String, dark: bool) -> R<()> {
+    use window_vibrancy::*;
+    let w = app.get_webview_window("main").ok_or("no window")?;
+    let _ = clear_mica(&w);
+    let _ = clear_acrylic(&w);
+    match kind.as_str() {
+        "mica" => apply_mica(&w, Some(dark)).map_err(|e| e.to_string()),
+        "acrylic" => apply_acrylic(
+            &w,
+            Some(if dark {
+                (18, 18, 22, 160)
+            } else {
+                (245, 245, 248, 160)
+            }),
+        )
+        .map_err(|e| e.to_string()),
+        _ => Ok(()),
+    }
+}
+
+#[tauri::command]
+pub async fn read_text_file(path: String) -> R<String> {
+    let meta = std::fs::metadata(&path).map_err(|e| e.to_string())?;
+    if meta.len() > 2 * 1024 * 1024 {
+        return Err("file is larger than 2 MB".into());
+    }
+    std::fs::read_to_string(path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn write_text_file(path: String, contents: String) -> R<()> {
+    std::fs::write(path, contents).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn gallery_fetch(app: State<'_, App>, url: String) -> R<String> {
+    if !app.store.setting_bool("galleryEnabled") {
+        return Err("The community gallery is turned off in Settings.".into());
+    }
+    if !url.starts_with("https://raw.githubusercontent.com/") {
+        return Err("Gallery files are only fetched from raw.githubusercontent.com.".into());
+    }
+    net::get_text(&app.store, &url, "community gallery").await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    version: String,
+    notes: Option<String>,
+    download_url: String,
+}
+
+const RELEASES: &str = "https://github.com/lathe-app/lathe/releases/latest";
+
+#[tauri::command]
+pub async fn update_check(app: AppHandle, state: State<'_, App>) -> R<Option<UpdateInfo>> {
+    use tauri_plugin_updater::UpdaterExt;
+    if state.store.setting_str("updates").as_deref() == Some("off") {
+        return Err("Updates are turned off in Settings.".into());
+    }
+    let url = format!("{RELEASES}/download/latest.json");
+    let res = app.updater().map_err(|e| e.to_string())?.check().await;
+    let result = match &res {
+        Ok(Some(u)) => format!("update {} available", u.version),
+        Ok(None) => "up to date".into(),
+        Err(e) => format!("error: {e}"),
+    };
+    state
+        .store
+        .log_network("GET", &url, "update check", &result);
+    let update = res.map_err(|e| e.to_string())?;
+    Ok(update.map(|u| UpdateInfo {
+        version: u.version.clone(),
+        notes: u.body.clone(),
+        download_url: RELEASES.into(),
+    }))
+}
+
+#[tauri::command]
+pub async fn update_install(
+    app: AppHandle,
+    state: State<'_, App>,
+    on_progress: Channel<u64>,
+) -> R<()> {
+    use tauri_plugin_updater::UpdaterExt;
+    if state.store.portable {
+        return Err("The portable build does not update itself. Download the new version from the releases page.".into());
+    }
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    let Some(update) = update else { return Ok(()) };
+    state.store.log_network(
+        "GET",
+        update.download_url.as_ref(),
+        "update download",
+        "started",
+    );
+    let mut got = 0u64;
+    update
+        .download_and_install(
+            |chunk, _| {
+                got += chunk as u64;
+                let _ = on_progress.send(got);
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    app.restart();
+}

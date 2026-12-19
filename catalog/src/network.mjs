@@ -1,0 +1,46 @@
+import { t, dword, svc, cmd, MMCSS, EDGE } from "../lib.mjs";
+
+export const category = "network";
+const DNS = "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient";
+const TCPIP = "HKLM\\SYSTEM\\CurrentControlSet\\Services";
+
+export default [
+  t("net.delivery_optimization_p2p", "Disable peer-to-peer update sharing", "Windows Update downloads only from Microsoft instead of uploading to and downloading from other PCs.",
+    { goals: ["balanced", "privacy", "gaming", "work"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DODownloadMode", 0)]),
+  t("net.throttling_index", "Disable multimedia network throttling", "Stops the Multimedia Class Scheduler from limiting non-multimedia network traffic while audio or video plays. Mostly matters for fast LAN transfers during playback.",
+    { risk: "moderate", reboot: "reboot", goals: ["gaming"], recommended: false, verified: "NetworkThrottlingIndex documented in Microsoft's MMCSS documentation (0xFFFFFFFF disables throttling)." },
+    [dword(MMCSS, "NetworkThrottlingIndex", 0xffffffff, 10)]),
+  t("net.llmnr", "Disable LLMNR", "Turns off Link-Local Multicast Name Resolution, a legacy name lookup that attackers on the same network can spoof.",
+    { risk: "moderate", tags: ["security"] }, [dword(DNS, "EnableMulticast", 0)]),
+  t("net.netbios", "Disable NetBIOS over TCP/IP", "Turns off NetBIOS name resolution on all network adapters. Very old devices that browse by NetBIOS name may not be found.",
+    { risk: "advanced", tags: ["security"], verified: "NetbiosOptions=2 per interface, the same value as the adapter's WINS tab." },
+    [cmd("Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' | ForEach-Object { Set-ItemProperty $_.PSPath -Name NetbiosOptions -Value 2 }",
+         "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' | ForEach-Object { Set-ItemProperty $_.PSPath -Name NetbiosOptions -Value 0 }",
+         "@(Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' | Where-Object { (Get-ItemProperty $_.PSPath).NetbiosOptions -ne 2 }).Count -eq 0")]),
+  t("net.teredo", "Disable Teredo tunneling", "Turns off the Teredo IPv6 tunnel. Note: Xbox party chat and some peer-to-peer games use Teredo.",
+    { risk: "moderate", verified: "netsh interface teredo set state; detection via Get-NetTeredoConfiguration." },
+    [cmd("netsh interface teredo set state disabled | Out-Null", "netsh interface teredo set state default | Out-Null", "(Get-NetTeredoConfiguration).Type -eq 'Disabled'")]),
+  t("net.ncsi_probe", "Disable network connectivity probing", "Stops Windows contacting a Microsoft server to check internet access. The network icon may show \"No internet\" and captive portal sign-in pages will not open automatically.",
+    { risk: "advanced", tags: ["privacy"] }, [dword(`${TCPIP}\\NlaSvc\\Parameters\\Internet`, "EnableActiveProbing", 0, 1)]),
+  t("net.doh_allow", "Allow DNS over HTTPS", "Lets Windows use encrypted DNS (DoH) with DNS servers that support it. Configure the DNS server in Settings > Network.",
+    { os: "w11", goals: ["privacy"] }, [dword(DNS, "DoHPolicy", 2)]),
+  t("net.mdns", "Disable multicast DNS (mDNS)", "Stops Windows answering and sending mDNS queries. Some network printers, casting and device discovery may stop working.",
+    { risk: "advanced", min: 17763 }, [dword(`${TCPIP}\\Dnscache\\Parameters`, "EnableMDNS", 0)]),
+  t("net.prefer_ipv4", "Prefer IPv4 over IPv6", "Keeps IPv6 enabled but makes Windows prefer IPv4 when both are available. Microsoft recommends this instead of disabling IPv6.",
+    { risk: "advanced", reboot: "reboot", verified: "DisabledComponents=0x20 per Microsoft's guidance for configuring IPv6 in Windows." },
+    [dword(`${TCPIP}\\Tcpip6\\Parameters`, "DisabledComponents", 0x20)]),
+  t("net.smb_bandwidth_throttling", "Disable SMB client bandwidth throttling", "Lets the SMB client use more bandwidth on high-latency links, which can speed up large file copies to network shares.",
+    { risk: "moderate" }, [dword(`${TCPIP}\\LanmanWorkstation\\Parameters`, "DisableBandwidthThrottling", 1)]),
+  t("net.lmhosts", "Disable LMHOSTS lookup", "Stops Windows reading the legacy LMHOSTS file for NetBIOS name resolution.",
+    { risk: "moderate", tags: ["security"] }, [dword(`${TCPIP}\\NetBT\\Parameters`, "EnableLMHOSTS", 0, 1)]),
+  t("net.smart_name_resolution", "Disable smart multi-homed name resolution", "Stops Windows sending DNS queries over all network adapters at once, which can leak queries outside a VPN.",
+    { goals: ["privacy"], tags: ["privacy", "vpn"] }, [dword(DNS, "DisableSmartNameResolution", 1)]),
+  t("net.edge_prediction", "Disable Edge network prediction", "Stops Edge from preloading pages it predicts you will visit.",
+    { goals: ["privacy"], tags: ["edge"] }, [dword(EDGE, "NetworkPredictionOptions", 2)]),
+  t("net.edge_new_tab_prerender", "Disable Edge new tab preloading", "Stops Edge from preloading the new tab page in the background.",
+    { goals: ["privacy", "balanced"], tags: ["edge"] }, [dword(EDGE, "NewTabPagePrerenderEnabled", 0)]),
+  t("net.ssdp", "Disable SSDP discovery", "Disables the SSDP service used for UPnP device discovery. Some media streaming and network devices may not be found.",
+    { risk: "moderate", tags: ["service"] }, [svc("SSDPSRV")]),
+  t("net.do_cache_age", "Limit Delivery Optimization cache to 7 days", "Keeps cached update files for at most 7 days.",
+    { goals: ["balanced"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DOMaxCacheAge", 604800)]),
+];

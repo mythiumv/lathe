@@ -1,0 +1,1236 @@
+{
+  "look.dark_apps": {
+    "name": "Dark mode for apps",
+    "desc": "Apps that follow the Windows theme use dark mode."
+  },
+  "look.dark_system": {
+    "name": "Dark mode for Windows",
+    "desc": "The taskbar, Start and other system surfaces use dark mode."
+  },
+  "look.transparency_off": {
+    "name": "Turn off transparency effects",
+    "desc": "Makes the taskbar, Start and windows opaque. Slightly reduces GPU work."
+  },
+  "look.accent_title_bars": {
+    "name": "Accent colour on title bars and borders",
+    "desc": "Uses your accent colour for window title bars and borders."
+  },
+  "look.accent_taskbar": {
+    "name": "Accent colour on Start and taskbar",
+    "desc": "Uses your accent colour for Start and the taskbar. Requires dark mode for Windows."
+  },
+  "look.auto_accent": {
+    "name": "Pick accent colour from the wallpaper",
+    "desc": "Windows picks an accent colour that matches your background automatically."
+  },
+  "look.animations_off": {
+    "name": "Turn off window animations",
+    "desc": "Windows open, close, minimise and maximise instantly."
+  },
+  "look.jpeg_quality": {
+    "name": "Full-quality wallpapers",
+    "desc": "Stops Windows recompressing JPEG wallpapers to 85% quality. Applies the next time you set a wallpaper."
+  },
+  "look.no_startup_sound": {
+    "name": "Turn off the startup sound",
+    "desc": "Windows no longer plays a sound at startup."
+  },
+  "look.sign_in_blur_off": {
+    "name": "Disable blur on the sign-in screen",
+    "desc": "Shows the sign-in background image without the acrylic blur."
+  },
+  "look.hide_spotlight_icon": {
+    "name": "Hide the \"Learn about this picture\" icon",
+    "desc": "Removes the Windows Spotlight icon from the desktop."
+  },
+  "look.this_pc_icon": {
+    "name": "Show This PC on the desktop",
+    "desc": "Adds the This PC icon to the desktop."
+  },
+  "look.user_folder_icon": {
+    "name": "Show your user folder on the desktop",
+    "desc": "Adds your user folder icon to the desktop."
+  },
+  "look.hide_recycle_bin": {
+    "name": "Hide the Recycle Bin desktop icon",
+    "desc": "Removes the Recycle Bin from the desktop. Open it from File Explorer instead."
+  },
+  "look.snap_flyout": {
+    "name": "Disable snap layouts on the maximise button",
+    "desc": "Hovering over the maximise button no longer opens snap layouts. Win+Z still works."
+  },
+  "look.snap_assist": {
+    "name": "Disable Snap Assist suggestions",
+    "desc": "Snapping a window no longer suggests other windows to fill the remaining space."
+  },
+  "look.aero_shake": {
+    "name": "Disable title bar shake to minimise",
+    "desc": "Shaking a window by its title bar no longer minimises other windows."
+  },
+  "look.spotlight_lock": {
+    "name": "Stop Windows Spotlight on the lock screen",
+    "desc": "Stops downloading rotating Spotlight images for the lock screen. Choose a picture or slideshow in Settings."
+  },
+  "cleanup.storage_sense": {
+    "name": "Turn on Storage Sense",
+    "desc": "Lets Windows free up space automatically by removing temporary files and emptying old items from the Recycle Bin when space is low."
+  },
+  "cleanup.do_cache_size": {
+    "name": "Limit Delivery Optimization cache to 5% of disk",
+    "desc": "Caps the disk space used to cache update files."
+  },
+  "cleanup.wer_queue": {
+    "name": "Don't keep queued error reports",
+    "desc": "Windows Error Reporting stops storing report files in the queue on disk."
+  },
+  "cleanup.thumbnail_cache_autoclean": {
+    "name": "Keep the thumbnail cache between cleanups",
+    "desc": "Stops automatic maintenance from deleting the thumbnail cache, so folders with images do not have to regenerate thumbnails."
+  },
+  "danger.defender_realtime": {
+    "name": "Turn off Defender real-time protection",
+    "desc": "Stops Microsoft Defender from scanning files as they are opened.",
+    "warn": "Malware can run without being blocked. Windows may turn protection back on automatically, and Tamper Protection must be off for this to work."
+  },
+  "danger.defender_cloud": {
+    "name": "Turn off Defender cloud protection",
+    "desc": "Stops Defender from using Microsoft's cloud service to identify new threats.",
+    "warn": "New and fast-spreading malware is detected much later or not at all."
+  },
+  "danger.windows_update_policy": {
+    "name": "Turn off automatic Windows Updates",
+    "desc": "Windows no longer downloads or installs updates automatically. You can still check manually.",
+    "warn": "Security fixes stop arriving automatically. Unpatched PCs are routinely compromised."
+  },
+  "danger.windows_update_service": {
+    "name": "Disable the Windows Update service",
+    "desc": "Disables the Windows Update service entirely.",
+    "warn": "No updates of any kind, including Defender definitions and Microsoft Store dependencies. Some apps fail to install."
+  },
+  "danger.firewall_off": {
+    "name": "Turn off Windows Firewall",
+    "desc": "Disables Windows Defender Firewall for all network profiles.",
+    "warn": "Every listening service on this PC becomes reachable from the network, including on public Wi-Fi."
+  },
+  "danger.uac_off": {
+    "name": "Turn off User Account Control",
+    "desc": "Disables UAC so every program runs with full administrator rights.",
+    "warn": "Any program, including malware, gets full control silently. Microsoft Store apps stop working."
+  },
+  "danger.vbs_hvci": {
+    "name": "Turn off Memory Integrity and VBS",
+    "desc": "Disables virtualization-based security and Memory Integrity (HVCI). Can raise performance in some games on older CPUs.",
+    "warn": "Kernel-level malware and vulnerable drivers are no longer blocked. If VBS was enabled with a UEFI lock, this has no effect."
+  },
+  "danger.cpu_mitigations": {
+    "name": "Disable CPU speculative execution mitigations",
+    "desc": "Turns off Spectre and Meltdown mitigations in Windows. Can raise performance on older Intel CPUs.",
+    "warn": "Malicious code, including JavaScript in a browser, may read memory from other programs and the kernel."
+  },
+  "danger.smartscreen": {
+    "name": "Turn off SmartScreen for apps and files",
+    "desc": "Windows no longer checks downloaded apps and files against Microsoft's reputation service.",
+    "warn": "Phishing downloads and unknown malware run without a warning."
+  },
+  "danger.mitigations_dep": {
+    "name": "Turn off Data Execution Prevention",
+    "desc": "Disables DEP for all programs, sometimes requested by very old software.",
+    "warn": "Many memory-corruption exploits become trivial. Some modern games' anti-cheat refuses to run."
+  },
+  "debloat.app_bing_news": {
+    "name": "Remove Microsoft News",
+    "desc": "News feed app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_bing_weather": {
+    "name": "Remove Weather",
+    "desc": "MSN Weather app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_get_help": {
+    "name": "Remove Get Help",
+    "desc": "Microsoft's support chat app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_tips": {
+    "name": "Remove Tips",
+    "desc": "The Tips app with Windows feature guides. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_solitaire": {
+    "name": "Remove Solitaire Collection",
+    "desc": "Card games with ads and an optional subscription. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_people": {
+    "name": "Remove People",
+    "desc": "Contacts app (Windows 10). Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_feedback_hub": {
+    "name": "Remove Feedback Hub",
+    "desc": "App for sending feedback to Microsoft. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_maps": {
+    "name": "Remove Maps",
+    "desc": "Windows Maps app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_office_hub": {
+    "name": "Remove Microsoft 365 (Office) hub",
+    "desc": "Launcher that promotes Microsoft 365. Installed Office apps are not affected. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_skype": {
+    "name": "Remove Skype",
+    "desc": "Skype app (the service has been discontinued). Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_clipchamp": {
+    "name": "Remove Clipchamp",
+    "desc": "Video editor app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_cortana_app": {
+    "name": "Remove Cortana app",
+    "desc": "The standalone Cortana app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_mixed_reality": {
+    "name": "Remove Mixed Reality Portal",
+    "desc": "Only needed for Windows Mixed Reality headsets. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_3d_viewer": {
+    "name": "Remove 3D Viewer",
+    "desc": "Viewer for 3D model files. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_bing_search": {
+    "name": "Remove Bing Search app",
+    "desc": "Bing search app added in recent Windows 11 builds. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_dev_home": {
+    "name": "Remove Dev Home",
+    "desc": "Developer dashboard app (retired by Microsoft). Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_media_player": {
+    "name": "Remove Media Player (Groove Music)",
+    "desc": "The default music and video player. Make sure another player is installed. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_movies_tv": {
+    "name": "Remove Movies & TV",
+    "desc": "Video player and store. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_todo": {
+    "name": "Remove Microsoft To Do",
+    "desc": "Task list app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_power_automate": {
+    "name": "Remove Power Automate",
+    "desc": "Desktop automation app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_phone_link": {
+    "name": "Remove Phone Link",
+    "desc": "Connects your phone for calls, texts and photos. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_sticky_notes": {
+    "name": "Remove Sticky Notes",
+    "desc": "Notes app. Notes synced to your account stay in the cloud. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_alarms": {
+    "name": "Remove Clock (Alarms)",
+    "desc": "Alarms, timers and focus sessions. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_sound_recorder": {
+    "name": "Remove Sound Recorder",
+    "desc": "Voice recording app. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_xbox_app": {
+    "name": "Remove Xbox app",
+    "desc": "Needed for PC Game Pass and some Microsoft Store games. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_game_bar": {
+    "name": "Remove Xbox Game Bar",
+    "desc": "Overlay for capture and performance widgets. Some games use it for screenshots. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_outlook_new": {
+    "name": "Remove new Outlook",
+    "desc": "The new Outlook app that replaced Mail and Calendar. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_teams_personal": {
+    "name": "Remove Microsoft Teams (personal)",
+    "desc": "Consumer Teams app. Work Teams installs are separate. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.app_copilot_app": {
+    "name": "Remove Copilot app",
+    "desc": "The Copilot app on Windows 11. Removed for your account only; revert re-registers it while Windows still has the package files."
+  },
+  "debloat.silent_installs": {
+    "name": "Block silent app installs and promotions",
+    "desc": "Stops Windows from silently installing promoted apps and re-adding suggested apps after updates."
+  },
+  "debloat.onedrive_policy": {
+    "name": "Prevent OneDrive from syncing",
+    "desc": "Uses Group Policy to stop OneDrive from running and syncing files. OneDrive stays installed and files already on this PC remain."
+  },
+  "debloat.onedrive_uninstall": {
+    "name": "Uninstall OneDrive",
+    "desc": "Runs OneDrive's own uninstaller. Files in your OneDrive folder stay on the PC. Revert reinstalls OneDrive using the setup file Windows keeps, if present."
+  },
+  "debloat.edge_first_run": {
+    "name": "Skip the Edge first-run experience",
+    "desc": "Hides Edge's first-run setup pages and import prompts."
+  },
+  "debloat.edge_shopping": {
+    "name": "Disable Edge shopping assistant",
+    "desc": "Turns off coupon and price comparison pop-ups in Edge."
+  },
+  "debloat.edge_recommendations": {
+    "name": "Disable Edge recommendations",
+    "desc": "Stops Edge from showing feature recommendations, promotions and browser assistance notifications."
+  },
+  "debloat.edge_default_nag": {
+    "name": "Stop Edge asking to be the default browser",
+    "desc": "Edge no longer checks whether it is the default browser or prompts you to switch."
+  },
+  "debloat.edge_sidebar": {
+    "name": "Disable the Edge sidebar and Copilot button",
+    "desc": "Removes the Edge sidebar, including the Copilot entry point in Edge."
+  },
+  "debloat.copilot": {
+    "name": "Turn off Windows Copilot",
+    "desc": "Turns off Copilot in Windows and hides its taskbar button. On newer builds where Copilot is an app, remove the Copilot app as well."
+  },
+  "debloat.recall": {
+    "name": "Turn off Recall snapshots",
+    "desc": "Stops Recall from saving snapshots of your screen and removes the option to turn it on. Only relevant on Copilot+ PCs."
+  },
+  "debloat.click_to_do": {
+    "name": "Turn off Click to Do",
+    "desc": "Disables Click to Do, the AI action overlay on Copilot+ PCs."
+  },
+  "debloat.widgets": {
+    "name": "Disable Widgets",
+    "desc": "Turns off the Widgets board and removes its taskbar button."
+  },
+  "debloat.news_interests": {
+    "name": "Disable News and interests",
+    "desc": "Removes the news and weather widget from the Windows 10 taskbar."
+  },
+  "debloat.ink_workspace": {
+    "name": "Disable Windows Ink Workspace",
+    "desc": "Turns off the Windows Ink Workspace pen menu. Pen input itself still works."
+  },
+  "explorer.show_extensions": {
+    "name": "Show file extensions",
+    "desc": "Always shows extensions like .exe and .pdf, which also makes disguised files easier to spot."
+  },
+  "explorer.show_hidden": {
+    "name": "Show hidden files",
+    "desc": "Shows hidden files and folders in File Explorer."
+  },
+  "explorer.show_protected": {
+    "name": "Show protected operating system files",
+    "desc": "Shows files Windows marks as protected. Deleting them can break Windows."
+  },
+  "explorer.open_this_pc": {
+    "name": "Open File Explorer to This PC",
+    "desc": "File Explorer opens to This PC instead of Home or Quick access."
+  },
+  "explorer.no_recent_files": {
+    "name": "Hide recent files in Quick access",
+    "desc": "Quick access and Home no longer list recently opened files."
+  },
+  "explorer.no_frequent_folders": {
+    "name": "Hide frequent folders in Quick access",
+    "desc": "Quick access no longer adds folders you open often."
+  },
+  "explorer.no_cloud_files": {
+    "name": "Hide Office.com files in Quick access",
+    "desc": "File Explorer Home no longer shows files from your Microsoft account."
+  },
+  "explorer.full_path_title": {
+    "name": "Show the full path in the title bar",
+    "desc": "Displays the full folder path in File Explorer's title."
+  },
+  "explorer.compact_mode": {
+    "name": "Use compact view",
+    "desc": "Reduces the spacing between items in File Explorer."
+  },
+  "explorer.checkboxes": {
+    "name": "Use item check boxes",
+    "desc": "Shows check boxes for selecting multiple files."
+  },
+  "explorer.sync_notifications": {
+    "name": "Hide sync provider ads in Explorer",
+    "desc": "Stops File Explorer from showing OneDrive and Microsoft 365 promotions."
+  },
+  "explorer.hide_gallery": {
+    "name": "Hide Gallery in the navigation pane",
+    "desc": "Removes Gallery from File Explorer's navigation pane."
+  },
+  "explorer.hide_home": {
+    "name": "Hide Home in the navigation pane",
+    "desc": "Removes Home from File Explorer's navigation pane. Combine with \"Open to This PC\"."
+  },
+  "explorer.hide_onedrive_nav": {
+    "name": "Hide OneDrive in the navigation pane",
+    "desc": "Removes the OneDrive entry from File Explorer's navigation pane. OneDrive itself keeps working."
+  },
+  "explorer.hide_3d_objects": {
+    "name": "Hide 3D Objects from This PC",
+    "desc": "Removes the 3D Objects folder from This PC. The folder itself is not deleted."
+  },
+  "explorer.long_paths": {
+    "name": "Enable long path support",
+    "desc": "Lets apps that support it use file paths longer than 260 characters."
+  },
+  "explorer.no_thumbs_db_network": {
+    "name": "Don't create Thumbs.db on network folders",
+    "desc": "Stops Explorer from writing hidden thumbnail cache files to network shares."
+  },
+  "explorer.separate_process": {
+    "name": "Open folder windows in a separate process",
+    "desc": "Runs File Explorer windows in their own process so one crash does not close the taskbar. Uses a little more memory."
+  },
+  "explorer.restore_folders": {
+    "name": "Restore folder windows at sign-in",
+    "desc": "Reopens the File Explorer windows you had open when you sign back in."
+  },
+  "explorer.expand_to_folder": {
+    "name": "Expand the navigation pane to the open folder",
+    "desc": "The navigation pane follows the folder you are viewing."
+  },
+  "explorer.show_all_folders": {
+    "name": "Show all folders in the navigation pane",
+    "desc": "Shows Desktop, Control Panel and Recycle Bin in the navigation pane."
+  },
+  "explorer.no_shortcut_suffix": {
+    "name": "Don't add \" - Shortcut\" to new shortcuts",
+    "desc": "New shortcuts keep the original name without the \" - Shortcut\" suffix."
+  },
+  "explorer.confirm_delete": {
+    "name": "Confirm before moving files to the Recycle Bin",
+    "desc": "Shows a confirmation dialog when you delete files."
+  },
+  "explorer.drive_letters_first": {
+    "name": "Show drive letters before drive names",
+    "desc": "Shows drives as \"(C:) Windows\" instead of \"Windows (C:)\"."
+  },
+  "explorer.color_encrypted": {
+    "name": "Show encrypted and compressed files in colour",
+    "desc": "NTFS-compressed and encrypted files are shown in blue and green."
+  },
+  "explorer.literal_sort": {
+    "name": "Sort file names literally",
+    "desc": "Sorts names character by character (file10 before file2) instead of numerically."
+  },
+  "explorer.folder_discovery": {
+    "name": "Disable automatic folder type discovery",
+    "desc": "Stops Explorer guessing folder types from contents (Music, Pictures), which makes large folders open faster and keeps the same view everywhere."
+  },
+  "explorer.recent_docs_history": {
+    "name": "Don't keep a history of recently opened documents",
+    "desc": "Windows stops recording recently opened files for jump lists and recent items."
+  },
+  "explorer.show_empty_drives": {
+    "name": "Show empty drives",
+    "desc": "Shows card readers and drives with no media in This PC."
+  },
+  "gaming.game_mode": {
+    "name": "Turn on Game Mode",
+    "desc": "Ensures Game Mode is on, so Windows prioritises the game and pauses some background activity such as driver installs."
+  },
+  "gaming.hags": {
+    "name": "Hardware-accelerated GPU scheduling",
+    "desc": "Lets the GPU manage its own memory scheduling. Needs a supported GPU and driver (NVIDIA GTX 10 series, AMD RX 5000, Intel Arc or newer). Results vary by game."
+  },
+  "gaming.game_dvr": {
+    "name": "Disable background game recording",
+    "desc": "Turns off Game DVR background recording and Game Bar capture, which use GPU and disk while you play."
+  },
+  "gaming.fso": {
+    "name": "Disable fullscreen optimizations globally",
+    "desc": "Asks Windows to use exclusive fullscreen where games support it. The effect depends on the game and Windows build; the per-game Compatibility setting is more reliable."
+  },
+  "gaming.mouse_acceleration": {
+    "name": "Disable mouse acceleration",
+    "desc": "Turns off \"Enhance pointer precision\" so pointer movement matches hand movement 1:1."
+  },
+  "gaming.gamebar_startup_panel": {
+    "name": "Hide the Game Bar startup tip",
+    "desc": "Stops the Game Bar tip that appears when a game starts."
+  },
+  "gaming.gamebar_controller": {
+    "name": "Don't open Game Bar with the controller button",
+    "desc": "Pressing the Xbox button on a controller no longer opens Game Bar."
+  },
+  "gaming.sticky_keys": {
+    "name": "Disable the Sticky Keys shortcut",
+    "desc": "Pressing Shift five times no longer opens the Sticky Keys prompt mid-game."
+  },
+  "gaming.toggle_keys": {
+    "name": "Disable the Toggle Keys shortcut",
+    "desc": "Holding Num Lock for five seconds no longer turns on Toggle Keys."
+  },
+  "gaming.filter_keys": {
+    "name": "Disable the Filter Keys shortcut",
+    "desc": "Holding right Shift for eight seconds no longer turns on Filter Keys."
+  },
+  "gaming.system_responsiveness": {
+    "name": "Reserve less CPU for background multimedia tasks",
+    "desc": "Lowers the CPU share the Multimedia Class Scheduler reserves for low-priority work from 20% to 10%. Only affects apps that register with MMCSS, such as audio software and some games."
+  },
+  "gaming.mpo": {
+    "name": "Disable multiplane overlay (MPO)",
+    "desc": "Turns off MPO in the desktop compositor. GPU vendors suggest this when you see flicker or stutter, especially with multiple monitors. May slightly raise power use."
+  },
+  "gaming.keyboard_delay": {
+    "name": "Shortest keyboard repeat delay",
+    "desc": "Held keys start repeating sooner (the shortest delay in Keyboard settings)."
+  },
+  "gaming.windowed_optimizations": {
+    "name": "Optimizations for windowed games",
+    "desc": "Uses the modern flip presentation model for older DirectX 10/11 games in windowed and borderless mode, which lowers latency. This setting replaces the DirectX graphics settings string; revert restores the original string."
+  },
+  "gaming.xbox_services": {
+    "name": "Disable Xbox Live services",
+    "desc": "Disables the Xbox sign-in, cloud save, networking and accessory services. Game Pass, Xbox sign-in in games and Xbox controller firmware updates stop working."
+  },
+  "hw.amd_balanced_plan": {
+    "name": "AMD Ryzen: use the Windows Balanced plan",
+    "desc": "AMD recommends the standard Windows Balanced plan for Ryzen processors on Windows 10 1903 and later; the scheduler already handles core parking well. Revert returns to your previous plan."
+  },
+  "hw.amd_ueip": {
+    "name": "AMD: disable User Experience Program",
+    "desc": "Disables the AMD User Experience Program launcher service installed with some Adrenalin versions. Skipped when not installed."
+  },
+  "hw.intel_lms": {
+    "name": "Intel: disable Local Management Service",
+    "desc": "Disables Intel's Local Management Service (part of Management Engine software), only used for business remote management (AMT). Skipped when not installed."
+  },
+  "hw.nvidia_telemetry_service": {
+    "name": "NVIDIA: disable telemetry container",
+    "desc": "Disables the NVIDIA Telemetry Container service used by older drivers. Skipped when not present."
+  },
+  "hw.nvidia_telemetry_tasks": {
+    "name": "NVIDIA: disable crash report and update check tasks",
+    "desc": "Disables NVIDIA's scheduled crash-report upload and daily driver update check tasks. Skipped when not present."
+  },
+  "hw.nvidia_frameview": {
+    "name": "NVIDIA: disable FrameView SDK service",
+    "desc": "Disables the FrameView SDK service, which is only needed for NVIDIA performance overlays and benchmarks. Skipped when not present."
+  },
+  "hw.laptop_wifi_dc": {
+    "name": "Laptop: full Wi-Fi performance on battery",
+    "desc": "Sets the wireless adapter to maximum performance on battery. Improves latency on battery at some cost to battery life."
+  },
+  "hw.laptop_battery_saver": {
+    "name": "Laptop: battery saver at 30%",
+    "desc": "Turns battery saver on automatically at 30% instead of 20%."
+  },
+  "hw.laptop_lid_ac": {
+    "name": "Laptop: do nothing when the lid closes on AC",
+    "desc": "Closing the lid while plugged in no longer puts the laptop to sleep, useful with an external monitor."
+  },
+  "hw.laptop_standby_network": {
+    "name": "Laptop: disconnect network in standby on battery",
+    "desc": "Turns off network connectivity during Modern Standby on battery, reducing battery drain while asleep. Email and messages will not sync while asleep."
+  },
+  "hw.desktop_sleep_ac": {
+    "name": "Desktop: never sleep automatically",
+    "desc": "The desktop no longer goes to sleep after inactivity. The display still turns off as configured."
+  },
+  "hw.desktop_hybrid_sleep": {
+    "name": "Desktop: disable hybrid sleep",
+    "desc": "Sleep no longer also writes a hibernation file, so sleep is faster. If power is lost during sleep, open work is lost."
+  },
+  "net.delivery_optimization_p2p": {
+    "name": "Disable peer-to-peer update sharing",
+    "desc": "Windows Update downloads only from Microsoft instead of uploading to and downloading from other PCs."
+  },
+  "net.throttling_index": {
+    "name": "Disable multimedia network throttling",
+    "desc": "Stops the Multimedia Class Scheduler from limiting non-multimedia network traffic while audio or video plays. Mostly matters for fast LAN transfers during playback."
+  },
+  "net.llmnr": {
+    "name": "Disable LLMNR",
+    "desc": "Turns off Link-Local Multicast Name Resolution, a legacy name lookup that attackers on the same network can spoof."
+  },
+  "net.netbios": {
+    "name": "Disable NetBIOS over TCP/IP",
+    "desc": "Turns off NetBIOS name resolution on all network adapters. Very old devices that browse by NetBIOS name may not be found."
+  },
+  "net.teredo": {
+    "name": "Disable Teredo tunneling",
+    "desc": "Turns off the Teredo IPv6 tunnel. Note: Xbox party chat and some peer-to-peer games use Teredo."
+  },
+  "net.ncsi_probe": {
+    "name": "Disable network connectivity probing",
+    "desc": "Stops Windows contacting a Microsoft server to check internet access. The network icon may show \"No internet\" and captive portal sign-in pages will not open automatically."
+  },
+  "net.doh_allow": {
+    "name": "Allow DNS over HTTPS",
+    "desc": "Lets Windows use encrypted DNS (DoH) with DNS servers that support it. Configure the DNS server in Settings > Network."
+  },
+  "net.mdns": {
+    "name": "Disable multicast DNS (mDNS)",
+    "desc": "Stops Windows answering and sending mDNS queries. Some network printers, casting and device discovery may stop working."
+  },
+  "net.prefer_ipv4": {
+    "name": "Prefer IPv4 over IPv6",
+    "desc": "Keeps IPv6 enabled but makes Windows prefer IPv4 when both are available. Microsoft recommends this instead of disabling IPv6."
+  },
+  "net.smb_bandwidth_throttling": {
+    "name": "Disable SMB client bandwidth throttling",
+    "desc": "Lets the SMB client use more bandwidth on high-latency links, which can speed up large file copies to network shares."
+  },
+  "net.lmhosts": {
+    "name": "Disable LMHOSTS lookup",
+    "desc": "Stops Windows reading the legacy LMHOSTS file for NetBIOS name resolution."
+  },
+  "net.smart_name_resolution": {
+    "name": "Disable smart multi-homed name resolution",
+    "desc": "Stops Windows sending DNS queries over all network adapters at once, which can leak queries outside a VPN."
+  },
+  "net.edge_prediction": {
+    "name": "Disable Edge network prediction",
+    "desc": "Stops Edge from preloading pages it predicts you will visit."
+  },
+  "net.edge_new_tab_prerender": {
+    "name": "Disable Edge new tab preloading",
+    "desc": "Stops Edge from preloading the new tab page in the background."
+  },
+  "net.ssdp": {
+    "name": "Disable SSDP discovery",
+    "desc": "Disables the SSDP service used for UPnP device discovery. Some media streaming and network devices may not be found."
+  },
+  "net.do_cache_age": {
+    "name": "Limit Delivery Optimization cache to 7 days",
+    "desc": "Keeps cached update files for at most 7 days."
+  },
+  "notify.tips": {
+    "name": "Disable tips and suggestions notifications",
+    "desc": "Stops Windows from showing tips, tricks and suggestions as notifications."
+  },
+  "notify.welcome": {
+    "name": "Disable the Windows welcome experience",
+    "desc": "Stops the full-screen \"what's new\" experience after updates."
+  },
+  "notify.finish_setup": {
+    "name": "Disable \"finish setting up your device\"",
+    "desc": "Stops the reminder screen that suggests Microsoft services after updates."
+  },
+  "notify.startup_app": {
+    "name": "Disable new startup app notifications",
+    "desc": "Stops the notification shown when an app adds itself to startup."
+  },
+  "notify.lock_screen": {
+    "name": "Hide notifications on the lock screen",
+    "desc": "Notifications are no longer shown while the PC is locked."
+  },
+  "notify.sounds": {
+    "name": "Mute notification sounds",
+    "desc": "Notifications still appear but no longer play a sound."
+  },
+  "notify.suggested_actions": {
+    "name": "Disable suggested actions",
+    "desc": "Stops the pop-up offering actions when you copy a date or phone number."
+  },
+  "notify.account_settings": {
+    "name": "Disable account notifications in Settings",
+    "desc": "Removes Microsoft account promotions from the Settings home page."
+  },
+  "notify.all_toasts": {
+    "name": "Turn off all app notifications",
+    "desc": "Disables toast notifications from all apps. Alarms and reminders will not pop up."
+  },
+  "notify.security_enhanced": {
+    "name": "Hide non-critical Windows Security notifications",
+    "desc": "Windows Security only notifies you about critical events, not summaries."
+  },
+  "notify.live_tiles": {
+    "name": "Disable live tiles",
+    "desc": "Stops Start tiles from downloading live updates."
+  },
+  "perf.background_apps_w10": {
+    "name": "Stop Store apps running in the background",
+    "desc": "Prevents Microsoft Store apps from running in the background. Apps that rely on background activity, such as Phone Link, may not notify you."
+  },
+  "perf.background_apps_policy": {
+    "name": "Deny background activity for Store apps",
+    "desc": "Group Policy that stops Microsoft Store apps from running in the background on Windows 10 and 11."
+  },
+  "perf.menu_show_delay": {
+    "name": "Faster menu display",
+    "desc": "Shortens the delay before cascading menus open from 400 ms to 100 ms."
+  },
+  "perf.sysmain": {
+    "name": "Disable SysMain (Superfetch)",
+    "desc": "Stops SysMain from preloading frequently used apps into memory. On SSDs this saves a little background activity; on hard drives it usually makes apps start slower."
+  },
+  "perf.search_indexer": {
+    "name": "Disable Windows Search indexing",
+    "desc": "Stops the indexing service. Searching files becomes slower, and Outlook search may stop working."
+  },
+  "perf.index_on_battery": {
+    "name": "Pause search indexing on battery",
+    "desc": "Stops search indexing while running on battery to save power."
+  },
+  "perf.ntfs_last_access": {
+    "name": "Disable NTFS last-access timestamps",
+    "desc": "Stops NTFS from updating a file's last-access time on every read, which saves small metadata writes. Some backup tools use this timestamp."
+  },
+  "perf.8dot3": {
+    "name": "Stop creating 8.3 short file names",
+    "desc": "Stops NTFS from creating legacy short (8.3) names for new files. Very old 16-bit programs may need them."
+  },
+  "perf.auto_maintenance": {
+    "name": "Disable automatic maintenance",
+    "desc": "Stops Windows from running scheduled maintenance (defragmentation, diagnostics, update cleanup) while idle. Run these manually instead."
+  },
+  "perf.chrome_background": {
+    "name": "Stop Chrome running after it is closed",
+    "desc": "Chrome fully exits when you close its windows instead of staying in the background."
+  },
+  "perf.edge_background": {
+    "name": "Stop Edge running after it is closed",
+    "desc": "Edge fully exits when you close its windows instead of keeping extensions and apps running."
+  },
+  "perf.edge_startup_boost": {
+    "name": "Disable Edge startup boost",
+    "desc": "Stops Edge from preloading at sign-in. Edge opens slightly slower the first time."
+  },
+  "perf.visual_effects": {
+    "name": "Visual effects: best performance",
+    "desc": "Turns off animations, shadows, smooth scrolling and other visual effects. Font smoothing stays on."
+  },
+  "perf.auto_end_tasks": {
+    "name": "Close apps automatically at shutdown",
+    "desc": "Windows closes apps that block shutdown without asking. Unsaved work in those apps is lost."
+  },
+  "perf.hung_app_timeout": {
+    "name": "Detect frozen apps sooner",
+    "desc": "Windows treats an app as not responding after 2 seconds instead of 5."
+  },
+  "perf.wait_to_kill": {
+    "name": "Shorter wait for apps at shutdown",
+    "desc": "Windows waits 2 seconds instead of 20 for apps to close at shutdown before offering to end them."
+  },
+  "perf.store_auto_update": {
+    "name": "Turn off automatic Store app updates",
+    "desc": "Microsoft Store apps no longer update automatically. Update them manually to get security fixes."
+  },
+  "perf.app_archiving": {
+    "name": "Disable automatic app archiving",
+    "desc": "Stops Windows from archiving apps you rarely use to free space."
+  },
+  "perf.icons_only": {
+    "name": "Show icons instead of thumbnails",
+    "desc": "Explorer shows file-type icons instead of generating thumbnails, which helps in large media folders."
+  },
+  "perf.preview_handlers": {
+    "name": "Disable preview handlers in the preview pane",
+    "desc": "The Explorer preview pane no longer loads file previews, avoiding slow or crashing preview handlers."
+  },
+  "perf.drag_full_windows": {
+    "name": "Show outlines while dragging windows",
+    "desc": "Shows only an outline while dragging windows instead of the full contents."
+  },
+  "perf.maps_auto_update": {
+    "name": "Stop automatic offline map updates",
+    "desc": "Stops downloading and updating offline maps in the background."
+  },
+  "perf.mapsbroker": {
+    "name": "Disable Downloaded Maps Manager",
+    "desc": "Disables the service that manages offline maps. Only the Maps app uses it."
+  },
+  "perf.fast_user_switching": {
+    "name": "Hide fast user switching",
+    "desc": "Removes the option to switch users without signing out, so other accounts' apps do not keep running."
+  },
+  "perf.startup_delay": {
+    "name": "Remove the startup app delay",
+    "desc": "Startup apps launch immediately after sign-in instead of after Windows' built-in delay."
+  },
+  "perf.reserved_storage": {
+    "name": "Disable reserved storage",
+    "desc": "Releases the space Windows reserves for updates (about 7 GB). Updates may need free space you provide. Fails while an update is pending."
+  },
+  "power.ultimate_plan": {
+    "name": "Ultimate Performance power plan",
+    "desc": "Adds and activates the hidden Ultimate Performance plan, which keeps the CPU and devices at full readiness. Uses more power; not useful on battery. Revert switches back to your previous plan."
+  },
+  "power.high_performance_plan": {
+    "name": "High performance power plan",
+    "desc": "Activates the built-in High performance plan. Not available on some modern-standby laptops. Revert switches back to your previous plan."
+  },
+  "power.hibernate_off": {
+    "name": "Turn off hibernation",
+    "desc": "Disables hibernation and deletes hiberfil.sys, freeing disk space equal to a large part of your RAM. Also turns off Fast Startup."
+  },
+  "power.usb_suspend_ac": {
+    "name": "Disable USB selective suspend when plugged in",
+    "desc": "Keeps USB devices powered while on AC power. Can fix devices that disconnect or wake slowly."
+  },
+  "power.min_processor_ac": {
+    "name": "Keep the CPU at full speed when plugged in",
+    "desc": "Sets the minimum processor state to 100% on AC power. Raises idle power and heat; the gain is small on modern CPUs."
+  },
+  "power.wake_timers_ac": {
+    "name": "Disable wake timers when plugged in",
+    "desc": "Stops scheduled tasks such as updates from waking the PC from sleep while on AC power."
+  },
+  "power.throttling_off": {
+    "name": "Disable power throttling",
+    "desc": "Stops Windows from running background apps in power-efficient mode (EcoQoS). Background work may finish faster but battery life drops."
+  },
+  "power.modern_standby_off": {
+    "name": "Use classic sleep instead of Modern Standby",
+    "desc": "Turns off Modern Standby (S0) so the PC uses S3 sleep. Only works when the firmware supports S3; otherwise sleep may become unavailable."
+  },
+  "power.max_processor_dc": {
+    "name": "Disable CPU boost on battery",
+    "desc": "Caps the processor at 99% on battery, which turns off turbo boost. Laptops run cooler and last longer, with lower peak speed."
+  },
+  "power.disk_never_ac": {
+    "name": "Never turn off hard disks when plugged in",
+    "desc": "Stops spinning hard disks from powering down on AC, avoiding spin-up delays."
+  },
+  "privacy.telemetry_level": {
+    "name": "Minimum diagnostic data",
+    "desc": "Sets diagnostic data to the lowest level your edition allows: Required on Home and Pro, Security on Enterprise and Education."
+  },
+  "privacy.diagtrack": {
+    "name": "Disable Connected User Experiences and Telemetry",
+    "desc": "Stops the DiagTrack service that uploads diagnostic data. Windows Update and the Store keep working."
+  },
+  "privacy.dmwappush": {
+    "name": "Disable WAP push message routing",
+    "desc": "Disables dmwappushservice, which routes device-management push messages. Only needed for MDM-enrolled work devices."
+  },
+  "privacy.advertising_id": {
+    "name": "Disable advertising ID",
+    "desc": "Stops apps from using your advertising ID to show personalised ads across apps."
+  },
+  "privacy.tailored_experiences": {
+    "name": "Disable tailored experiences",
+    "desc": "Stops Microsoft from using your diagnostic data to personalise tips, ads and recommendations."
+  },
+  "privacy.activity_history": {
+    "name": "Disable activity history",
+    "desc": "Stops Windows from collecting and uploading the apps, files and sites you use (Timeline and activity history)."
+  },
+  "privacy.clipboard_sync": {
+    "name": "Disable clipboard sync across devices",
+    "desc": "Prevents clipboard contents from syncing to your other devices through your Microsoft account."
+  },
+  "privacy.clipboard_history": {
+    "name": "Disable clipboard history",
+    "desc": "Turns off the Win+V clipboard history so copied items are not kept after you copy something new."
+  },
+  "privacy.location": {
+    "name": "Turn off location for this device",
+    "desc": "Turns off the device-wide location permission. Maps, weather and Find my device will not get your location."
+  },
+  "privacy.find_my_device": {
+    "name": "Disable Find my device",
+    "desc": "Turns off Find my device, which periodically reports this PC's location to your Microsoft account."
+  },
+  "privacy.feedback_prompts": {
+    "name": "Stop feedback prompts",
+    "desc": "Stops Windows from asking for feedback and hides feedback notifications."
+  },
+  "privacy.bing_search": {
+    "name": "Remove Bing web results from search",
+    "desc": "Search in the taskbar and Start shows only local results instead of sending your queries to Bing."
+  },
+  "privacy.start_suggestions": {
+    "name": "Disable suggested apps in Start",
+    "desc": "Stops Start from showing promoted and suggested apps."
+  },
+  "privacy.lockscreen_ads": {
+    "name": "Disable lock screen tips and ads",
+    "desc": "Removes fun facts, tips and promotions from the lock screen."
+  },
+  "privacy.settings_suggestions": {
+    "name": "Disable suggested content in Settings",
+    "desc": "Stops the Settings app from showing suggested content and promotions."
+  },
+  "privacy.inking_typing": {
+    "name": "Disable inking and typing personalisation",
+    "desc": "Stops Windows collecting your typing and handwriting to build a personal dictionary in the cloud."
+  },
+  "privacy.typing_insights": {
+    "name": "Disable typing insights",
+    "desc": "Turns off typing insights, which analyses your typing to show statistics."
+  },
+  "privacy.online_speech": {
+    "name": "Disable online speech recognition",
+    "desc": "Stops sending voice input to Microsoft's online speech service. Offline dictation still works where supported."
+  },
+  "privacy.app_launch_tracking": {
+    "name": "Disable app launch tracking",
+    "desc": "Stops Windows from tracking which apps you start. Start will no longer show a most-used list."
+  },
+  "privacy.language_list": {
+    "name": "Hide language list from websites",
+    "desc": "Stops websites from reading your language list to show localised content."
+  },
+  "privacy.error_reporting": {
+    "name": "Disable Windows Error Reporting uploads",
+    "desc": "Stops crash and error reports from being sent to Microsoft."
+  },
+  "privacy.ceip": {
+    "name": "Disable Customer Experience Improvement Program",
+    "desc": "Turns off CEIP and its scheduled data collection tasks."
+  },
+  "privacy.compat_telemetry": {
+    "name": "Disable application compatibility telemetry",
+    "desc": "Disables the Compatibility Appraiser and related tasks that inventory installed programs and upload the results."
+  },
+  "privacy.disk_diagnostic": {
+    "name": "Disable disk diagnostic data collection",
+    "desc": "Disables the scheduled task that collects disk diagnostic data for Microsoft."
+  },
+  "privacy.feedback_tasks": {
+    "name": "Disable feedback data tasks",
+    "desc": "Disables the Feedback Hub background tasks that download and upload feedback data."
+  },
+  "privacy.app_diagnostics": {
+    "name": "Deny app access to diagnostic info",
+    "desc": "Stops apps from reading diagnostic information about other running apps."
+  },
+  "privacy.consent_userAccountInformation": {
+    "name": "Deny app access to account info",
+    "desc": "Turns off the system-wide \"account info\" permission so apps cannot read your name, picture and account details. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_contacts": {
+    "name": "Deny app access to contacts",
+    "desc": "Turns off the system-wide \"contacts\" permission so apps cannot read your contacts. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_appointments": {
+    "name": "Deny app access to calendar",
+    "desc": "Turns off the system-wide \"calendar\" permission so apps cannot read your calendar. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_phoneCallHistory": {
+    "name": "Deny app access to call history",
+    "desc": "Turns off the system-wide \"call history\" permission so apps cannot read your call history. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_email": {
+    "name": "Deny app access to email",
+    "desc": "Turns off the system-wide \"email\" permission so apps cannot read your email. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_chat": {
+    "name": "Deny app access to messaging",
+    "desc": "Turns off the system-wide \"messaging\" permission so apps cannot read your text messages. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_userDataTasks": {
+    "name": "Deny app access to tasks",
+    "desc": "Turns off the system-wide \"tasks\" permission so apps cannot read your tasks. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.consent_radios": {
+    "name": "Deny app access to radios",
+    "desc": "Turns off the system-wide \"radios\" permission so apps cannot read or control radios such as Bluetooth. You can re-allow individual apps in Settings > Privacy."
+  },
+  "privacy.cortana": {
+    "name": "Disable Cortana",
+    "desc": "Turns off Cortana through Group Policy. Windows Search keeps working."
+  },
+  "privacy.search_history": {
+    "name": "Disable device search history",
+    "desc": "Stops Windows Search from keeping a history of your searches on this device."
+  },
+  "privacy.cloud_search": {
+    "name": "Disable cloud content search",
+    "desc": "Stops Windows Search from including results from your Microsoft account, OneDrive and Outlook."
+  },
+  "privacy.handwriting_reports": {
+    "name": "Disable handwriting error reports",
+    "desc": "Stops sending handwriting recognition error reports to Microsoft."
+  },
+  "privacy.edge_diagnostics": {
+    "name": "Minimise Microsoft Edge diagnostic data",
+    "desc": "Sets Edge to send only required diagnostic data and stops browsing-based personalisation."
+  },
+  "privacy.defender_samples": {
+    "name": "Ask before sending files to Microsoft Defender",
+    "desc": "Defender will ask before uploading suspicious files for analysis instead of sending safe samples automatically."
+  },
+  "sec.smb1": {
+    "name": "Remove SMBv1",
+    "desc": "Disables the obsolete SMB 1.0 file sharing protocol exploited by WannaCry. Very old NAS devices may need it."
+  },
+  "sec.autorun": {
+    "name": "Disable AutoRun on all drives",
+    "desc": "Stops programs on USB drives and discs from running automatically."
+  },
+  "sec.insecure_guest": {
+    "name": "Block insecure guest logons to shares",
+    "desc": "Stops connecting to network shares without credentials. Some old NAS boxes rely on guest access."
+  },
+  "sec.remote_assistance": {
+    "name": "Disable Remote Assistance",
+    "desc": "Prevents others from being invited to view or control this PC through Remote Assistance. Quick Assist is not affected."
+  },
+  "sec.rdp_off": {
+    "name": "Make sure Remote Desktop is off",
+    "desc": "Turns off incoming Remote Desktop connections. This is the default on Windows Home."
+  },
+  "sec.smb_signing": {
+    "name": "Require SMB signing (client)",
+    "desc": "Requires signed SMB traffic when connecting to shares, protecting against tampering. Some older NAS devices do not support it."
+  },
+  "sec.wdigest": {
+    "name": "Don't store WDigest credentials in memory",
+    "desc": "Makes sure plain-text WDigest credentials are not kept in memory, which credential-dumping tools target. This is the default on supported Windows versions."
+  },
+  "sec.lsa_protection": {
+    "name": "Enable LSA protection",
+    "desc": "Runs the Local Security Authority as a protected process so other programs cannot read credentials from it. A few older drivers and plug-ins may fail to load."
+  },
+  "sec.uac_always_notify": {
+    "name": "UAC: always notify",
+    "desc": "User Account Control asks on the secure desktop whenever an app or a Windows setting requests administrator rights."
+  },
+  "sec.clear_pagefile": {
+    "name": "Clear the page file at shutdown",
+    "desc": "Wipes the page file at shutdown so data from memory is not left on disk. Shutdown takes longer."
+  },
+  "sec.wsh_off": {
+    "name": "Disable Windows Script Host",
+    "desc": "Blocks .vbs and .js scripts from running through Windows Script Host, a common malware path. Some installers and sign-in scripts use it."
+  },
+  "sec.powershell_v2": {
+    "name": "Remove PowerShell 2.0",
+    "desc": "Removes the legacy PowerShell 2.0 engine, which lacks modern security logging. Already gone on Windows 11 24H2."
+  },
+  "sec.ntlmv2_only": {
+    "name": "Send NTLMv2 responses only",
+    "desc": "Refuses the weaker LM and NTLMv1 authentication. Very old network devices may stop working."
+  },
+  "sec.restrict_anonymous": {
+    "name": "Restrict anonymous enumeration of shares",
+    "desc": "Anonymous users can no longer list accounts and shares on this PC."
+  },
+  "sec.pua_protection": {
+    "name": "Block potentially unwanted apps",
+    "desc": "Turns on Microsoft Defender's potentially unwanted app (PUA) blocking, which stops adware and bundleware."
+  },
+  "sec.ctrl_alt_del": {
+    "name": "Require Ctrl+Alt+Del to sign in",
+    "desc": "Requires pressing Ctrl+Alt+Del before signing in, which guarantees you are typing into the real sign-in screen."
+  },
+  "svc.fax": {
+    "name": "Disable Fax service",
+    "desc": "Only needed to send or receive faxes through a fax modem."
+  },
+  "svc.remoteregistry": {
+    "name": "Disable Remote Registry",
+    "desc": "Prevents remote users from editing this PC's registry. Disabled by default on most Windows installs."
+  },
+  "svc.retaildemo": {
+    "name": "Disable Retail Demo service",
+    "desc": "Only used by store display PCs in retail demo mode."
+  },
+  "svc.wmpnetworksvc": {
+    "name": "Disable Windows Media Player network sharing",
+    "desc": "Shares Windows Media Player libraries with other devices. Not present on newer builds."
+  },
+  "svc.wisvc": {
+    "name": "Disable Windows Insider Service",
+    "desc": "Only needed if you are enrolled in the Windows Insider Program."
+  },
+  "svc.ajrouter": {
+    "name": "Disable AllJoyn Router",
+    "desc": "Legacy IoT device communication service; removed in newer builds."
+  },
+  "svc.diagnosticshub_standardcollector_service": {
+    "name": "Disable Diagnostics Hub collector",
+    "desc": "Collects diagnostics for Visual Studio and F12 developer tools."
+  },
+  "svc.spooler": {
+    "name": "Disable Print Spooler",
+    "desc": "Turns off printing and print-to-PDF. Only disable if you never print. Also closes past print-spooler vulnerabilities."
+  },
+  "svc.lfsvc": {
+    "name": "Disable Geolocation service",
+    "desc": "Apps can no longer determine your location."
+  },
+  "svc.wbiosrvc": {
+    "name": "Disable Windows Biometric service",
+    "desc": "Disables fingerprint and face sign-in (Windows Hello biometrics)."
+  },
+  "svc.phonesvc": {
+    "name": "Disable Phone service",
+    "desc": "Manages telephony state for apps such as Phone Link calling."
+  },
+  "svc.sharedaccess": {
+    "name": "Disable Internet Connection Sharing",
+    "desc": "Disables sharing your connection with other devices and can affect Mobile hotspot and some VM networking."
+  },
+  "svc.icssvc": {
+    "name": "Disable Mobile hotspot service",
+    "desc": "Turns off the ability to share your connection as a Wi-Fi hotspot."
+  },
+  "svc.wersvc": {
+    "name": "Disable Windows Error Reporting service",
+    "desc": "Stops collecting error reports locally and sending them."
+  },
+  "svc.trkwks": {
+    "name": "Disable Distributed Link Tracking Client",
+    "desc": "Maintains shortcuts to files moved between NTFS volumes on a network. Rarely needed at home."
+  },
+  "svc.semgrsvc": {
+    "name": "Disable Payments and NFC service",
+    "desc": "Manages NFC-based payments. Not used on most PCs."
+  },
+  "svc.cscservice": {
+    "name": "Disable Offline Files",
+    "desc": "Keeps copies of network files available offline. Only used on managed networks."
+  },
+  "svc.wpcmonsvc": {
+    "name": "Disable Parental Controls",
+    "desc": "Enforces Microsoft Family Safety restrictions. Do not disable on a child's account."
+  },
+  "svc.scardsvr": {
+    "name": "Disable Smart Card",
+    "desc": "Disables smart card readers, used for some work sign-ins and ID cards."
+  },
+  "svc.walletservice": {
+    "name": "Disable Wallet service",
+    "desc": "Used by the legacy Wallet feature."
+  },
+  "svc.printnotify": {
+    "name": "Disable Printer extensions and notifications",
+    "desc": "Shows printer pop-ups and vendor extensions. Printing still works without it."
+  },
+  "svc.netlogon": {
+    "name": "Disable Netlogon",
+    "desc": "Needed only when this PC is joined to a domain."
+  },
+  "svc.fhsvc": {
+    "name": "Disable File History service",
+    "desc": "Disables File History backups. Only disable if you use another backup tool."
+  },
+  "svc.wu_drivers": {
+    "name": "Exclude drivers from Windows Update",
+    "desc": "Windows Update stops installing driver updates. Install drivers from your hardware vendor instead."
+  },
+  "startup.fast_startup_off": {
+    "name": "Turn off Fast Startup",
+    "desc": "Shutdown fully closes the Windows kernel, which avoids issues with dual boot, drivers and pending updates. Cold boots take a little longer."
+  },
+  "startup.verbose_status": {
+    "name": "Show detailed status messages",
+    "desc": "Shows what Windows is doing during startup, shutdown, sign-in and sign-out instead of \"Please wait\"."
+  },
+  "startup.boot_logo_off": {
+    "name": "Hide the boot logo and spinner",
+    "desc": "Disables the graphical boot animation. Boot time is not noticeably affected."
+  },
+  "startup.boot_timeout": {
+    "name": "Shorter boot menu timeout",
+    "desc": "Shows the boot menu for 3 seconds instead of 30 on multi-boot PCs."
+  },
+  "startup.legacy_boot_menu": {
+    "name": "Use the legacy F8 boot menu",
+    "desc": "Enables the classic text boot menu so you can press F8 for Safe Mode. Adds a short pause at boot."
+  },
+  "startup.no_lock_screen": {
+    "name": "Skip the lock screen",
+    "desc": "Goes straight to the sign-in screen. Honoured on Enterprise and Education editions only."
+  },
+  "startup.no_auto_restart": {
+    "name": "Don't restart for updates while signed in",
+    "desc": "Windows Update waits for you to restart instead of restarting automatically while you are signed in."
+  },
+  "startup.no_arso": {
+    "name": "Don't use sign-in info to finish updates",
+    "desc": "Windows no longer signs you in automatically after an update restart to finish setup."
+  },
+  "startup.chkdsk_timeout": {
+    "name": "Shorter disk check countdown",
+    "desc": "Reduces the countdown before a scheduled disk check starts from 8 to 3 seconds."
+  },
+  "taskbar.align_left": {
+    "name": "Align taskbar icons to the left",
+    "desc": "Moves the Start button and taskbar icons to the left edge, like Windows 10."
+  },
+  "taskbar.hide_task_view": {
+    "name": "Hide the Task View button",
+    "desc": "Removes the Task View button. Win+Tab still opens Task View."
+  },
+  "taskbar.hide_chat": {
+    "name": "Hide the Chat (Teams) button",
+    "desc": "Removes the Chat button from the Windows 11 taskbar."
+  },
+  "taskbar.search_icon": {
+    "name": "Show search as an icon",
+    "desc": "Replaces the taskbar search box with a search icon, freeing taskbar space."
+  },
+  "taskbar.hide_copilot": {
+    "name": "Hide the Copilot button",
+    "desc": "Removes the Copilot button from the taskbar."
+  },
+  "taskbar.end_task": {
+    "name": "Add \"End task\" to taskbar right-click",
+    "desc": "Adds an End task option to taskbar app menus to close frozen apps without Task Manager."
+  },
+  "taskbar.classic_context_menu": {
+    "name": "Classic right-click menu",
+    "desc": "Restores the full Windows 10 style context menu in File Explorer, without the \"Show more options\" step."
+  },
+  "taskbar.start_more_pins": {
+    "name": "Show more pins in Start",
+    "desc": "Gives the pinned section of Start more room by shrinking Recommended."
+  },
+  "taskbar.start_no_iris": {
+    "name": "Hide tips and app promotions in Start",
+    "desc": "Removes recommendations for tips, shortcuts and new apps from Start."
+  },
+  "taskbar.start_no_recent_apps": {
+    "name": "Hide recently added apps in Start",
+    "desc": "Start no longer lists newly installed apps."
+  },
+  "taskbar.start_no_most_used": {
+    "name": "Hide most used apps in Start",
+    "desc": "Start no longer shows a most used apps list."
+  },
+  "taskbar.start_no_recent_items": {
+    "name": "Hide recent files in Start and jump lists",
+    "desc": "Start, jump lists and File Explorer no longer show recently opened items."
+  },
+  "taskbar.start_no_account_notifications": {
+    "name": "Hide account notifications in Start",
+    "desc": "Removes Microsoft account prompts from the Start menu."
+  },
+  "taskbar.small_icons": {
+    "name": "Use small taskbar buttons",
+    "desc": "Makes the Windows 10 taskbar thinner with smaller icons."
+  },
+  "taskbar.never_combine": {
+    "name": "Never combine taskbar buttons",
+    "desc": "Shows a separate labelled button for each window."
+  },
+  "taskbar.clock_seconds": {
+    "name": "Show seconds in the clock",
+    "desc": "Shows seconds in the taskbar clock. Uses slightly more power."
+  },
+  "taskbar.hide_meet_now": {
+    "name": "Hide Meet Now",
+    "desc": "Removes the Meet Now icon from the Windows 10 notification area."
+  },
+  "taskbar.hide_people": {
+    "name": "Hide the People bar",
+    "desc": "Removes the People button from the Windows 10 taskbar."
+  },
+  "taskbar.search_highlights": {
+    "name": "Disable search highlights",
+    "desc": "Removes daily illustrations and trending searches from the search box and search home."
+  },
+  "taskbar.take_ownership": {
+    "name": "Add \"Take ownership\" to the context menu",
+    "desc": "Adds a right-click option to take ownership of files and folders and grant administrators full control. Use with care on system files."
+  },
+  "taskbar.no_give_access": {
+    "name": "Remove \"Give access to\" from the context menu",
+    "desc": "Hides the network sharing entry from the right-click menu."
+  },
+  "taskbar.no_previous_versions": {
+    "name": "Remove \"Restore previous versions\" from the context menu",
+    "desc": "Hides Restore previous versions from the right-click menu and Properties."
+  },
+  "taskbar.no_share": {
+    "name": "Remove \"Share\" from the context menu",
+    "desc": "Hides the Share entry from the Windows 10 right-click menu."
+  }
+}

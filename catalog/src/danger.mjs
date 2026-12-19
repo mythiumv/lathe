@@ -1,0 +1,41 @@
+import { t, dword, svc, cmd } from "../lib.mjs";
+
+export const category = "danger";
+const d = (extra) => ({ risk: "dangerous", recommended: false, ...extra });
+
+export default [
+  t("danger.defender_realtime", "Turn off Defender real-time protection", "Stops Microsoft Defender from scanning files as they are opened.",
+    d({ warn: "Malware can run without being blocked. Windows may turn protection back on automatically, and Tamper Protection must be off for this to work.", verified: "Set-MpPreference -DisableRealtimeMonitoring." }),
+    [cmd("Set-MpPreference -DisableRealtimeMonitoring $true", "Set-MpPreference -DisableRealtimeMonitoring $false", "(Get-MpPreference).DisableRealtimeMonitoring")]),
+  t("danger.defender_cloud", "Turn off Defender cloud protection", "Stops Defender from using Microsoft's cloud service to identify new threats.",
+    d({ warn: "New and fast-spreading malware is detected much later or not at all.", verified: "Set-MpPreference -MAPSReporting; previous value restored on revert." }),
+    [cmd("Set-MpPreference -MAPSReporting 0", "Set-MpPreference -MAPSReporting {prev}", "(Get-MpPreference).MAPSReporting -eq 0", { capture: "(Get-MpPreference).MAPSReporting", default: "2" })]),
+  t("danger.windows_update_policy", "Turn off automatic Windows Updates", "Windows no longer downloads or installs updates automatically. You can still check manually.",
+    d({ warn: "Security fixes stop arriving automatically. Unpatched PCs are routinely compromised.", reboot: "reboot" }),
+    [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "NoAutoUpdate", 1)]),
+  t("danger.windows_update_service", "Disable the Windows Update service", "Disables the Windows Update service entirely.",
+    d({ warn: "No updates of any kind, including Defender definitions and Microsoft Store dependencies. Some apps fail to install.", reboot: "reboot" }),
+    [svc("wuauserv", "manual")]),
+  t("danger.firewall_off", "Turn off Windows Firewall", "Disables Windows Defender Firewall for all network profiles.",
+    d({ warn: "Every listening service on this PC becomes reachable from the network, including on public Wi-Fi.", verified: "Set-NetFirewallProfile -All -Enabled." }),
+    [cmd("Set-NetFirewallProfile -All -Enabled False", "Set-NetFirewallProfile -All -Enabled True", "-not (Get-NetFirewallProfile | Where-Object Enabled)")]),
+  t("danger.uac_off", "Turn off User Account Control", "Disables UAC so every program runs with full administrator rights.",
+    d({ warn: "Any program, including malware, gets full control silently. Microsoft Store apps stop working.", reboot: "reboot" }),
+    [dword("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "EnableLUA", 0, 1)]),
+  t("danger.vbs_hvci", "Turn off Memory Integrity and VBS", "Disables virtualization-based security and Memory Integrity (HVCI). Can raise performance in some games on older CPUs.",
+    d({ warn: "Kernel-level malware and vulnerable drivers are no longer blocked. If VBS was enabled with a UEFI lock, this has no effect.", reboot: "reboot" }),
+    [dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "Enabled", 0),
+     dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "EnableVirtualizationBasedSecurity", 0)]),
+  t("danger.cpu_mitigations", "Disable CPU speculative execution mitigations", "Turns off Spectre and Meltdown mitigations in Windows. Can raise performance on older Intel CPUs.",
+    d({ warn: "Malicious code, including JavaScript in a browser, may read memory from other programs and the kernel.", reboot: "reboot",
+        verified: "FeatureSettingsOverride/Mask = 3 as documented in Microsoft's speculative execution guidance (KB4072698)." }),
+    [dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "FeatureSettingsOverride", 3),
+     dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "FeatureSettingsOverrideMask", 3)]),
+  t("danger.smartscreen", "Turn off SmartScreen for apps and files", "Windows no longer checks downloaded apps and files against Microsoft's reputation service.",
+    d({ warn: "Phishing downloads and unknown malware run without a warning." }),
+    [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "EnableSmartScreen", 0)]),
+  t("danger.mitigations_dep", "Turn off Data Execution Prevention", "Disables DEP for all programs, sometimes requested by very old software.",
+    d({ warn: "Many memory-corruption exploits become trivial. Some modern games' anti-cheat refuses to run.", reboot: "reboot",
+        verified: "bcdedit nx policy; revert restores OptIn, the Windows client default." }),
+    [cmd("bcdedit /set '{current}' nx AlwaysOff | Out-Null", "bcdedit /set '{current}' nx OptIn | Out-Null", "[bool]((bcdedit /enum '{current}') -match '^nx\\s+AlwaysOff')")]),
+];

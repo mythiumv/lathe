@@ -1,0 +1,43 @@
+[package]
+name = "lathe"
+version = "0.1.0"
+description = "Reversible Windows tweaking, debloating and optimization"
+authors = ["Lathe contributors"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "lathe_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+thiserror = "2"
+chrono = { version = "0.4", features = ["serde"] }
+base64 = "0.22"
+sysinfo = "0.37"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+wmi = "0.18"
+nvml-wrapper = "0.11"
+window-vibrancy = "0.6"
+windows = { version = "0.61", features = ["Win32_UI_Shell", "Win32_System_Console", "Win32_Foundation"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

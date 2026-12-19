@@ -1,0 +1,53 @@
+import { t, dword, sz, CV, LCV, ADV, UPOL } from "../lib.mjs";
+
+export const category = "explorer";
+const EXP = `${CV}\\Explorer`;
+const NS = (clsid) => `HKCU\\Software\\Classes\\CLSID\\${clsid}`;
+const o = (extra) => ({ reboot: "explorer", ...extra });
+
+export default [
+  t("explorer.show_extensions", "Show file extensions", "Always shows extensions like .exe and .pdf, which also makes disguised files easier to spot.",
+    o({ goals: ["balanced", "work", "gaming", "privacy"] }), [dword(ADV, "HideFileExt", 0, 1)]),
+  t("explorer.show_hidden", "Show hidden files", "Shows hidden files and folders in File Explorer.", o({ goals: ["work"] }), [dword(ADV, "Hidden", 1, 2)]),
+  t("explorer.show_protected", "Show protected operating system files", "Shows files Windows marks as protected. Deleting them can break Windows.", o({ risk: "moderate" }), [dword(ADV, "ShowSuperHidden", 1, 0)]),
+  t("explorer.open_this_pc", "Open File Explorer to This PC", "File Explorer opens to This PC instead of Home or Quick access.", o({ goals: ["work", "balanced"] }), [dword(ADV, "LaunchTo", 1, 2)]),
+  t("explorer.no_recent_files", "Hide recent files in Quick access", "Quick access and Home no longer list recently opened files.", o({ goals: ["privacy"] }), [dword(EXP, "ShowRecent", 0, 1)]),
+  t("explorer.no_frequent_folders", "Hide frequent folders in Quick access", "Quick access no longer adds folders you open often.", o({ goals: ["privacy"] }), [dword(EXP, "ShowFrequent", 0, 1)]),
+  t("explorer.no_cloud_files", "Hide Office.com files in Quick access", "File Explorer Home no longer shows files from your Microsoft account.", o({ goals: ["privacy"], os: "w11" }), [dword(EXP, "ShowCloudFilesInQuickAccess", 0, 1)]),
+  t("explorer.full_path_title", "Show the full path in the title bar", "Displays the full folder path in File Explorer's title.", o({ goals: ["work"] }), [dword(`${EXP}\\CabinetState`, "FullPath", 1, 0)]),
+  t("explorer.compact_mode", "Use compact view", "Reduces the spacing between items in File Explorer.", o({ os: "w11" }), [dword(ADV, "UseCompactMode", 1, 0)]),
+  t("explorer.checkboxes", "Use item check boxes", "Shows check boxes for selecting multiple files.", o({ recommended: false }), [dword(ADV, "AutoCheckSelect", 1, 0)]),
+  t("explorer.sync_notifications", "Hide sync provider ads in Explorer", "Stops File Explorer from showing OneDrive and Microsoft 365 promotions.",
+    o({ goals: ["balanced", "privacy", "work", "gaming"] }), [dword(ADV, "ShowSyncProviderNotifications", 0, 1)]),
+  t("explorer.hide_gallery", "Hide Gallery in the navigation pane", "Removes Gallery from File Explorer's navigation pane.", o({ os: "w11", min: 22621 }),
+    [dword(NS("{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"), "System.IsPinnedToNameSpaceTree", 0)]),
+  t("explorer.hide_home", "Hide Home in the navigation pane", "Removes Home from File Explorer's navigation pane. Combine with \"Open to This PC\".", o({ os: "w11", min: 22621, risk: "moderate" }),
+    [dword(NS("{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"), "System.IsPinnedToNameSpaceTree", 0)]),
+  t("explorer.hide_onedrive_nav", "Hide OneDrive in the navigation pane", "Removes the OneDrive entry from File Explorer's navigation pane. OneDrive itself keeps working.", o({ risk: "moderate" }),
+    [dword(NS("{018D5C66-4533-4307-9B53-224DE2ED1FE6}"), "System.IsPinnedToNameSpaceTree", 0)]),
+  t("explorer.hide_3d_objects", "Hide 3D Objects from This PC", "Removes the 3D Objects folder from This PC. The folder itself is not deleted.", o({ os: "w10" }),
+    [sz(`${LCV}\\Explorer\\FolderDescriptions\\{31C0DD25-9439-4F12-BF41-7FF4EDA38722}\\PropertyBag`, "ThisPCPolicy", "Hide", "Show")]),
+  t("explorer.long_paths", "Enable long path support", "Lets apps that support it use file paths longer than 260 characters.", { goals: ["work"], reboot: "reboot" },
+    [dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "LongPathsEnabled", 1, 0)]),
+  t("explorer.no_thumbs_db_network", "Don't create Thumbs.db on network folders", "Stops Explorer from writing hidden thumbnail cache files to network shares.", { goals: ["work"] },
+    [dword(`${UPOL}\\Explorer`, "DisableThumbsDBOnNetworkFolders", 1)]),
+  t("explorer.separate_process", "Open folder windows in a separate process", "Runs File Explorer windows in their own process so one crash does not close the taskbar. Uses a little more memory.", o({ risk: "moderate" }),
+    [dword(ADV, "SeparateProcess", 1, 0)]),
+  t("explorer.restore_folders", "Restore folder windows at sign-in", "Reopens the File Explorer windows you had open when you sign back in.", o({ recommended: false }), [dword(ADV, "PersistBrowsers", 1, 0)]),
+  t("explorer.expand_to_folder", "Expand the navigation pane to the open folder", "The navigation pane follows the folder you are viewing.", o({ goals: ["work"] }), [dword(ADV, "NavPaneExpandToCurrentFolder", 1, 0)]),
+  t("explorer.show_all_folders", "Show all folders in the navigation pane", "Shows Desktop, Control Panel and Recycle Bin in the navigation pane.", o({ recommended: false }), [dword(ADV, "NavPaneShowAllFolders", 1, 0)]),
+  t("explorer.no_shortcut_suffix", "Don't add \" - Shortcut\" to new shortcuts", "New shortcuts keep the original name without the \" - Shortcut\" suffix.", o({ goals: ["balanced", "work"] }),
+    [sz(`${EXP}\\NamingTemplates`, "ShortcutNameTemplate", "%s.lnk")]),
+  t("explorer.confirm_delete", "Confirm before moving files to the Recycle Bin", "Shows a confirmation dialog when you delete files.", o({ recommended: false }),
+    [dword(`${CV}\\Policies\\Explorer`, "ConfirmFileDelete", 1)]),
+  t("explorer.drive_letters_first", "Show drive letters before drive names", "Shows drives as \"(C:) Windows\" instead of \"Windows (C:)\".", o({ recommended: false }), [dword(EXP, "ShowDriveLettersFirst", 4, 0)]),
+  t("explorer.color_encrypted", "Show encrypted and compressed files in colour", "NTFS-compressed and encrypted files are shown in blue and green.", o({ recommended: false }), [dword(ADV, "ShowEncryptCompressedColor", 1, 0)]),
+  t("explorer.literal_sort", "Sort file names literally", "Sorts names character by character (file10 before file2) instead of numerically.", o({ recommended: false, risk: "moderate" }),
+    [dword(`${CV}\\Policies\\Explorer`, "NoStrCmpLogical", 1)]),
+  t("explorer.folder_discovery", "Disable automatic folder type discovery", "Stops Explorer guessing folder types from contents (Music, Pictures), which makes large folders open faster and keeps the same view everywhere.",
+    o({ risk: "moderate", recommended: false }),
+    [sz("HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell", "FolderType", "NotSpecified")]),
+  t("explorer.recent_docs_history", "Don't keep a history of recently opened documents", "Windows stops recording recently opened files for jump lists and recent items.", o({ risk: "moderate", tags: ["privacy"] }),
+    [dword(`${CV}\\Policies\\Explorer`, "NoRecentDocsHistory", 1)]),
+  t("explorer.show_empty_drives", "Show empty drives", "Shows card readers and drives with no media in This PC.", o({ recommended: false }), [dword(ADV, "HideDrivesWithNoMedia", 0, 1)]),
+];
