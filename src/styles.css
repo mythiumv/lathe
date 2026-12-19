@@ -75,7 +75,7 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .win-controls button:hover { background: var(--c-surface-hover); color: var(--c-text); }
 .win-controls button.close:hover { background: #c42b1c; color: #fff; }
 .win-controls .lucide { stroke-width: 1.5; }
-.page-scroll { flex: 1; overflow-y: auto; }
+.page-scroll { flex: 1; overflow-y: auto; overflow-x: clip; }
 .page { width: 100%; max-width: 1180px; margin-inline: auto; padding: calc(var(--s) * 3) calc(var(--s) * 9) calc(var(--s) * 28); display: flex; flex-direction: column; gap: calc(var(--s) * 6); }
 .page-head { display: flex; flex-direction: column; gap: calc(var(--s) * 2); }
 .page-head .lead { color: var(--c-text-muted); max-width: 68ch; font-size: 1.02rem; }

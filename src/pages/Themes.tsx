@@ -67,11 +67,11 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
   );
 }
 
-function Select<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void }) {
+function Select<T extends string>({ label, value, options, onChange, optionLabel = (o) => o }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void; optionLabel?: (o: T) => string }) {
   return (
     <label className="field">
       <span className="field-label">{label}</span>
-      <select className="input" value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value as T)}>{options.map((o) => <option key={o} value={o}>{optionLabel(o)}</option>)}</select>
     </label>
   );
 }
@@ -138,9 +138,9 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
         <div style={grid}>
           <Select label={t("token.font")} value={d.font.family} options={["manrope", "nunito", "serif", "mono", "system"] as const} onChange={(v) => up({ font: { ...d.font, family: v } })} />
           <Slider label={t("token.fontScale")} value={d.font.scale} min={0.8} max={1.3} step={0.05} onChange={(v) => up({ font: { ...d.font, scale: v } })} />
-          <Select label={t("token.density")} value={d.density} options={["compact", "comfortable"] as const} onChange={(v) => up({ density: v })} />
-          <Select label={t("token.sidebar")} value={d.layout.sidebar} options={["left", "right", "top"] as const} onChange={(v) => up({ layout: { ...d.layout, sidebar: v } })} />
-          <Select label={t("token.shell")} value={d.layout.shell ?? "classic"} options={SHELL_STYLES} onChange={(v) => up({ layout: { ...d.layout, shell: v } })} />
+          <Select label={t("token.density")} value={d.density} options={["compact", "comfortable"] as const} optionLabel={(o) => t(`settings.density.${o}`)} onChange={(v) => up({ density: v })} />
+          <Select label={t("token.sidebar")} value={d.layout.sidebar} options={["left", "right", "top"] as const} optionLabel={(o) => t(`settings.sidebar.${o}`)} onChange={(v) => up({ layout: { ...d.layout, sidebar: v } })} />
+          <Select label={t("token.shell")} value={d.layout.shell ?? "classic"} options={SHELL_STYLES} optionLabel={(o) => t(`themes.layout.${o}`)} onChange={(v) => up({ layout: { ...d.layout, shell: v } })} />
           <Slider label={t("token.sidebarWidth")} value={d.layout.sidebarWidth} min={180} max={360} step={4} onChange={(v) => up({ layout: { ...d.layout, sidebarWidth: v } })} />
         </div>
       </div>

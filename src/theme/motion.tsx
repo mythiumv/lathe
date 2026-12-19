@@ -49,7 +49,13 @@ export function useMotion(): Ctx {
 }
 
 /** Page enter/exit variants for the theme's transition style. */
-export function pageVariants(kind: MotionProfile["transition"]) {
+export function pageVariants(kind: MotionProfile["transition"], still = false) {
+  const v = variantsFor(kind);
+  // The next page waits for this one to leave, so leaving is a short tween, not the theme's spring.
+  return { ...v, exit: { ...v.exit, transition: still ? { duration: 0 } : { duration: 0.12, ease: "easeIn" as const } } };
+}
+
+function variantsFor(kind: MotionProfile["transition"]) {
   switch (kind) {
     case "slide":
       return { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -16 } };

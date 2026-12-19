@@ -11,6 +11,10 @@
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Fixed
+- Leaving Startup apps while its scheduled tasks were still loading could leave a blank page until the app restarted. Any page that finished loading while you navigated away could cause the same.
+- Pages change faster: the old page now fades out in 0.12 s instead of using the slower spring, so moving between pages takes about 0.2 s instead of 0.7 s.
+- Pages no longer scroll sideways for a moment while sliding in.
+- The theme editor names layout, navigation position and density options in your language.
 - With navigation at the top or in the dock, the mouse wheel scrolls the bar sideways, and the current page's tab scrolls into view. Before, items past the window edge could not be reached with a mouse.
 - Drop-down menus now use the theme's colours, border and shape, instead of the plain Windows menu.
 - Text fields and drop-downs are the same height as buttons.

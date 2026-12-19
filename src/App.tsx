@@ -1,5 +1,5 @@
 import { Copy, Minus, Square, X } from "lucide-react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, PresenceContext, useScroll, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandPalette, PendingTray, Sidebar, Toasts } from "./components/Shell";
@@ -79,9 +79,9 @@ export function PageHeader({ title, lead, children, icon }: { title: string; lea
 
 function Pages() {
   const page = useApp((s) => s.page);
-  const { profile, page: transition } = useMotion();
+  const { profile, still, page: transition } = useMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const v = pageVariants(profile.transition);
+  const v = pageVariants(profile.transition, still);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [page.name, page.arg]);
@@ -105,7 +105,9 @@ function Pages() {
     <div className="page-scroll" ref={scrollRef}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={`${page.name}-${page.arg ?? ""}`} className="page" tabIndex={-1} initial={v.initial} animate={v.animate} exit={v.exit} transition={transition}>
-          {content}
+          {/* Only the page itself animates out. Motion parts that mount inside a leaving page (for example
+              list items arriving from a slow load) would otherwise join its exit and hold it forever. */}
+          <PresenceContext.Provider value={null}>{content}</PresenceContext.Provider>
         </motion.main>
       </AnimatePresence>
     </div>
