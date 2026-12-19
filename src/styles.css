@@ -244,7 +244,7 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   .shell:not([data-sidebar="top"]) .nav-label, .shell:not([data-sidebar="top"]) .nav-count,
   .shell:not([data-sidebar="top"]) .nav-group-label, .shell:not([data-sidebar="top"]) .brand span,
   .shell:not([data-sidebar="top"]) .search-btn span, .shell:not([data-sidebar="top"]) .search-btn kbd { display: none; }
-  .page { padding: calc(var(--s) * 6) calc(var(--s) * 5) calc(var(--s) * 28); }
+  .page { padding: calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 28); }
 }
 
 /* Press feedback: a quick squash with a springy release. Off when motion is off or reduced. */

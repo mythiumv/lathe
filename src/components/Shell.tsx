@@ -183,7 +183,7 @@ export function PendingTray() {
   );
 }
 
-interface Item { group: string; label: string; hint?: string; go: () => void }
+interface Item { group: string; label: string; hint?: string; icon?: typeof Home; go: () => void }
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -214,12 +214,12 @@ export function CommandPalette() {
       ["home", "nav.home"], ["wizard", "nav.wizard"], ["cleanup", "nav.cleanup"], ["startup", "nav.startup"], ["monitor", "nav.monitor"],
       ["benchmark", "nav.benchmark"], ["danger", "nav.danger"], ["themes", "nav.themes"], ["settings", "nav.settings"], ["activity", "nav.activity"], ["network", "nav.network"],
     ].map(([n, k]) => ({ group: "pages", label: t(k), go: () => navigate({ name: n as PageName }) }));
-    const cats: Item[] = CATEGORIES.map((c) => ({ group: "pages", label: t(`cat.${c.id}`), go: () => navigate({ name: "category", arg: c.id }) }));
+    const cats: Item[] = CATEGORIES.map((c) => ({ group: "pages", label: t(`cat.${c.id}`), icon: c.icon, go: () => navigate({ name: "category", arg: c.id }) }));
     const settings: Item[] = ["settings.applyMode", "settings.dryRun", "settings.language", "settings.updates", "settings.maintenance", "settings.gallery", "settings.animations"].map((k) => ({
       group: "pages", label: t(k), hint: t("nav.settings"), go: () => navigate({ name: "settings" }),
     }));
     const tw: Item[] = tweaks.filter((x) => x.osOk).map((x) => ({
-      group: "tweaks", label: t(`tweak:${x.id}.name`), hint: t(`cat.${x.category}`),
+      group: "tweaks", label: t(`tweak:${x.id}.name`), hint: t(`cat.${x.category}`), icon: x.category === "danger" ? ShieldAlert : CATEGORIES.find((c) => c.id === x.category)?.icon,
       go: () => navigate(x.category === "danger" ? { name: "danger", focus: x.id } : { name: "category", arg: x.category, focus: x.id }),
     }));
     const th: Item[] = BUILTIN_THEMES.map((x) => ({ group: "themes", label: x.name, go: () => navigate({ name: "themes", focus: x.id }) }));
@@ -259,7 +259,7 @@ export function CommandPalette() {
                 <div key={`${r.group}-${r.label}-${i}`}>
                   {(i === 0 || results[i - 1].group !== r.group) && <div className="palette-group">{t(`palette.group.${r.group}`)}</div>}
                   <button id={`pal-${i}`} role="option" aria-selected={i === sel} className="palette-item" onMouseEnter={() => setSel(i)} onClick={() => run(r)}>
-                    {r.group === "themes" ? <Palette size={16} /> : r.group === "tweaks" ? <Gauge size={16} /> : <LayoutGrid size={16} />}
+                    {r.icon ? <r.icon size={16} /> : r.group === "themes" ? <Palette size={16} /> : r.group === "tweaks" ? <Gauge size={16} /> : <LayoutGrid size={16} />}
                     <span className="grow">{r.label}</span>
                     {r.hint && <span className="faint" style={{ fontSize: "0.8rem" }}>{r.hint}</span>}
                   </button>

@@ -11,7 +11,7 @@ import * as store from "./lib/store";
 
 void store.load();
 // Dev builds expose the store so UI tests can drive navigation over the debugging port.
-if (import.meta.env.DEV) (window as unknown as { __lathe: typeof store }).__lathe = store;
+if (import.meta.env.DEV) void import("./lib/api").then(({ api }) => ((window as unknown as { __lathe: unknown }).__lathe = { ...store, api }));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
