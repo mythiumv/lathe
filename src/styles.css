@@ -468,6 +468,8 @@ main.page:focus { outline: none; }
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-icon svg { width: 22px; height: 22px; }
+/* Tool cards get the same icon tile as category tiles, so the two grids match. */
+.shell:is([data-shell="tiles"], [data-shell="dock"]) .tool .lucide { box-sizing: content-box; width: 22px; height: 22px; padding: 11px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--c-accent) 16%, transparent); }
 .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-count { grid-column: 2; grid-row: 1; align-self: start; font-size: 0.86rem; }
 .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-name { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
 @media (max-width: 960px) { .shell:is([data-shell="tiles"], [data-shell="dock"]) .cat-rows { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
@@ -490,7 +492,7 @@ main.page:focus { outline: none; }
 }
 [dir="rtl"] .shell[data-shell="dock"] .sidebar { transform: translateX(50%); left: auto; right: 50%; }
 .shell[data-shell="dock"] .nav-group { flex-direction: row; margin: 0; gap: 2px; }
-.shell[data-shell="dock"] .nav-group + .nav-group, .shell[data-shell="dock"] .search-btn + .nav-group { padding-inline-start: 6px; margin-inline-start: 4px; border-inline-start: 1px solid var(--c-border); }
+.shell[data-shell="dock"] .nav-group + .nav-group, .shell[data-shell="dock"] .search-btn + .nav-group, .shell[data-shell="dock"] .nav-spacer + .nav-group { padding-inline-start: 6px; margin-inline-start: 4px; border-inline-start: 1px solid var(--c-border); }
 .shell[data-shell="dock"] :is(.brand, .nav-group-label, .nav-count, .nav-spacer, .search-btn kbd, .sidebar-resizer) { display: none; }
 .shell[data-shell="dock"] .nav-tweaks .nav-item:not(.danger) { display: none; }
 .shell[data-shell="dock"] .nav-item, .shell[data-shell="dock"] .search-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; background: transparent; border-radius: var(--r-lg); flex: none; }

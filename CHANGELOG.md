@@ -24,6 +24,7 @@
 - Activity: "Revert all" asks first and says how many changes it reverts. Log entries name the tweak and show the action in your language; errors are marked in red. Home's recent activity does the same.
 - Benchmark: the comparison shows the change in percent for each measurement, green when lower (better) and red when higher. Unnamed snapshots after the first are numbered instead of all being called "Before tweaks".
 - Icon rail themes: icons are larger (20 px) and centred in the rail, and stay in place when it widens. The search icon matches the size of the other navigation icons.
+- Dock themes: a divider now separates Themes, Activity, Network activity and Settings from the tools, like the other groups. On the tile home screen the tool cards use the same icon tiles as the category cards.
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
