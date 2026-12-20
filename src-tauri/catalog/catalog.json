@@ -9667,7 +9667,7 @@
   "reboot": "none",
   "tags": [],
   "goals": [],
-  "verified": "bcdedit bootuxdisabled on the current boot entry.",
+  "verified": "bcdedit bootuxdisabled on the current boot entry. Detection checks that the value exists, because bcdedit translates Yes and No.",
   "recommended": false,
   "vendorTool": null,
   "actions": [
@@ -9675,7 +9675,7 @@
     "type": "cmd",
     "apply": "bcdedit /set '{current}' bootuxdisabled on | Out-Null; if ($LASTEXITCODE) { throw 'bcdedit failed' }",
     "revert": "bcdedit /deletevalue '{current}' bootuxdisabled | Out-Null; if ($LASTEXITCODE) { throw 'bcdedit failed' }",
-    "detect": "[bool]((bcdedit /enum '{current}') -match '^bootuxdisabled\\s+(Yes|On)')"
+    "detect": "[bool]((bcdedit /enum '{current}') -match '^bootuxdisabled\\s+\\S')"
    }
   ],
   "category": "startup"
