@@ -143,7 +143,10 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(120)).await;
                     loop {
-                        guard_tick(&h).await;
+                        // Guard may have been turned off since the last tick.
+                        if guard_enabled(&h) {
+                            guard_tick(&h).await;
+                        }
                         tokio::time::sleep(Duration::from_secs(6 * 3600)).await;
                     }
                 });
