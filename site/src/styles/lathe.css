@@ -1,0 +1,35 @@
+/* Lathe's default theme colours (src/themes/builtin/lathe.theme.json). */
+:root {
+  --sl-font: "Manrope Variable", system-ui, sans-serif;
+  --sl-color-accent-low: #1d3a36;
+  --sl-color-accent: #3fae90;
+  --sl-color-accent-high: #bff3e3;
+  --sl-color-white: #e6eaf2;
+  --sl-color-gray-1: #c9d0dc;
+  --sl-color-gray-2: #9aa5b8;
+  --sl-color-gray-3: #88909f;
+  --sl-color-gray-4: #59606e;
+  --sl-color-gray-5: #2a3242;
+  --sl-color-gray-6: #1a202c;
+  --sl-color-black: #0f131b;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d4f3ea;
+  --sl-color-accent: #11785f;
+  --sl-color-accent-high: #0b3d31;
+  --sl-color-white: #0f131b;
+  --sl-color-gray-1: #1a202c;
+  --sl-color-gray-2: #353d4c;
+  --sl-color-gray-3: #59606e;
+  --sl-color-gray-4: #88909f;
+  --sl-color-gray-5: #c9d0dc;
+  --sl-color-gray-6: #eef1f6;
+  --sl-color-gray-7: #f7f8fb;
+  --sl-color-black: #ffffff;
+}
+.hero h1 {
+  background: linear-gradient(90deg, #7fe0c4, #4aa8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

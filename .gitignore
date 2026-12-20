@@ -5,3 +5,4 @@ src-tauri/target-test/
 src-tauri/gen/
 *.key
 .env
+site/.astro/

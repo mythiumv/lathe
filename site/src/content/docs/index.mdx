@@ -1,0 +1,37 @@
+---
+title: Lathe
+description: Tune Windows 10 and 11, and undo every change.
+template: splash
+hero:
+  title: Tune Windows. Undo every change.
+  tagline: Lathe changes privacy, performance, interface and service settings on Windows 10 and 11. It records what was there before, so every change can be reverted exactly.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Download
+      link: https://github.com/mythiumv/lathe/releases/latest
+      icon: download
+    - text: Read the guide
+      link: /lathe/guides/install/
+      icon: right-arrow
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+![Lathe home screen: a dial of rings, one per tweak category](../../assets/home.png)
+
+<CardGrid>
+  <Card title="Reversible" icon="random">
+    Before a change, Lathe records the previous value of every registry value, service, scheduled task and app it touches. Revert restores those values exactly, one tweak or a whole batch at a time.
+  </Card>
+  <Card title="Honest" icon="document">
+    Each of the 315 tweaks shows what it does in plain English, the exact keys or commands it changes, a risk level, the Windows builds it supports and whether it needs a restart.
+  </Card>
+  <Card title="Private" icon="approve-check">
+    No telemetry and no analytics. Only the updater and the optional community gallery use the network, and the Network activity page lists every request.
+  </Card>
+  <Card title="Safe defaults" icon="warning">
+    Lathe offers a restore point before each batch. Dangerous tweaks sit in a locked Danger Zone that presets, imports and Smart Optimize never touch.
+  </Card>
+</CardGrid>
