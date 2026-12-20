@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe } from "lucide-react";
 import { PageHeader } from "../App";
-import { EmptyState } from "../components/ui";
+import { Dialog, EmptyState } from "../components/ui";
 import { runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { when } from "../lib/format";
@@ -15,6 +15,7 @@ export function Activity() {
   const busy = useApp((s) => !!s.busy);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [changes, setChanges] = useState<Record<string, { appliedAt: string }>>({});
+  const [confirmAll, setConfirmAll] = useState(false);
   useEffect(() => {
     void api.activityLog(1000).then(setLog);
     void api.changeLog().then(setChanges);
@@ -29,7 +30,7 @@ export function Activity() {
             <h2>{t("activity.changes")}</h2>
             <p className="muted" style={{ fontSize: "0.86rem" }}>{t("activity.changesLead")}</p>
           </div>
-          <button className="btn" disabled={!ids.length || busy} onClick={() => void runBatch([], ids)}>{t("activity.revertAll")}</button>
+          <button className="btn" disabled={!ids.length || busy} onClick={() => setConfirmAll(true)}>{t("activity.revertAll")}</button>
         </div>
         {!ids.length && <p className="muted" style={{ padding: "0 calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t("activity.noChanges")}</p>}
         <table className="table">
@@ -52,8 +53,8 @@ export function Activity() {
               {log.map((e, i) => (
                 <tr key={i}>
                   <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(e.ts)}</td>
-                  <td><span className="chip">{e.kind}</span></td>
-                  <td className="mono" style={{ wordBreak: "break-all" }}>{e.target}</td>
+                  <td><span className="chip" data-kind={e.kind}>{t(`activity.kind.${e.kind}`, { defaultValue: e.kind })}</span></td>
+                  <td style={{ wordBreak: "break-word" }}>{t(`tweak:${e.target}.name`, { defaultValue: "" }) || <span className="mono" style={{ wordBreak: "break-all" }}>{e.target}</span>}</td>
                   <td className="muted" style={{ wordBreak: "break-word" }}>{e.message}</td>
                 </tr>
               ))}
@@ -61,6 +62,14 @@ export function Activity() {
           </table>
         )}
       </section>
+      <Dialog
+        open={confirmAll}
+        onClose={() => setConfirmAll(false)}
+        title={t("activity.revertAllTitle", { count: ids.length })}
+        footer={<><button className="btn ghost" onClick={() => setConfirmAll(false)}>{t("common.cancel")}</button><button className="btn primary" onClick={() => { setConfirmAll(false); void runBatch([], ids); }}>{t("activity.revertAll")}</button></>}
+      >
+        <p>{t("activity.revertAllBody")}</p>
+      </Dialog>
     </>
   );
 }

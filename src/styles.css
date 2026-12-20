@@ -72,8 +72,10 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .shell:not([data-sidebar="top"], [data-shell="dock"]) .nav-spacer + .nav-group {
   position: sticky; bottom: calc(var(--s) * -4); z-index: 1;
   margin: calc(var(--s) * 2) calc(var(--s) * -3) calc(var(--s) * -4); padding: calc(var(--s) * 2) calc(var(--s) * 3) calc(var(--s) * 4);
-  background: inherit; backdrop-filter: inherit; border-top: 1px solid var(--c-border);
+  /* Opaque: with a see-through theme the links scrolling underneath would show through. */
+  background: var(--c-layer); border-top: 1px solid var(--c-border);
 }
+.shell[data-shell="floating"]:not([data-sidebar="top"]) .nav-spacer + .nav-group { background: var(--c-surface); }
 .main { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .titlebar { flex: none; height: 40px; display: flex; align-items: stretch; user-select: none; }
 .win-controls { display: flex; }
@@ -179,7 +181,7 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 
 /* Tweak rows */
 .tweak { position: relative; border-bottom: 1px solid var(--c-border); }
-.tweak::before { content: ""; position: absolute; inset-block: calc(var(--s) * 3.5); inset-inline-start: 0; width: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--c-accent); opacity: 0; transform: scaleY(0.4); transition: opacity 200ms, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tweak::before { content: ""; position: absolute; inset-block: calc(var(--s) * 3.5); inset-inline-start: 0; width: 3px; border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--c-accent); opacity: 0; transform: scaleY(0.4); transition: opacity 200ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
 .tweak[data-applied="true"]::before { opacity: 1; transform: none; }
 .tweak-head { display: flex; align-items: center; gap: calc(var(--s) * 3); padding: calc(var(--s) * 3.5) calc(var(--s) * 5); cursor: pointer; }
 .tweak-head:hover { background: color-mix(in srgb, var(--c-surface-hover) 70%, transparent); }
@@ -299,9 +301,9 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   .page { padding: calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 28); }
 }
 
-/* Press feedback: a quick squash with a springy release. Off when motion is off or reduced. */
+/* Press feedback: a quick squash and a smooth release. Off when motion is off or reduced. */
 :root:not([data-still="true"]) :is(.btn, .chip, .theme-card, .goal, .nav-item) {
-  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms, border-color 160ms, color 160ms;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms, border-color 160ms, color 160ms;
 }
 :root:not([data-still="true"]) :is(.btn, .chip, .nav-item):active:not(:disabled) { transform: scale(0.96); transition-duration: 90ms; }
 :root:not([data-still="true"]) :is(.theme-card, .goal):active { transform: scale(0.985); transition-duration: 90ms; }
@@ -370,7 +372,7 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .cores { display: grid; grid-template-columns: repeat(auto-fit, minmax(28px, 1fr)); gap: 8px; }
 .core { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--c-text-faint); font-variant-numeric: tabular-nums; }
 .core-track { width: 100%; height: 84px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--c-border) 60%, transparent); display: flex; align-items: flex-end; overflow: hidden; }
-.core-track i { display: block; width: 100%; background: var(--c-accent); border-radius: var(--r-sm); transition: height 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.core-track i { display: block; width: 100%; height: 100%; background: var(--c-accent); border-radius: var(--r-sm); transform-origin: bottom; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
 .goals { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 
 /* Danger Zone */
@@ -512,3 +514,4 @@ main.page:focus { outline: none; }
 .theme-swatch[data-shell="dock"] .sw-main { padding: 7px 16% 20px; }
 .theme-swatch[data-shell="flat"] .sw-side { border-inline-end: 0 !important; background: transparent !important; }
 .theme-swatch[data-shell="flat"] .sw-panel { background: transparent !important; border-width: 1px 0 0 !important; border-radius: 0 !important; }
+.chip[data-kind="error"] { color: var(--c-danger); border-color: color-mix(in srgb, var(--c-danger) 40%, transparent); }

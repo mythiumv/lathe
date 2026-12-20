@@ -31,6 +31,19 @@ function Bars({ a, b, fmt }: { a: number | null; b: number | null; fmt: (v: numb
   return <div style={{ display: "grid", gap: 4 }}>{bar(a, "var(--c-text-faint)")}{bar(b, "var(--c-accent)")}</div>;
 }
 
+/** Change from A to B. Every metric is lower-is-better, so a drop is shown as an improvement. */
+function Delta({ a, b }: { a: number | null; b: number | null }) {
+  const { t } = useTranslation();
+  if (a == null || b == null || a === 0) return <span className="faint num">–</span>;
+  const pct = ((b - a) / a) * 100;
+  if (Math.abs(pct) < 0.5) return <span className="faint num">{t("bench.same")}</span>;
+  return (
+    <span className="num" style={{ fontWeight: 650, color: pct < 0 ? "var(--c-success)" : "var(--c-danger)" }} title={t(pct < 0 ? "bench.improved" : "bench.worse")}>
+      {pct < 0 ? "−" : "+"}{Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0)}%
+    </span>
+  );
+}
+
 export function Benchmark() {
   const { t } = useTranslation();
   const [list, setList] = useState<Snap[]>([]);
@@ -47,7 +60,7 @@ export function Benchmark() {
   const run = async () => {
     setProgress(0);
     try {
-      const snap = await api.benchRun(label || t("bench.labelPlaceholder"), setProgress);
+      const snap = await api.benchRun(label || (list.length ? t("bench.snapshotN", { n: list.length + 1 }) : t("bench.labelPlaceholder")), setProgress);
       setList((l) => [...l, snap]);
       setCmp(snap.ts);
       if (!base) setBase(list[0]?.ts ?? snap.ts);
@@ -65,7 +78,7 @@ export function Benchmark() {
     <>
       <PageHeader title={t("bench.title")} lead={t("bench.lead")}>
         <form className="row" onSubmit={(e) => { e.preventDefault(); void run(); }}>
-          <input className="input" aria-label={t("bench.label")} placeholder={t("bench.labelPlaceholder")} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} />
+          <input className="input" aria-label={t("bench.label")} placeholder={list.length ? t("bench.snapshotN", { n: list.length + 1 }) : t("bench.labelPlaceholder")} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} />
           <button className="btn primary" type="submit" disabled={progress !== null}>{progress !== null ? t("bench.running") : t("bench.run")}</button>
         </form>
         {progress !== null && <div className="progress" style={{ maxWidth: 420 }}><div style={{ width: `${progress}%` }} /></div>}
@@ -82,9 +95,10 @@ export function Benchmark() {
                 <select className="input" aria-label={t("bench.compare")} value={cmp ?? ""} onChange={(e) => setCmp(e.target.value)}>{list.map((s) => <option key={s.ts} value={s.ts}>{name(s)}</option>)}</select>
               </div>
               {A && B && METRICS.map((m) => (
-                <div key={m.key} style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 12, alignItems: "center" }}>
+                <div key={m.key} style={{ display: "grid", gridTemplateColumns: "220px 1fr 72px", gap: 12, alignItems: "center" }}>
                   <div><div>{t(`bench.metric.${m.key}`)}</div><div className="faint" style={{ fontSize: "0.78rem" }}>{t("bench.better")}</div></div>
                   <Bars a={A[m.key] as number | null} b={B[m.key] as number | null} fmt={m.fmt} />
+                  <Delta a={A[m.key] as number | null} b={B[m.key] as number | null} />
                 </div>
               ))}
             </section>

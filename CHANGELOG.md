@@ -21,6 +21,9 @@
 - The review dialog lines up the Now and After columns across all tweaks.
 - Cleanup shows "Deleting…" while it deletes, and large file counts use digit grouping.
 - Settings no longer shows a developer note under Language.
+- Activity: "Revert all" asks first and says how many changes it reverts. Log entries name the tweak and show the action in your language; errors are marked in red. Home's recent activity does the same.
+- Benchmark: the comparison shows the change in percent for each measurement, green when lower (better) and red when higher. Unnamed snapshots after the first are numbered instead of all being called "Before tweaks".
+- Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
 - Leaving Startup apps while its scheduled tasks were still loading could leave a blank page until the app restarted. Any page that finished loading while you navigated away could cause the same.

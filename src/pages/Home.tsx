@@ -185,7 +185,7 @@ export function Home() {
                 {recent.map((e, i) => (
                   <li key={i}>
                     <span className="grow">{e.target.includes(".") && !e.target.includes(",") ? t(`tweak:${e.target}.name`, { defaultValue: e.target }) : e.target}</span>
-                    <span className="chip">{e.kind}</span>
+                    <span className="chip" data-kind={e.kind}>{t(`activity.kind.${e.kind}`, { defaultValue: e.kind })}</span>
                     <span className="faint">{when(e.ts)}</span>
                   </li>
                 ))}

@@ -504,5 +504,22 @@
   "themes.opt.transition.morph": "Morphen",
   "themes.opt.reducedMotion.system": "Wie Windows",
   "themes.opt.reducedMotion.always": "Immer reduzieren",
-  "themes.opt.reducedMotion.never": "Nie reduzieren"
+  "themes.opt.reducedMotion.never": "Nie reduzieren",
+  "activity.revertAllTitle_one": "{{count}} Änderung zurücksetzen?",
+  "activity.revertAllTitle_other": "Alle {{count}} Änderungen zurücksetzen?",
+  "activity.revertAllBody": "Jede Anpassung erhält wieder den Wert, der vor der Änderung durch Lathe gespeichert wurde. Manche wirken erst nach Abmelden oder Neustart.",
+  "activity.kind.apply": "Angewendet",
+  "activity.kind.revert": "Zurückgesetzt",
+  "activity.kind.error": "Fehler",
+  "activity.kind.restore": "Wiederherstellungspunkt",
+  "activity.kind.dry-run": "Testlauf",
+  "activity.kind.danger": "Gefahrenzone",
+  "activity.kind.cleanup": "Bereinigung",
+  "activity.kind.startup": "Autostart",
+  "activity.kind.schedule": "Zeitplan",
+  "activity.kind.maintenance": "Wartung",
+  "bench.same": "Gleich",
+  "bench.improved": "Niedriger als der Ausgangswert: besser",
+  "bench.worse": "Höher als der Ausgangswert: schlechter",
+  "bench.snapshotN": "Schnappschuss {{n}}"
 }

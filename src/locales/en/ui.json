@@ -504,5 +504,22 @@
   "themes.opt.transition.morph": "Morph",
   "themes.opt.reducedMotion.system": "Follow Windows",
   "themes.opt.reducedMotion.always": "Always reduce",
-  "themes.opt.reducedMotion.never": "Never reduce"
+  "themes.opt.reducedMotion.never": "Never reduce",
+  "activity.revertAllTitle_one": "Revert {{count}} change?",
+  "activity.revertAllTitle_other": "Revert all {{count}} changes?",
+  "activity.revertAllBody": "Each tweak goes back to the value recorded before Lathe changed it. Some take effect after signing out or restarting.",
+  "activity.kind.apply": "Applied",
+  "activity.kind.revert": "Reverted",
+  "activity.kind.error": "Error",
+  "activity.kind.restore": "Restore point",
+  "activity.kind.dry-run": "Dry run",
+  "activity.kind.danger": "Danger Zone",
+  "activity.kind.cleanup": "Cleanup",
+  "activity.kind.startup": "Startup",
+  "activity.kind.schedule": "Schedule",
+  "activity.kind.maintenance": "Maintenance",
+  "bench.same": "Same",
+  "bench.improved": "Lower than the baseline: better",
+  "bench.worse": "Higher than the baseline: worse",
+  "bench.snapshotN": "Snapshot {{n}}"
 }

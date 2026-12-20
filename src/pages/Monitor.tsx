@@ -89,7 +89,7 @@ export function Monitor() {
             <div className="cores">
               {s.cores.map((c, i) => (
                 <div key={i} className="core" title={`#${i}: ${c.toFixed(0)}%`}>
-                  <div className="core-track"><i style={{ height: `${Math.max(2, c)}%` }} /></div>
+                  <div className="core-track"><i style={{ transform: `scaleY(${Math.max(2, c) / 100})` }} /></div>
                   <span>{c.toFixed(0)}</span>
                 </div>
               ))}

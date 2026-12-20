@@ -52,7 +52,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       { id: "task|\\Updater Logon", name: "Updater Logon", command: "C:\\Program Files\\Example\\updater.exe", source: "task", location: "\\Updater Logon", enabled: true, impact: "low" },
     ];
     case "startup_set": return null;
-    case "bench_run": for (let p = 0; p <= 100; p += 20) { await sleep(150); a.onProgress?.onmessage?.(p); } return { ts: new Date().toISOString(), label: a.label, bootMs: 14200, idleRamBytes: 5.1e9, processes: 212, services: 98, backgroundCpu: 2.4, diskLatencyMs: 0.42, startupItems: 6 };
+    case "bench_run": for (let p = 0; p <= 100; p += 20) { await sleep(150); a.onProgress?.onmessage?.(p); } { const j = (v: number) => v * (0.85 + Math.random() * 0.3); return { ts: new Date().toISOString(), label: a.label, bootMs: j(14200), idleRamBytes: j(5.1e9), processes: Math.round(j(212)), services: Math.round(j(98)), backgroundCpu: j(2.4), diskLatencyMs: j(0.42), startupItems: 6 }; }
     case "bench_list": return [];
     case "update_check": return null;
     default: return null;
