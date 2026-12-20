@@ -16,7 +16,7 @@ export default defineConfig({
       customCss: ["@fontsource-variable/manrope", "./src/styles/lathe.css"],
       sidebar: [
         { label: "Using Lathe", items: ["guides/install", "guides/features", "guides/sharing"] },
-        { label: "Contributing", items: ["contributing/building", "contributing/tweaks", "contributing/themes", "contributing/languages", "contributing/releases"] },
+        { label: "Contributing", items: ["contributing/building", "contributing/tweaks", "contributing/themes", "contributing/releases"] },
       ],
     }),
   ],

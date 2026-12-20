@@ -301,7 +301,7 @@ export function CommandPalette() {
       ["benchmark", "nav.benchmark"], ["danger", "nav.danger"], ["themes", "nav.themes"], ["settings", "nav.settings"], ["activity", "nav.activity"], ["network", "nav.network"],
     ].map(([n, k]) => ({ group: "pages", label: t(k), go: () => navigate({ name: n as PageName }) }));
     const cats: Item[] = CATEGORIES.map((c) => ({ group: "pages", label: t(`cat.${c.id}`), icon: c.icon, go: () => navigate({ name: "category", arg: c.id }) }));
-    const settings: Item[] = ["settings.applyMode", "settings.dryRun", "settings.language", "settings.updates", "settings.maintenance", "settings.gallery", "settings.animations"].map((k) => ({
+    const settings: Item[] = ["settings.applyMode", "settings.dryRun", "settings.updates", "settings.maintenance", "settings.gallery", "settings.animations"].map((k) => ({
       group: "pages", label: t(k), hint: t("nav.settings"), go: () => navigate({ name: "settings" }),
     }));
     const tw: Item[] = tweaks.filter((x) => x.osOk).map((x) => ({

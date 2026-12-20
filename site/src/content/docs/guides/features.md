@@ -17,5 +17,4 @@ description: "What each part of Lathe does."
 | Benchmark | Boot time, idle RAM, processes, services, background CPU, disk latency, startup items, with comparisons |
 | Maintenance | `lathe.exe --maintenance` and `--apply-preset <file>`, plus a scheduled task you can turn on in Settings |
 | Themes | 73 built-in themes in six layout styles, including Material 1, 2 and 3 in light and dark, a live editor, import and export, share codes |
-| Languages | English, German, Spanish and French; add a language by copying one JSON file |
 | Sharing | `.preset.json`, `.theme.json` and compact share codes; presets hold tweak IDs only |

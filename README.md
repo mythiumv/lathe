@@ -57,7 +57,6 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | Benchmark | Boot time, idle RAM, processes, services, background CPU, disk latency, startup items, with comparisons |
 | Maintenance | `lathe.exe --maintenance` and `--apply-preset <file>`, plus a scheduled task you can turn on in Settings |
 | Themes | 73 built-in themes in six layout styles, including Material 1, 2 and 3 in light and dark, a live editor, import and export, share codes |
-| Languages | English, German, Spanish and French; add a language by copying one JSON file |
 | Sharing | `.preset.json`, `.theme.json` and compact share codes; presets hold tweak IDs only |
 
 ## Requirements
@@ -73,7 +72,7 @@ The full guide lives at **[mythiumv.github.io/lathe](https://mythiumv.github.io/
 - [Install and portable mode](https://mythiumv.github.io/lathe/guides/install/)
 - [Sharing presets and themes](https://mythiumv.github.io/lathe/guides/sharing/)
 - [Build from source](https://mythiumv.github.io/lathe/contributing/building/)
-- [Add a tweak](https://mythiumv.github.io/lathe/contributing/tweaks/), [a theme](https://mythiumv.github.io/lathe/contributing/themes/) or [a language](https://mythiumv.github.io/lathe/contributing/languages/)
+- [Add a tweak](https://mythiumv.github.io/lathe/contributing/tweaks/) or [a theme](https://mythiumv.github.io/lathe/contributing/themes/)
 - [Releases and updates](https://mythiumv.github.io/lathe/contributing/releases/)
 
 ## License

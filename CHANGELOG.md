@@ -3,7 +3,6 @@
 ## Unreleased
 
 ### Added
-- Spanish and French interface translations.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.
 - Profiles in Settings: save the tweaks you have applied as a named set, such as Gaming or Work, and switch between sets. Switching applies the new set and reverts only the tweaks the previous profile had that the new one does not; tweaks in neither profile stay as they are.
 - History in Activity: every batch of changes, with a button that rolls back to before it. Each tweak those batches touched goes back to how it was, and the dialog lists what will be reverted and applied again first.
@@ -19,19 +18,18 @@
 
 ### Changed
 - Deleting a benchmark snapshot asks first, and a failed delete is reported instead of the snapshot disappearing until the next visit.
-- The Activity log describes each entry in your language and no longer repeats "applied" next to the Applied label.
+- The Activity log describes each entry in plain words and no longer repeats "applied" next to the Applied label.
 - Smart Optimize groups its review list by category, with a Select all / Select none button per group, and marks each change that needs an Explorer restart, a sign-out or a restart. The bar at the bottom says the strongest restart your selection needs, and the finished step says what to do next. When the changes only need Explorer restarted, a button restarts it. The review list can be searched, and its category headings stay in view while you scroll.
 - Smart Optimize: steps change as fast as pages do, instead of showing an empty page for about a second. The first step offers a benchmark snapshot before anything changes, so there is something to compare with afterwards. The review list only explains a choice when it depends on your hardware. The review list has a Select all / Select none button.
 - With dry run on, the apply buttons say "Run dry run", and Smart Optimize no longer says changes were applied.
 - Notifications show an icon for their type and a close button. Messages with several lines keep their line breaks.
 - Themes, Activity, Network activity and Settings stay at the bottom of the sidebar when the window is too short for the whole list.
 - Deleting a custom theme asks first. Theme card buttons show their names on hover.
-- The theme editor names fonts, shadows, backdrops and motion options in your language.
+- The theme editor names fonts, shadows, backdrops and motion options in plain words.
 - Disabled buttons no longer look like faded primary buttons.
 - The review dialog lines up the Now and After columns across all tweaks.
 - Cleanup shows "Deleting…" while it deletes, and large file counts use digit grouping.
-- Settings no longer shows a developer note under Language.
-- Activity: "Revert all" asks first and says how many changes it reverts. Log entries name the tweak and show the action in your language; errors are marked in red. Home's recent activity does the same.
+- Activity: "Revert all" asks first and says how many changes it reverts. Log entries name the tweak and show the action in plain words; errors are marked in red. Home's recent activity does the same.
 - Benchmark: the comparison shows the change in percent for each measurement, green when lower (better) and red when higher. Unnamed snapshots after the first are numbered instead of all being called "Before tweaks".
 - Icon rail themes: icons are larger (20 px) and centred in the rail, and stay in place when it widens. The search icon matches the size of the other navigation icons.
 - Dock themes: a divider now separates Themes, Activity, Network activity and Settings from the tools, like the other groups. On the tile home screen the tool cards use the same icon tiles as the category cards.
@@ -39,8 +37,11 @@
 - Error messages no longer start with "Error:".
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
+### Removed
+
+- The language picker. Lathe is now English only.
+
 ### Fixed
-- The Instant and Queue apply-mode labels are now translated.
 - Reverting changes now says "reverted" instead of "applied".
 - "Hide the boot logo and spinner" now shows the right state on Windows in languages other than English. It used to look for the English word "Yes", which bcdedit translates.
 - Opening a tweak's details no longer makes the switches below it fly loose for a moment.
@@ -53,7 +54,7 @@
 - Leaving Startup apps while its scheduled tasks were still loading could leave a blank page until the app restarted. Any page that finished loading while you navigated away could cause the same.
 - Pages change faster: the old page now fades out in 0.12 s instead of using the slower spring, so moving between pages takes about 0.2 s instead of 0.7 s.
 - Pages no longer scroll sideways for a moment while sliding in.
-- The theme editor names layout, navigation position and density options in your language.
+- The theme editor names layout, navigation position and density options in plain words.
 - With navigation at the top or in the dock, the mouse wheel scrolls the bar sideways, and the current page's tab scrolls into view. Before, items past the window edge could not be reached with a mouse.
 - Drop-down menus now use the theme's colours, border and shape, instead of the plain Windows menu.
 - Text fields and drop-downs are the same height as buttons.

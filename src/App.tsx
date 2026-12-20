@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandPalette, PendingTray, Sidebar, Toasts } from "./components/Shell";
 import { Dialog } from "./components/ui";
-import { setLanguage } from "./i18n";
 import { createRestorePoint } from "./lib/actions";
 import { api, inTauri } from "./lib/api";
 import { saveSettings, useApp } from "./lib/store";
@@ -208,7 +207,6 @@ export default function App() {
   const error = useApp((s) => s.error);
 
   useEffect(() => applyTheme(theme), [theme]);
-  useEffect(() => setLanguage(settings.language), [settings.language]);
   useEffect(() => {
     if (inTauri) void api.setBackdrop(theme.backdrop, theme.mode === "dark").catch(() => undefined);
   }, [theme.backdrop, theme.mode]);

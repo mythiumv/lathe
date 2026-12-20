@@ -11,7 +11,6 @@ Latest release: **v0.1.2** (19 December 2026), https://github.com/mythiumv/lathe
 - Smart Optimize: proposes safe tweaks for your hardware and goal.
 - Cleanup, Startup apps, Monitor, Benchmark and an activity log.
 - 67 themes, including the flagship Fluid; a theme editor; share codes and a theme gallery. A theme can also set the layout (classic, floating sidebar, icon rail, top tabs, bottom dock, flat pages, tile home screen).
-- English and German interface, right-to-left support.
 - Command line and scheduled maintenance.
 - No telemetry. The only network use is the optional update check and theme gallery, and the Network activity page lists every request.
 - Installer and portable exe, with signed auto-updates.
@@ -56,6 +55,6 @@ Releases are built and signed on the developer's PC. The updater signing key is 
 
 - The exe and installer have no code-signing certificate, so Windows SmartScreen warns on first run. Fixing this needs a paid certificate.
 - Only tested on one Windows 11 PC. Windows 10 and non-English Windows are untested; see `KNOWN_LIMITATIONS.md`.
-- Tweak descriptions are English only. The German translation covers the interface.
+- The interface is English only.
 
 See also `PLAN.md` (original plan), `CHANGELOG.md`, `KNOWN_LIMITATIONS.md` and `CONTRIBUTING.md`.

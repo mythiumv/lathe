@@ -17,7 +17,6 @@ export interface Page {
 export interface Settings {
   applyMode: "instant" | "queue";
   dryRun: boolean;
-  language: string;
   themeId: string;
   followSystem: boolean;
   darkThemeId: string;
@@ -50,7 +49,6 @@ export interface Profile {
 export const DEFAULT_SETTINGS: Settings = {
   applyMode: "queue",
   dryRun: false,
-  language: "en",
   themeId: "lathe",
   followSystem: false,
   darkThemeId: "lathe",

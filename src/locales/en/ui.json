@@ -1,5 +1,4 @@
 {
-  "language.name": "English",
   "app.name": "Lathe",
   "app.tagline": "Reversible Windows tuning",
   "nav.home": "Home",
@@ -379,7 +378,6 @@
   "settings.module.dial": "Applied tweaks",
   "settings.module.wizard": "Smart Optimize",
   "settings.module.recent": "Recent activity",
-  "settings.language": "Language",
   "settings.presets": "Tweak selections",
   "settings.exportPreset": "Export applied tweaks",
   "settings.importPreset": "Import preset file",

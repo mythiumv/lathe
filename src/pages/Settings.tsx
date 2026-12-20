@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { Dialog, Segmented, Switch } from "../components/ui";
-import { LANGUAGES } from "../i18n";
 import { createRestorePoint, queue, runBatch } from "../lib/actions";
 import { switchPlan } from "../lib/profiles";
 import { api, inTauri } from "../lib/api";
@@ -167,9 +166,6 @@ export function SettingsPage() {
               <button key={m} className="chip" aria-pressed={s.homeModules.includes(m)} onClick={() => set({ homeModules: s.homeModules.includes(m) ? s.homeModules.filter((x) => x !== m) : [...s.homeModules, m] })}>{t(`settings.module.${m}`)}</button>
             ))}
           </div>
-        </Row>
-        <Row label={t("settings.language")}>
-          <select className="input" aria-label={t("settings.language")} value={s.language} onChange={(e) => set({ language: e.target.value })}>{LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
         </Row>
       </section>
 
