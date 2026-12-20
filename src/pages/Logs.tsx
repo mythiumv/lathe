@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Globe } from "lucide-react";
 import { PageHeader } from "../App";
@@ -7,6 +7,7 @@ import { runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { when } from "../lib/format";
 import { useApp } from "../lib/store";
+import { batches, rollbackPlan } from "../lib/history";
 import type { LogEntry, NetEntry } from "../lib/types";
 
 export function Activity() {
@@ -16,6 +17,14 @@ export function Activity() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [changes, setChanges] = useState<Record<string, { appliedAt: string }>>({});
   const [confirmAll, setConfirmAll] = useState(false);
+  const [rollback, setRollback] = useState<number | null>(null);
+  const tweaks = useApp((s) => s.tweaks);
+  const history = useMemo(() => batches(log).slice(0, 30), [log]);
+  const plan = rollback === null ? null : rollbackPlan(history, rollback, states);
+  const names = (list: string[]) =>
+    list.length > 3
+      ? t("history.andMore", { names: list.slice(0, 3).map((id) => t(`tweak:${id}.name`)).join(", "), count: list.length - 3 })
+      : list.map((id) => t(`tweak:${id}.name`)).join(", ");
   useEffect(() => {
     void api.activityLog(1000).then(setLog);
     void api.changeLog().then(setChanges);
@@ -45,6 +54,28 @@ export function Activity() {
           </tbody>
         </table>
       </section>
+      {history.length > 0 && (
+        <section className="panel flush">
+          <div style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>
+            <h2>{t("history.title")}</h2>
+            <p className="muted" style={{ fontSize: "0.86rem" }}>{t("history.lead")}</p>
+          </div>
+          <table className="table">
+            <tbody>
+              {history.map((b, i) => (
+                <tr key={b.id}>
+                  <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(b.ts)}</td>
+                  <td style={{ wordBreak: "break-word" }}>
+                    <div>{[b.applied.length && t("history.applied", { count: b.applied.length }), b.reverted.length && t("history.reverted", { count: b.reverted.length }), b.failed.length && t("history.failed", { count: b.failed.length })].filter(Boolean).join(" · ")}</div>
+                    <div className="faint" style={{ fontSize: "0.8rem" }}>{names([...b.applied, ...b.reverted])}</div>
+                  </td>
+                  <td className="num"><button className="btn small" disabled={busy} onClick={() => setRollback(i)}>{t("history.rollback")}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <section className="panel flush">
         <h2 style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>{t("activity.log")}</h2>
         {!log.length ? <p className="muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t("activity.empty")}</p> : (
@@ -69,6 +100,30 @@ export function Activity() {
         footer={<><button className="btn ghost" onClick={() => setConfirmAll(false)}>{t("common.cancel")}</button><button className="btn primary" onClick={() => { setConfirmAll(false); void runBatch([], ids); }}>{t("activity.revertAll")}</button></>}
       >
         <p>{t("activity.revertAllBody")}</p>
+      </Dialog>
+      <Dialog
+        open={rollback !== null}
+        onClose={() => setRollback(null)}
+        title={t("history.confirmTitle")}
+        footer={<>
+          <button className="btn ghost" onClick={() => setRollback(null)}>{t("common.cancel")}</button>
+          <button
+            className="btn primary"
+            disabled={!plan || (!plan.apply.length && !plan.revert.length)}
+            onClick={() => {
+              setRollback(null);
+              if (plan) void runBatch(plan.apply, plan.revert, { allowDangerous: plan.apply.some((id) => tweaks.find((x) => x.id === id)?.risk === "dangerous") });
+            }}
+          >{t("history.rollback")}</button>
+        </>}
+      >
+        {plan && (plan.apply.length || plan.revert.length ? (
+          <>
+            <p>{t("history.confirmBody", { when: rollback !== null ? when(history[rollback].ts) : "" })}</p>
+            {plan.revert.length > 0 && <p className="muted">{t("history.willRevert", { count: plan.revert.length })}: {names(plan.revert)}</p>}
+            {plan.apply.length > 0 && <p className="muted">{t("history.willApply", { count: plan.apply.length })}: {names(plan.apply)}</p>}
+          </>
+        ) : <p>{t("history.nothing")}</p>)}
       </Dialog>
     </>
   );

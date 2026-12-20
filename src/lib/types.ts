@@ -134,6 +134,8 @@ export interface LogEntry {
   kind: string;
   target: string;
   message: string;
+  /** Shared by the entries of one apply or revert batch. */
+  batch?: string;
 }
 
 export interface NetEntry {

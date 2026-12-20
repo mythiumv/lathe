@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- History in Activity: every batch of changes, with a button that rolls back to before it. Each tweak those batches touched goes back to how it was, and the dialog lists what will be reverted and applied again first.
 - Six Material Design themes: Material 1, 2 and 3, each in light and dark, built from each version's published baseline palette. They use Roboto, now bundled with the app and available in the theme editor, and Material 1 and 2 use a new "Paper" shadow style.
 - Nine new tweaks: hide Microsoft Rewards in Edge, stop Edge's promotional tabs, remove the news feed from Edge's new tab page, hide Edge's feedback button, stop Edge sending mistyped addresses, send Do Not Track from Edge, turn off Chrome usage statistics, hide the Settings Home page (Windows 11 23H2 and later), and always show all notification area icons (Windows 10).
 - A Restart Explorer button on the last step of Smart Optimize and in the notification after applying changes, shown when the changes only need Explorer restarted. When they need a sign-out or a restart instead, the notification says so.
@@ -36,6 +37,7 @@
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
+- Reverting changes now says "reverted" instead of "applied".
 - "Hide the boot logo and spinner" now shows the right state on Windows in languages other than English. It used to look for the English word "Yes", which bcdedit translates.
 - Opening a tweak's details no longer makes the switches below it fly loose for a moment.
 - Queuing a tweak no longer makes its row taller, so the rows below stay where they are.

@@ -277,6 +277,15 @@ impl Store {
         );
     }
 
+    /// Log an entry that belongs to one apply or revert batch, so the history
+    /// can show and undo batches as a whole.
+    pub fn log_batch(&self, batch: &str, kind: &str, target: &str, message: &str) {
+        self.append(
+            "activity.jsonl",
+            json!({ "kind": kind, "target": target, "message": message, "batch": batch }),
+        );
+    }
+
     pub fn activity(&self, limit: usize) -> Vec<Value> {
         self.tail("activity.jsonl", limit)
     }

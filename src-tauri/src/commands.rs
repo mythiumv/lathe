@@ -148,6 +148,11 @@ pub struct BatchResult {
     restore_point_error: Option<String>,
 }
 
+/// An ID shared by the log entries of one apply or revert call.
+fn batch_id() -> String {
+    chrono::Utc::now().format("%Y%m%dT%H%M%S%.3f").to_string()
+}
+
 /// Look up catalog tweaks by ID. Unknown IDs are reported as failed instead of
 /// being skipped, so the caller's counts add up.
 fn find_tweaks<'a>(cat: &'a [Tweak], ids: &[String], res: &mut BatchResult) -> Vec<&'a Tweak> {
@@ -217,6 +222,7 @@ pub async fn apply_tweaks(
     dry_run: bool,
     allow_dangerous: bool,
     restore_point: bool,
+    batch: Option<String>,
     on_progress: Channel<Progress>,
 ) -> R<BatchResult> {
     let _guard = app.busy.lock().await;
@@ -255,6 +261,7 @@ pub async fn apply_tweaks(
             }
         }
         let total = tweaks.len();
+        let batch = batch.unwrap_or_else(batch_id);
         for (index, t) in tweaks.into_iter().enumerate() {
             let r = if !t.os_ok(&p) {
                 Err("not supported on this Windows build".to_string())
@@ -269,11 +276,11 @@ pub async fn apply_tweaks(
             } else {
                 match store.apply_tweak(ops.as_ref(), t) {
                     Ok(()) => {
-                        store.log("apply", &t.id, "applied");
+                        store.log_batch(&batch, "apply", &t.id, "applied");
                         Ok(())
                     }
                     Err(e) => {
-                        store.log("error", &t.id, &format!("apply failed: {e}"));
+                        store.log_batch(&batch, "error", &t.id, &format!("apply failed: {e}"));
                         Err(e)
                     }
                 }
@@ -299,6 +306,7 @@ pub async fn apply_tweaks(
 pub async fn revert_tweaks(
     app: State<'_, App>,
     ids: Vec<String>,
+    batch: Option<String>,
     on_progress: Channel<Progress>,
 ) -> R<BatchResult> {
     let _guard = app.busy.lock().await;
@@ -307,6 +315,7 @@ pub async fn revert_tweaks(
         let mut res = BatchResult::default();
         let tweaks = find_tweaks(&cat, &ids, &mut res);
         let total = tweaks.len();
+        let batch = batch.unwrap_or_else(batch_id);
         for (index, t) in tweaks.into_iter().enumerate() {
             let rec = store.record(&t.id);
             let r = engine::revert(ops.as_ref(), t, rec.as_ref().map(|r| r.prev.as_slice()))
@@ -319,9 +328,9 @@ pub async fn revert_tweaks(
                     } else {
                         "reverted to Windows defaults"
                     };
-                    store.log("revert", &t.id, how);
+                    store.log_batch(&batch, "revert", &t.id, how);
                 }
-                Err(e) => store.log("error", &t.id, &format!("revert failed: {e}")),
+                Err(e) => store.log_batch(&batch, "error", &t.id, &format!("revert failed: {e}")),
             }
             let _ = on_progress.send(Progress {
                 index,

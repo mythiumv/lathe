@@ -27,9 +27,9 @@ export const api = {
   listTweaks: () => call<Tweak[]>("list_tweaks"),
   tweakStates: () => call<Record<string, TweakState>>("tweak_states"),
   planTweaks: (ids: string[]) => call<Record<string, Change[]>>("plan_tweaks", { ids }),
-  applyTweaks: (ids: string[], opts: { dryRun: boolean; allowDangerous: boolean; restorePoint: boolean }, onProgress: (p: Progress) => void) =>
+  applyTweaks: (ids: string[], opts: { dryRun: boolean; allowDangerous: boolean; restorePoint: boolean; batch?: string }, onProgress: (p: Progress) => void) =>
     call<BatchResult>("apply_tweaks", { ids, ...opts, onProgress: channel(onProgress) }),
-  revertTweaks: (ids: string[], onProgress: (p: Progress) => void) => call<BatchResult>("revert_tweaks", { ids, onProgress: channel(onProgress) }),
+  revertTweaks: (ids: string[], onProgress: (p: Progress) => void, batch?: string) => call<BatchResult>("revert_tweaks", { ids, batch, onProgress: channel(onProgress) }),
   changeLog: () => call<Record<string, { appliedAt: string }>>("change_log"),
   createRestorePoint: (description: string) => call<void>("create_restore_point", { description }),
   restartExplorer: () => call<void>("restart_explorer"),

@@ -38,11 +38,13 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
   if (!total) return;
   setState({ busy: { label: dryRun ? tr("busy.dryRun") : tr("busy.applying"), done: 0, total } });
   let failed: [string, string][] = [];
+  // One ID for the whole batch, so the history shows applies and reverts together.
+  const batch = new Date().toISOString();
   try {
     if (apply.length) {
       const r = await api.applyTweaks(
         apply,
-        { dryRun, allowDangerous: !!opts.allowDangerous, restorePoint: !!opts.restorePoint && !dryRun },
+        { dryRun, allowDangerous: !!opts.allowDangerous, restorePoint: !!opts.restorePoint && !dryRun, batch },
         (p) => setState((st) => ({ busy: st.busy && { ...st.busy, done: p.index + 1, current: p.id } })),
       );
       failed = failed.concat(r.failed);
@@ -52,6 +54,7 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
     if (revert.length && !dryRun) {
       const r = await api.revertTweaks(revert, (p) =>
         setState((st) => ({ busy: st.busy && { ...st.busy, done: apply.length + p.index + 1, current: p.id } })),
+        batch,
       );
       failed = failed.concat(r.failed);
     }
@@ -60,7 +63,7 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
     else if (failed.length) toast(tr("toast.partial", { ok, failed: failed.length, first: `${tr(`tweak:${failed[0][0]}.name`)}: ${failed[0][1]}` }), "error");
     else {
       const { note, action } = finishNote([...apply, ...revert]);
-      toast(tr("toast.applied", { count: ok }) + note, "success", action);
+      toast(tr(apply.length ? "toast.applied" : "toast.reverted", { count: ok }) + note, "success", action);
     }
   } catch (e) {
     toast(String(e), "error");
