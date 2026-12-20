@@ -1,5 +1,6 @@
 //! Lathe: reversible Windows tweaking, debloating and optimization.
 
+pub mod apps;
 pub mod bench;
 pub mod cleanup;
 pub mod cli;
@@ -167,6 +168,9 @@ pub fn run() {
             commands::tweak_states,
             commands::plan_tweaks,
             commands::apply_tweaks,
+            commands::list_apps,
+            commands::apps_installed,
+            commands::apps_run,
             commands::revert_tweaks,
             commands::change_log,
             commands::create_restore_point,

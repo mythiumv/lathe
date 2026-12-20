@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{bench, cleanup, cli, net, startup};
+use crate::{apps, bench, cleanup, cli, net, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -712,4 +712,90 @@ pub async fn update_install(
         .await
         .map_err(|e| e.to_string())?;
     app.restart();
+}
+
+const NO_WINGET: &str = "winget is not installed. Install App Installer from the Microsoft Store.";
+
+fn winget(args: &[String]) -> Result<i32, String> {
+    use std::os::windows::process::CommandExt;
+    std::process::Command::new("winget")
+        .args(args)
+        .creation_flags(0x0800_0000)
+        .output()
+        .map(|o| o.status.code().unwrap_or(-1))
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                NO_WINGET.to_string()
+            } else {
+                e.to_string()
+            }
+        })
+}
+
+#[tauri::command]
+pub fn list_apps() -> Vec<apps::AppEntry> {
+    apps::load_apps()
+}
+
+/// Catalog apps installed now, from `winget export` (read-only).
+#[tauri::command]
+pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
+    blocking(|| {
+        let file = std::env::temp_dir().join(format!("lathe-winget-{}.json", std::process::id()));
+        let args = [
+            "export".to_string(),
+            "-o".into(),
+            file.to_string_lossy().into_owned(),
+            "--accept-source-agreements".into(),
+            "--disable-interactivity".into(),
+        ];
+        let code = winget(&args);
+        let json = std::fs::read_to_string(&file);
+        let _ = std::fs::remove_file(&file);
+        code?;
+        // winget export can exit non-zero yet still write the file; no file means nothing to read.
+        let json = json.map_err(|e| format!("winget export failed: {e}"))?;
+        Ok(apps::installed_ids(&json, &apps::load_apps()))
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn apps_run(
+    app: State<'_, App>,
+    action: String,
+    ids: Vec<String>,
+    on_progress: Channel<Progress>,
+) -> R<BatchResult> {
+    let _guard = app.busy.lock().await;
+    let store = app.store.clone();
+    blocking(move || {
+        apps::validate(&ids, &apps::load_apps())?;
+        let mut res = BatchResult::default();
+        let batch = batch_id();
+        let total = ids.len();
+        for (index, id) in ids.into_iter().enumerate() {
+            let r = apps::winget_args(&action, &id)
+                .and_then(|a| winget(&a))
+                .and_then(|code| apps::outcome(&action, code));
+            let (kind, msg) = match &r {
+                Ok(m) => ("app", format!("{action}: {m}")),
+                Err(e) => ("error", format!("{action} failed: {e}")),
+            };
+            store.log_batch(&batch, kind, &id, &msg);
+            let _ = on_progress.send(Progress {
+                index,
+                total,
+                id: id.clone(),
+                ok: r.is_ok(),
+                error: r.clone().err(),
+            });
+            match r {
+                Ok(_) => res.ok.push(id),
+                Err(e) => res.failed.push((id, e)),
+            }
+        }
+        Ok(res)
+    })
+    .await?
 }
