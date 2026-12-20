@@ -4,7 +4,7 @@
 
 ### Added
 - Nine new tweaks: hide Microsoft Rewards in Edge, stop Edge's promotional tabs, remove the news feed from Edge's new tab page, hide Edge's feedback button, stop Edge sending mistyped addresses, send Do Not Track from Edge, turn off Chrome usage statistics, hide the Settings Home page (Windows 11 23H2 and later), and always show all notification area icons (Windows 10).
-- A Restart Explorer button on the last step of Smart Optimize, shown when the changes need it.
+- A Restart Explorer button on the last step of Smart Optimize and in the notification after applying changes, shown when the changes only need Explorer restarted. When they need a sign-out or a restart instead, the notification says so.
 - Themes can change the layout, not only the colours. Layout styles: classic, floating sidebar, icon rail (widens on hover), and tiles (Home shows categories as large tiles). Top navigation has pill tabs and a narrower page. Set it in the theme editor under Layout style.
 - Picking a theme now applies its layout. Navigation position in Settings can still override it afterwards.
 - 24 themes: One Dark, Deep Ocean, Ember, Slate, Midnight Violet, Monochrome Dark, Sakura, Mint, Sand and Monochrome Light, plus layout themes Aqua Glass, Graphite and Lagoon (floating), Studio (floating, right), Southpaw (right sidebar), Bloom, Bloom Night, Citrus and Arcade (tiles), Carbon, Linen and Ink (icon rail), Horizon (top tabs) and Aurora (top tabs, floating).

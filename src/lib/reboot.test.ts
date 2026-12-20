@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strongestReboot } from "./Wizard";
+import { strongestReboot } from "./actions";
 
 describe("strongestReboot", () => {
   it("picks the strongest restart a set of tweaks needs", () => {

@@ -5,6 +5,29 @@ import i18n from "../i18n";
 
 const tr = (k: string, o?: Record<string, unknown>) => i18n.t(k, o ?? {}) as string;
 
+const REBOOT_ORDER: Tweak["reboot"][] = ["none", "explorer", "signout", "reboot"];
+
+/** The strongest restart any of these tweaks needs: a restart covers a sign-out, which covers Explorer. */
+export function strongestReboot(tweaks: Pick<Tweak, "reboot">[]): Tweak["reboot"] {
+  return tweaks.reduce<Tweak["reboot"]>((m, t) => (REBOOT_ORDER.indexOf(t.reboot) > REBOOT_ORDER.indexOf(m) ? t.reboot : m), "none");
+}
+
+export async function restartExplorer() {
+  try {
+    await api.restartExplorer();
+    toast(tr("toast.explorerRestarted"), "success");
+  } catch (e) {
+    toast(String(e), "error");
+  }
+}
+
+/** After a batch, say what restart its changes still need; offer to restart Explorer when that is all. */
+function finishNote(ids: string[]) {
+  const need = strongestReboot(getState().tweaks.filter((t) => ids.includes(t.id)));
+  if (need === "explorer") return { note: "", action: { label: tr("wizard.restartExplorer"), run: () => void restartExplorer() } };
+  return { note: need === "none" ? "" : `\n${tr(`wizard.finish.${need}`)}`, action: undefined };
+}
+
 /** Apply and revert in one batch with streamed progress. */
 export async function runBatch(apply: string[], revert: string[], opts: { allowDangerous?: boolean; restorePoint?: boolean } = {}) {
   const s = getState();
@@ -35,7 +58,10 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
     const ok = total - failed.length;
     if (dryRun) toast(tr("toast.dryRunDone", { count: apply.length }), "info");
     else if (failed.length) toast(tr("toast.partial", { ok, failed: failed.length, first: `${tr(`tweak:${failed[0][0]}.name`)}: ${failed[0][1]}` }), "error");
-    else toast(tr("toast.applied", { count: ok }), "success");
+    else {
+      const { note, action } = finishNote([...apply, ...revert]);
+      toast(tr("toast.applied", { count: ok }) + note, "success", action);
+    }
   } catch (e) {
     toast(String(e), "error");
   } finally {

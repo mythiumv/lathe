@@ -10,6 +10,7 @@ import { CATEGORIES } from "../lib/categories";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
 import { navigate, refreshStates, setState, toast, useApp } from "../lib/store";
+import { restartExplorer, strongestReboot } from "../lib/actions";
 import type { Change, Tweak } from "../lib/types";
 
 type Goal = "gaming" | "work" | "privacy" | "balanced";
@@ -29,13 +30,6 @@ export function recommend(tweaks: Tweak[], states: Record<string, string>, goal:
   return tweaks.filter(
     (t) => t.risk !== "dangerous" && t.risk !== "advanced" && t.osOk && t.hwOk && states[t.id] === "notapplied" && t.goals.includes(goal),
   );
-}
-
-const REBOOT_ORDER: Tweak["reboot"][] = ["none", "explorer", "signout", "reboot"];
-
-/** The strongest restart any of these tweaks needs: a restart covers a sign-out, which covers Explorer. */
-export function strongestReboot(tweaks: Pick<Tweak, "reboot">[]): Tweak["reboot"] {
-  return tweaks.reduce<Tweak["reboot"]>((m, t) => (REBOOT_ORDER.indexOf(t.reboot) > REBOOT_ORDER.indexOf(m) ? t.reboot : m), "none");
 }
 
 export function Wizard() {
@@ -231,7 +225,7 @@ export function Wizard() {
                     <p className="row" style={{ gap: 8 }}><RebootIcon kind={result.reboot} /> {t(`wizard.finish.${result.reboot}`)}</p>
                   )}
                   {!result.dryRun && result.reboot === "explorer" && (
-                    <div><button className="btn" onClick={() => api.restartExplorer().then(() => toast(t("toast.explorerRestarted"), "success"), (e) => toast(String(e), "error"))}>{t("wizard.restartExplorer")}</button></div>
+                    <div><button className="btn" onClick={() => void restartExplorer()}>{t("wizard.restartExplorer")}</button></div>
                   )}
                   <p className="muted">{t("wizard.benchHint")}</p>
                   <div className="row">

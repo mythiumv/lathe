@@ -368,6 +368,9 @@ export function Toasts() {
           <motion.div key={x.id} className={`toast ${x.kind}`} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} role={x.kind === "error" ? "alert" : "status"}>
             {(() => { const Icon = TOAST_ICONS[x.kind]; return <Icon size={18} className="toast-icon" aria-hidden />; })()}
             <span className="grow">{x.text}</span>
+            {x.action && (
+              <button className="btn small" onClick={() => { x.action!.run(); setState((s) => ({ toasts: s.toasts.filter((y) => y.id !== x.id) })); }}>{x.action.label}</button>
+            )}
             <button className="toast-close" aria-label={t("common.close")} onClick={() => setState((s) => ({ toasts: s.toasts.filter((y) => y.id !== x.id) }))}><X size={14} /></button>
           </motion.div>
         ))}

@@ -65,6 +65,7 @@ export interface Toast {
   id: number;
   kind: "info" | "success" | "error";
   text: string;
+  action?: { label: string; run: () => void };
 }
 
 export interface Busy {
@@ -129,12 +130,12 @@ export function useApp<T>(select: (s: AppState) => T): T {
 }
 
 let toastId = 0;
-export function toast(text: string, kind: Toast["kind"] = "info") {
+export function toast(text: string, kind: Toast["kind"] = "info", action?: Toast["action"]) {
   const id = ++toastId;
   // Callers pass String(error); the "Error: " prefix adds nothing for the user.
   text = text.replace(/^Error: /, "");
-  setState((s) => ({ toasts: [...s.toasts, { id, kind, text }] }));
-  setTimeout(() => setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), kind === "error" ? 8000 : 4000);
+  setState((s) => ({ toasts: [...s.toasts, { id, kind, text, action }] }));
+  setTimeout(() => setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), action ? 15000 : kind === "error" ? 8000 : 4000);
 }
 
 export function navigate(page: Page) {
