@@ -97,7 +97,7 @@ export function Cleanup() {
             </div>
             <div className="row" style={{ marginInlineStart: "auto" }}>
               <button className="btn ghost" onClick={() => void run()} disabled={scanning || running}>{scanning ? t("cleanup.scanning") : t("cleanup.rescan")}</button>
-              <button className="btn primary" disabled={!sel.size || running} onClick={() => setConfirm(true)}>{t("cleanup.clean")}</button>
+              <button className="btn primary" disabled={!sel.size || running} onClick={() => setConfirm(true)}>{running ? t("cleanup.deleting") : t("cleanup.clean")}</button>
             </div>
           </section>
           <div className="panel flush">
@@ -134,7 +134,7 @@ export function Cleanup() {
         title={t("cleanup.confirmTitle")}
         footer={<><button className="btn ghost" onClick={() => setConfirm(false)}>{t("common.cancel")}</button><button className="btn danger" onClick={() => void clean()}>{t("cleanup.confirm")}</button></>}
       >
-        <p>{t("cleanup.confirmBody", { files, size: bytes(size), areas: chosen.length })}</p>
+        <p>{t("cleanup.confirmBody", { files: files.toLocaleString(), size: bytes(size), areas: chosen.length })}</p>
         <ul className="muted" style={{ margin: 0 }}>{chosen.map((x) => <li key={x.id}>{t(`clean.${x.id}`)}: {bytes(x.bytes)}</li>)}</ul>
       </Dialog>
     </>

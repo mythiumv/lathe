@@ -68,6 +68,12 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .nav-item[aria-current="page"] .nav-count { color: var(--c-text-muted); }
 .nav-item.danger { color: var(--c-danger); }
 .nav-spacer { flex: 1; }
+/* Themes, Activity and Settings stay reachable when the vertical sidebar has to scroll. */
+.shell:not([data-sidebar="top"], [data-shell="dock"]) .nav-spacer + .nav-group {
+  position: sticky; bottom: calc(var(--s) * -4); z-index: 1;
+  margin: calc(var(--s) * 2) calc(var(--s) * -3) calc(var(--s) * -4); padding: calc(var(--s) * 2) calc(var(--s) * 3) calc(var(--s) * 4);
+  background: inherit; backdrop-filter: inherit; border-top: 1px solid var(--c-border);
+}
 .main { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .titlebar { flex: none; height: 40px; display: flex; align-items: stretch; user-select: none; }
 .win-controls { display: flex; }
@@ -106,6 +112,8 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--c-accent) 88%, var(--c-text)); }
 .btn.danger { background: var(--c-danger); color: var(--c-bg); border-color: transparent; }
 .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--c-danger) 88%, var(--c-text)); }
+/* A faded accent fill still reads as "go"; disabled filled buttons drop the fill instead. */
+.btn:is(.primary, .danger):disabled { background: var(--c-surface); color: var(--c-text-faint); border-color: var(--c-border); opacity: 1; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--c-text-muted); }
 .btn.ghost:hover:not(:disabled) { color: var(--c-text); background: var(--c-surface-hover); }
 .btn.small { padding: calc(var(--s) * 1) calc(var(--s) * 2.5); font-size: 0.82rem; }
@@ -207,10 +215,16 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   border-radius: var(--r-xl); box-shadow: var(--shadow-2); max-width: 760px; margin-inline: auto;
 }
 .toasts { position: fixed; inset-inline-end: calc(var(--s) * 5); top: calc(var(--s) * 5); z-index: 60; display: flex; flex-direction: column; gap: calc(var(--s) * 2); width: min(380px, 90vw); }
-.toast { background: var(--c-surface); border: 1px solid var(--c-border-strong); border-inline-start: 4px solid var(--c-info); border-radius: var(--r-md); padding: calc(var(--s) * 3) calc(var(--s) * 4); box-shadow: var(--shadow-2); font-size: 0.9rem; }
-.toast.success { border-inline-start-color: var(--c-success); }
-.toast.error { border-inline-start-color: var(--c-danger); }
-.diff { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.toast { display: flex; align-items: flex-start; gap: calc(var(--s) * 2.5); background: var(--c-surface); border: 1px solid var(--c-border-strong); border-radius: var(--r-md); padding: calc(var(--s) * 3) calc(var(--s) * 2) calc(var(--s) * 3) calc(var(--s) * 3.5); box-shadow: var(--shadow-2); font-size: 0.9rem; white-space: pre-line; }
+.toast-icon { flex: none; margin-top: 1px; color: var(--c-info); }
+.toast.success .toast-icon { color: var(--c-success); }
+.toast.error .toast-icon { color: var(--c-danger); }
+.toast.error { border-color: color-mix(in srgb, var(--c-danger) 45%, var(--c-border-strong)); }
+.toast-close { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: -2px 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--c-text-faint); cursor: pointer; }
+.toast-close:hover { background: var(--c-surface-hover); color: var(--c-text); }
+.diff { width: 100%; border-collapse: collapse; font-size: 0.8rem; table-layout: fixed; }
+/* Same column widths in every tweak's table, so values line up down the dialog. */
+.diff th:nth-child(n + 2) { width: 20%; }
 .diff th { text-align: start; color: var(--c-text-faint); font-weight: 600; padding: 6px 8px; }
 .diff td { padding: 6px 8px; border-top: 1px solid var(--c-border); vertical-align: top; word-break: break-all; }
 .diff td.to { color: var(--c-accent); }

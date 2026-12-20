@@ -161,7 +161,7 @@ export function SettingsPage() {
             ))}
           </div>
         </Row>
-        <Row label={t("settings.language")} desc={t("settings.languageHint")}>
+        <Row label={t("settings.language")}>
           <select className="input" aria-label={t("settings.language")} value={s.language} onChange={(e) => set({ language: e.target.value })}>{LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
         </Row>
       </section>

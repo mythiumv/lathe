@@ -10,6 +10,18 @@
 - Icon-only navigation keeps each item's name for screen readers and shows it as a tooltip.
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
+### Changed
+- Smart Optimize: steps change as fast as pages do, instead of showing an empty page for about a second. The first step offers a benchmark snapshot before anything changes, so there is something to compare with afterwards. The review list only explains a choice when it depends on your hardware.
+- With dry run on, the apply buttons say "Run dry run", and Smart Optimize no longer says changes were applied.
+- Notifications show an icon for their type and a close button. Messages with several lines keep their line breaks.
+- Themes, Activity, Network activity and Settings stay at the bottom of the sidebar when the window is too short for the whole list.
+- Deleting a custom theme asks first. Theme card buttons show their names on hover.
+- The theme editor names fonts, shadows, backdrops and motion options in your language.
+- Disabled buttons no longer look like faded primary buttons.
+- The review dialog lines up the Now and After columns across all tweaks.
+- Cleanup shows "Deleting…" while it deletes, and large file counts use digit grouping.
+- Settings no longer shows a developer note under Language.
+
 ### Fixed
 - Leaving Startup apps while its scheduled tasks were still loading could leave a blank page until the app restarted. Any page that finished loading while you navigated away could cause the same.
 - Pages change faster: the old page now fades out in 0.12 s instead of using the slower spring, so moving between pages takes about 0.2 s instead of 0.7 s.

@@ -3,10 +3,11 @@ import { Check, Gamepad2, Briefcase, Lock, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
+import { pageVariants, useMotion } from "../theme/motion";
 import { RiskBadge } from "../components/ui";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
-import { getState, navigate, refreshStates, setState, toast, useApp } from "../lib/store";
+import { navigate, refreshStates, setState, toast, useApp } from "../lib/store";
 import type { Change, Tweak } from "../lib/types";
 
 type Goal = "gaming" | "work" | "privacy" | "balanced";
@@ -30,6 +31,9 @@ export function recommend(tweaks: Tweak[], states: Record<string, string>, goal:
 
 export function Wizard() {
   const { t } = useTranslation();
+  const { profile, still, page: transition } = useMotion();
+  const v = pageVariants(profile.transition, still);
+  const dryRun = useApp((s) => s.settings.dryRun);
   const info = useApp((s) => s.info)!;
   const tweaks = useApp((s) => s.tweaks);
   const states = useApp((s) => s.states);
@@ -38,7 +42,7 @@ export function Wizard() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Record<string, Change[]>>({});
   const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [result, setResult] = useState<{ ok: number; failed: number } | null>(null);
+  const [result, setResult] = useState<{ ok: number; failed: number; dryRun?: boolean } | null>(null);
   const list = useMemo(() => recommend(tweaks, states, goal), [tweaks, states, goal]);
   const hw = info.hardware;
   const steps = ["detect", "goal", "review", "apply"];
@@ -57,14 +61,13 @@ export function Wizard() {
     const ids = [...picked];
     setStep(3);
     setProgress({ done: 0, total: ids.length });
-    setState({ busy: { label: t("wizard.applying"), done: 0, total: ids.length } });
+    setState({ busy: { label: t(dryRun ? "busy.dryRun" : "wizard.applying"), done: 0, total: ids.length } });
     try {
-      const dryRun = getState().settings.dryRun;
       const r = await api.applyTweaks(ids, { dryRun, allowDangerous: false, restorePoint: !dryRun }, (p) => {
         setProgress({ done: p.index + 1, total: ids.length });
         setState((s) => ({ busy: s.busy && { ...s.busy, done: p.index + 1, current: p.id } }));
       });
-      setResult({ ok: r.ok.length, failed: r.failed.length });
+      setResult({ ok: r.ok.length, failed: r.failed.length, dryRun });
       if (r.failed.length) toast(r.failed.map(([id, e]) => `${t(`tweak:${id}.name`)}: ${e}`).join("\n"), "error");
     } catch (e) {
       toast(String(e), "error");
@@ -74,7 +77,6 @@ export function Wizard() {
       await refreshStates();
     }
   };
-  const reason = (x: Tweak) => [t("wizard.reason.goal"), x.hw ? t("wizard.reason.hw") : null, x.risk === "safe" ? t("wizard.reason.safe") : null].filter(Boolean).join(", ");
 
   return (
     <>
@@ -88,7 +90,7 @@ export function Wizard() {
         </ol>
       </PageHeader>
       <AnimatePresence mode="wait">
-        <motion.section key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)" }}>
+        <motion.section key={step} initial={v.initial} animate={v.animate} exit={v.exit} transition={transition} style={{ display: "flex", flexDirection: "column", gap: "calc(var(--s) * 4)" }}>
           {step === 0 && (
             <>
               <div className="panel">
@@ -104,7 +106,11 @@ export function Wizard() {
                   ))}
                 </dl>
               </div>
-              <div><button className="btn primary" onClick={() => setStep(1)}>{t("wizard.next")}</button></div>
+              <p className="muted" style={{ fontSize: "0.88rem" }}>{t("wizard.benchFirst")}</p>
+              <div className="row">
+                <button className="btn primary" onClick={() => setStep(1)}>{t("wizard.next")}</button>
+                <button className="btn ghost" onClick={() => navigate({ name: "benchmark" })}>{t("wizard.benchFirstBtn")}</button>
+              </div>
             </>
           )}
           {step === 1 && (
@@ -144,7 +150,7 @@ export function Wizard() {
                       <div className="grow">
                         <div className="row"><span className="tweak-title">{t(`tweak:${x.id}.name`)}</span><RiskBadge risk={x.risk} /></div>
                         <div className="tweak-desc">{t(`tweak:${x.id}.desc`)}</div>
-                        <div className="faint" style={{ fontSize: "0.8rem" }}>{t("wizard.why", { reason: reason(x) })}</div>
+                        {x.hw && <div className="faint" style={{ fontSize: "0.8rem" }}>{t("wizard.why", { reason: t("wizard.reason.hw") })}</div>}
                         {(plan[x.id] ?? []).map((c, i) => (
                           <div key={i} className="change-line">{c.target}: {c.from} → {c.to}</div>
                         ))}
@@ -156,7 +162,7 @@ export function Wizard() {
               <div className="sticky-actions">
                 <span className="muted grow">{t("wizard.selected", { count: picked.size, total: list.length })}</span>
                 <button className="btn ghost" onClick={() => setStep(1)}>{t("wizard.back")}</button>
-                <button className="btn primary" disabled={!picked.size} onClick={() => void apply()}>{t("wizard.apply")}</button>
+                <button className="btn primary" disabled={!picked.size} onClick={() => void apply()}>{t(dryRun ? "wizard.applyDry" : "wizard.apply")}</button>
               </div>
             </>
           )}
@@ -171,7 +177,7 @@ export function Wizard() {
               ) : (
                 <>
                   <h2>{t("wizard.done")}</h2>
-                  <p>{t("wizard.doneBody", { ok: result.ok })}</p>
+                  <p>{t(result.dryRun ? "wizard.doneDry" : "wizard.doneBody", { ok: result.ok })}</p>
                   <p className="muted">{t("wizard.benchHint")}</p>
                   <div className="row">
                     <button className="btn primary" onClick={() => navigate({ name: "benchmark" })}>{t("wizard.bench")}</button>

@@ -103,7 +103,7 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
       <p className="faint" style={{ fontSize: "0.85rem" }}>{t("themes.previewNote")}</p>
       <div style={grid}>
         <label className="field"><span className="field-label">{t("themes.name")}</span><input className="input" value={d.name} maxLength={60} onChange={(e) => up({ name: e.target.value })} /></label>
-        <Select label={t("themes.mode")} value={d.mode} options={["dark", "light"] as const} onChange={(v) => up({ mode: v })} />
+        <Select label={t("themes.mode")} value={d.mode} options={["dark", "light"] as const} optionLabel={(o) => t(`themes.opt.mode.${o}`)} onChange={(v) => up({ mode: v })} />
       </div>
       <div>
         <h3 style={{ marginBottom: 8 }}>{t("themes.colors")}</h3>
@@ -128,15 +128,15 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
           ))}
           <Slider label={t("token.blur")} value={d.blur} min={0} max={60} step={1} onChange={(v) => up({ blur: v })} />
           <Slider label={t("token.transparency")} value={d.transparency} min={0.3} max={1} step={0.01} onChange={(v) => up({ transparency: v })} />
-          <Select label={t("token.shadow")} value={d.shadow} options={["none", "soft", "deep", "glow"] as const} onChange={(v) => up({ shadow: v })} />
-          <Select label={t("token.backdrop")} value={d.backdrop} options={["none", "mica", "acrylic"] as const} onChange={(v) => up({ backdrop: v })} />
+          <Select label={t("token.shadow")} value={d.shadow} options={["none", "soft", "deep", "glow"] as const} optionLabel={(o) => t(`themes.opt.shadow.${o}`)} onChange={(v) => up({ shadow: v })} />
+          <Select label={t("token.backdrop")} value={d.backdrop} options={["none", "mica", "acrylic"] as const} optionLabel={(o) => t(`themes.opt.backdrop.${o}`)} onChange={(v) => up({ backdrop: v })} />
           <Slider label={t("token.iconStroke")} value={d.iconStroke} min={1} max={3} step={0.25} onChange={(v) => up({ iconStroke: v })} />
         </div>
       </div>
       <div>
         <h3 style={{ marginBottom: 8 }}>{t("themes.type")} / {t("themes.layout")}</h3>
         <div style={grid}>
-          <Select label={t("token.font")} value={d.font.family} options={["manrope", "nunito", "serif", "mono", "system"] as const} onChange={(v) => up({ font: { ...d.font, family: v } })} />
+          <Select label={t("token.font")} value={d.font.family} options={["manrope", "nunito", "serif", "mono", "system"] as const} optionLabel={(o) => t(`themes.opt.font.${o}`)} onChange={(v) => up({ font: { ...d.font, family: v } })} />
           <Slider label={t("token.fontScale")} value={d.font.scale} min={0.8} max={1.3} step={0.05} onChange={(v) => up({ font: { ...d.font, scale: v } })} />
           <Select label={t("token.density")} value={d.density} options={["compact", "comfortable"] as const} optionLabel={(o) => t(`settings.density.${o}`)} onChange={(v) => up({ density: v })} />
           <Select label={t("token.sidebar")} value={d.layout.sidebar} options={["left", "right", "top"] as const} optionLabel={(o) => t(`settings.sidebar.${o}`)} onChange={(v) => up({ layout: { ...d.layout, sidebar: v } })} />
@@ -152,8 +152,8 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
           <Slider label={t("token.mass")} value={d.motion.mass} min={0.1} max={5} step={0.1} onChange={(v) => up({ motion: { ...d.motion, mass: v } })} />
           <Slider label={t("token.durationScale")} value={d.motion.durationScale} min={0} max={3} step={0.05} onChange={(v) => up({ motion: { ...d.motion, durationScale: v } })} />
           <Slider label={t("token.stagger")} value={d.motion.stagger} min={0} max={0.3} step={0.005} onChange={(v) => up({ motion: { ...d.motion, stagger: v } })} />
-          <Select label={t("token.transition")} value={d.motion.transition} options={["fade", "slide", "scale", "morph"] as const} onChange={(v) => up({ motion: { ...d.motion, transition: v } })} />
-          <Select label={t("token.reducedMotion")} value={d.motion.reducedMotion} options={["system", "always", "never"] as const} onChange={(v) => up({ motion: { ...d.motion, reducedMotion: v } })} />
+          <Select label={t("token.transition")} value={d.motion.transition} options={["fade", "slide", "scale", "morph"] as const} optionLabel={(o) => t(`themes.opt.transition.${o}`)} onChange={(v) => up({ motion: { ...d.motion, transition: v } })} />
+          <Select label={t("token.reducedMotion")} value={d.motion.reducedMotion} options={["system", "always", "never"] as const} optionLabel={(o) => t(`themes.opt.reducedMotion.${o}`)} onChange={(v) => up({ motion: { ...d.motion, reducedMotion: v } })} />
           <label className="row spread"><span className="field-label">{t("token.parallax")}</span><Switch label={t("token.parallax")} checked={d.motion.parallax} onChange={() => up({ motion: { ...d.motion, parallax: !d.motion.parallax } })} /></label>
         </div>
       </div>
@@ -177,6 +177,7 @@ export function Themes({ focus }: { focus?: string }) {
   const settings = useApp((s) => s.settings);
   const [editing, setEditing] = useState<Theme | null>(null);
   const [importing, setImporting] = useState<Theme | null>(null);
+  const [deleting, setDeleting] = useState<Theme | null>(null);
   const [code, setCode] = useState<string | null>(null);
   const [gallery, setGallery] = useState<GalleryItem[] | null>(null);
   const [presetPreview, setPresetPreview] = useState<ReturnType<typeof parsePreset> | null>(null);
@@ -270,14 +271,14 @@ export function Themes({ focus }: { focus?: string }) {
       <div className="row" style={{ gap: 4 }}>
         {isCustom ? (
           <>
-            <button className="btn ghost small" onClick={() => setEditing(structuredClone(th))} aria-label={t("themes.edit")}><Pencil size={14} /></button>
-            <button className="btn ghost small" onClick={() => remove(th)} aria-label={t("themes.delete")}><Trash2 size={14} /></button>
+            <button className="btn ghost small" onClick={() => setEditing(structuredClone(th))} aria-label={t("themes.edit")} title={t("themes.edit")}><Pencil size={14} /></button>
+            <button className="btn ghost small" onClick={() => setDeleting(th)} aria-label={t("themes.delete")} title={t("themes.delete")}><Trash2 size={14} /></button>
           </>
         ) : (
           <button className="btn ghost small" onClick={() => duplicate(th)}>{t("themes.duplicate")}</button>
         )}
-        <button className="btn ghost small" onClick={() => void exportFile(th)} aria-label={t("themes.export")}><Download size={14} /></button>
-        <button className="btn ghost small" onClick={async () => { await navigator.clipboard.writeText(await encode("theme", th)); toast(t("toast.copied"), "success"); }} aria-label={t("themes.copyCode")}><Copy size={14} /></button>
+        <button className="btn ghost small" onClick={() => void exportFile(th)} aria-label={t("themes.export")} title={t("themes.export")}><Download size={14} /></button>
+        <button className="btn ghost small" onClick={async () => { await navigator.clipboard.writeText(await encode("theme", th)); toast(t("toast.copied"), "success"); }} aria-label={t("themes.copyCode")} title={t("themes.copyCode")}><Copy size={14} /></button>
       </div>
     </div>
   );
@@ -336,6 +337,14 @@ export function Themes({ focus }: { focus?: string }) {
             {contrastIssues(importing).map((i) => <div key={i.pair} style={{ color: "var(--c-danger)", fontSize: "0.85rem" }}>{t("themes.contrastIssue", { ...i })}</div>)}
           </>
         )}
+      </Dialog>
+      <Dialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={t("themes.deleteTitle", { name: deleting?.name ?? "" })}
+        footer={<><button className="btn ghost" onClick={() => setDeleting(null)}>{t("common.cancel")}</button><button className="btn danger" onClick={() => { remove(deleting!); setDeleting(null); }}>{t("themes.delete")}</button></>}
+      >
+        <p>{t("themes.deleteBody")}</p>
       </Dialog>
       <PresetPreview preview={presetPreview} onClose={() => setPresetPreview(null)} />
     </>

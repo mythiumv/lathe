@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Activity, Gauge, Home, LayoutGrid, Network, Palette, Rocket, Search, Settings, ShieldAlert, Sparkles, Timer, Trash2,
+  Activity, CircleAlert, CircleCheck, Gauge, Home, Info, LayoutGrid, Network, Palette, Rocket, Search, Settings, ShieldAlert, Sparkles, Timer, Trash2, X,
 } from "lucide-react";
+
+const TOAST_ICONS = { info: Info, success: CircleCheck, error: CircleAlert };
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyPending } from "../lib/actions";
@@ -134,7 +136,9 @@ export function PendingTray() {
     void api.changeLog().then((log) => setRecorded(new Set(Object.keys(log))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [review]);
-  const show = ids.length > 0 || !!busy;
+  // Smart Optimize shows its own progress.
+  const onWizard = useApp((s) => s.page.name === "wizard");
+  const show = ids.length > 0 || (!!busy && !onWizard);
   return (
     <>
       <AnimatePresence>
@@ -159,7 +163,7 @@ export function PendingTray() {
                 </div>
                 <button className="btn ghost" onClick={() => setState({ pending: {} })}>{t("tray.clear")}</button>
                 <button className="btn" onClick={() => setReview(true)}>{t("tray.review")}</button>
-                <button className="btn primary" onClick={() => void applyPending()}>{t("tray.apply")}</button>
+                <button className="btn primary" onClick={() => void applyPending()}>{t(settings.dryRun ? "tray.applyDry" : "tray.apply")}</button>
               </>
             )}
           </motion.div>
@@ -173,7 +177,7 @@ export function PendingTray() {
         footer={
           <>
             <button className="btn ghost" onClick={() => setReview(false)}>{t("common.cancel")}</button>
-            <button className="btn primary" onClick={() => { setReview(false); void applyPending(); }} disabled={!ids.length}>{t("tray.apply")}</button>
+            <button className="btn primary" onClick={() => { setReview(false); void applyPending(); }} disabled={!ids.length}>{t(settings.dryRun ? "tray.applyDry" : "tray.apply")}</button>
           </>
         }
       >
@@ -355,13 +359,16 @@ export function CommandPalette() {
 }
 
 export function Toasts() {
+  const { t } = useTranslation();
   const toasts = useApp((s) => s.toasts);
   return (
     <div className="toasts" aria-live="polite">
       <AnimatePresence>
         {toasts.map((x) => (
           <motion.div key={x.id} className={`toast ${x.kind}`} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} role={x.kind === "error" ? "alert" : "status"}>
-            {x.text}
+            {(() => { const Icon = TOAST_ICONS[x.kind]; return <Icon size={18} className="toast-icon" aria-hidden />; })()}
+            <span className="grow">{x.text}</span>
+            <button className="toast-close" aria-label={t("common.close")} onClick={() => setState((s) => ({ toasts: s.toasts.filter((y) => y.id !== x.id) }))}><X size={14} /></button>
           </motion.div>
         ))}
       </AnimatePresence>
