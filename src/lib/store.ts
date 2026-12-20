@@ -45,6 +45,8 @@ export interface Profile {
   id: string;
   name: string;
   ids: string[];
+  /** Curated app IDs installed when the profile was saved. */
+  apps?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
