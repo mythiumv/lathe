@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Lathe Guard in Settings: keeps Lathe in the tray, checks your changes after start-up and every 6 hours, and either re-applies what Windows reset or asks first. Danger Zone tweaks are never re-applied automatically.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.
 - Profiles in Settings: save the tweaks you have applied as a named set, such as Gaming or Work, and switch between sets. Switching applies the new set and reverts only the tweaks the previous profile had that the new one does not; tweaks in neither profile stay as they are.
 - History in Activity: every batch of changes, with a button that rolls back to before it. Each tweak those batches touched goes back to how it was, and the dialog lists what will be reverted and applied again first.

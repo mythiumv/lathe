@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { Dialog, Segmented, Switch } from "../components/ui";
 import { createRestorePoint, queue, runBatch } from "../lib/actions";
+import { guardMessage } from "../lib/guard";
 import { switchPlan } from "../lib/profiles";
 import { api, inTauri } from "../lib/api";
 import { decode, encode, makePreset, parsePreset } from "../lib/share";
-import { getState, navigate, saveSettings, toast, useApp, type Settings } from "../lib/store";
+import { getState, navigate, refreshStates, saveSettings, toast, useApp, type Settings } from "../lib/store";
 import { BUILTIN_THEMES } from "../theme/registry";
 
 function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
@@ -124,6 +125,24 @@ export function SettingsPage() {
     }
   };
 
+  const setGuard = async (enabled: boolean, mode = s.guard.mode) => {
+    try {
+      await api.guardSet(enabled, mode);
+      set({ guard: { enabled, mode } });
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+  const checkGuard = async () => {
+    try {
+      const m = guardMessage(await api.guardCheck(), s.guard.mode);
+      toast(t(m.key, { count: m.count }), "success");
+      await refreshStates();
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+
   return (
     <>
       <PageHeader title={t("settings.title")} />
@@ -200,6 +219,16 @@ export function SettingsPage() {
           <button className="btn" onClick={async () => { await navigator.clipboard.writeText(await encode("preset", makePreset("Shared preset", appliedIds()))); toast(t("toast.copied"), "success"); }}>{t("settings.copyPreset")}</button>
           <button className="btn" onClick={() => setCode("")}>{t("settings.pastePreset")}</button>
         </div>
+      </section>
+
+      <section className="panel">
+        <h2>{t("guard.title")}</h2>
+        <p className="muted" style={{ fontSize: "0.88rem", marginTop: 6 }}>{t("guard.lead")}</p>
+        <Row label={t("guard.enabled")}><Switch label={t("guard.enabled")} checked={s.guard.enabled} onChange={() => void setGuard(!s.guard.enabled)} /></Row>
+        <Row label={t("guard.mode")}>
+          <Segmented label={t("guard.mode")} value={s.guard.mode} onChange={(v) => s.guard.enabled ? void setGuard(true, v) : set({ guard: { ...s.guard, mode: v } })} options={[{ value: "auto", label: t("guard.mode.auto") }, { value: "ask", label: t("guard.mode.ask") }]} />
+        </Row>
+        <Row label={t("guard.check")}><button className="btn" onClick={() => void checkGuard()}>{t("guard.check")}</button></Row>
       </section>
 
       <section className="panel">
