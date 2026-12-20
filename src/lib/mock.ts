@@ -1,11 +1,13 @@
 // Browser-only mock backend for UI development. Never bundled into the
 // Tauri code path (loaded with a dynamic import only when Tauri is absent).
 import catalog from "../../src-tauri/catalog/catalog.json";
+import apps from "../../src-tauri/catalog/apps.json";
 import type { Tweak, TweakState } from "./types";
 
 const applied = new Set<string>(["privacy.advertising_id", "explorer.show_extensions", "privacy.bing_search", "debloat.widgets", "gaming.game_mode"]);
 // Tweaks Lathe has a record for. One of them is not applied, as if Windows Update had reset it.
 const recorded = new Set<string>([...applied, "privacy.activity_history"]);
+const installedApps = new Set<string>(["Mozilla.Firefox", "Microsoft.VisualStudioCode"]);
 let settings: Record<string, unknown> = { firstRunDone: true };
 const log: Record<string, unknown>[] = [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
 const record = (kind: string, target: string, batch: string) => log.unshift({ ts: new Date().toISOString(), kind, target, message: kind === "apply" ? "applied" : "reverted to recorded state", batch });
@@ -36,6 +38,23 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); recorded.add(id); record("apply", id, b); } }); }
     case "revert_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { applied.delete(id); recorded.delete(id); record("revert", id, b); }); }
     case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
+    case "list_apps": return apps;
+    case "apps_installed": return [...installedApps];
+    case "apps_run": {
+      const b = new Date().toISOString();
+      return progress(a.ids, (id) => {
+        if (a.action === "install") installedApps.add(id);
+        if (a.action === "uninstall") installedApps.delete(id);
+        log.unshift({ ts: new Date().toISOString(), kind: "app", target: id, message: `${a.action}: done`, batch: b });
+      });
+    }
+    case "guard_check": {
+      const reset = [...recorded].filter((id) => !applied.has(id));
+      const auto = (settings.guard as { mode?: string } | undefined)?.mode === "auto";
+      if (auto) reset.forEach((id) => { applied.add(id); record("apply", id, new Date().toISOString()); });
+      return { reset, reapplied: auto ? reset : [], failed: [], skippedDanger: [], osChanged: false };
+    }
+    case "guard_set": settings.guard = { enabled: a.enabled, mode: a.mode }; return null;
     case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;

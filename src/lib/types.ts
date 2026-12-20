@@ -45,6 +45,13 @@ export interface Progress {
   error: string | null;
 }
 
+export interface AppEntry {
+  id: string;
+  name: string;
+  category: string;
+  desc: string;
+}
+
 export interface BatchResult {
   ok: string[];
   failed: [string, string][];
@@ -144,4 +151,12 @@ export interface NetEntry {
   url: string;
   purpose: string;
   result: string;
+}
+
+export interface GuardReport {
+  reset: string[];
+  reapplied: string[];
+  failed: [string, string][];
+  skippedDanger: string[];
+  osChanged: boolean;
 }

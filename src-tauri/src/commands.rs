@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{bench, cleanup, cli, net, startup};
+use crate::{apps, bench, cleanup, cli, net, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -149,7 +149,7 @@ pub struct BatchResult {
 }
 
 /// An ID shared by the log entries of one apply or revert call.
-fn batch_id() -> String {
+pub(crate) fn batch_id() -> String {
     chrono::Utc::now().format("%Y%m%dT%H%M%S%.3f").to_string()
 }
 
@@ -535,6 +535,68 @@ pub async fn schedule_set(
     .await?
 }
 
+/// Runs one Guard check. `wait = false` skips (None) when a batch holds `busy`.
+pub async fn guard_run(app: &App, wait: bool) -> Option<crate::guard::GuardReport> {
+    let _guard = if wait {
+        app.busy.lock().await
+    } else {
+        app.busy.try_lock().ok()?
+    };
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        let auto = store
+            .settings()
+            .pointer("/guard/mode")
+            .and_then(Value::as_str)
+            == Some("auto");
+        let r = crate::guard::check(ops.as_ref(), &cat, &store, &p, auto);
+        crate::guard::notify(ops.as_ref(), &r, auto);
+        r
+    })
+    .await
+    .ok()
+}
+
+#[tauri::command]
+pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
+    guard_run(&app, true)
+        .await
+        .ok_or_else(|| "Guard check failed".into())
+}
+
+#[tauri::command]
+pub async fn guard_set(
+    handle: AppHandle,
+    app: State<'_, App>,
+    enabled: bool,
+    mode: String,
+) -> R<()> {
+    if mode != "auto" && mode != "ask" {
+        return Err("mode must be auto or ask".into());
+    }
+    let store = app.store.clone();
+    blocking(move || {
+        cli::guard_task(enabled)?;
+        store.patch_settings(json!({ "guard": { "enabled": enabled, "mode": mode } }));
+        store.log(
+            "schedule",
+            cli::GUARD_TASK,
+            if enabled { "registered" } else { "removed" },
+        );
+        Ok::<(), String>(())
+    })
+    .await??;
+    if enabled {
+        crate::ensure_tray(&handle);
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn set_backdrop(app: AppHandle, kind: String, dark: bool) -> R<()> {
     use window_vibrancy::*;
@@ -650,4 +712,91 @@ pub async fn update_install(
         .await
         .map_err(|e| e.to_string())?;
     app.restart();
+}
+
+const NO_WINGET: &str = "winget is not installed. Install App Installer from the Microsoft Store.";
+
+fn winget(args: &[String], limit: std::time::Duration) -> Result<i32, String> {
+    use std::os::windows::process::CommandExt;
+    let mut cmd = std::process::Command::new("winget");
+    cmd.args(args).creation_flags(0x0800_0000);
+    apps::run_with_deadline(&mut cmd, limit).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            NO_WINGET.to_string()
+        } else if e.kind() == std::io::ErrorKind::TimedOut {
+            "timed out".to_string()
+        } else {
+            e.to_string()
+        }
+    })
+}
+
+#[tauri::command]
+pub fn list_apps() -> Vec<apps::AppEntry> {
+    apps::load_apps()
+}
+
+/// Catalog apps installed now, from `winget export` (read-only).
+#[tauri::command]
+pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
+    blocking(|| {
+        static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let file =
+            std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()));
+        let args = [
+            "export".to_string(),
+            "-o".into(),
+            file.to_string_lossy().into_owned(),
+            "--accept-source-agreements".into(),
+            "--disable-interactivity".into(),
+        ];
+        let code = winget(&args, std::time::Duration::from_secs(120));
+        let json = std::fs::read_to_string(&file);
+        let _ = std::fs::remove_file(&file);
+        code?;
+        // winget export can exit non-zero yet still write the file; no file means nothing to read.
+        let json = json.map_err(|e| format!("winget export failed: {e}"))?;
+        apps::installed_ids(&json, &apps::load_apps())
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn apps_run(
+    app: State<'_, App>,
+    action: String,
+    ids: Vec<String>,
+    on_progress: Channel<Progress>,
+) -> R<BatchResult> {
+    let _guard = app.busy.lock().await;
+    let store = app.store.clone();
+    blocking(move || {
+        apps::validate(&ids, &apps::load_apps())?;
+        let mut res = BatchResult::default();
+        let total = ids.len();
+        for (index, id) in ids.into_iter().enumerate() {
+            let r = apps::winget_args(&action, &id)
+                .and_then(|a| winget(&a, std::time::Duration::from_secs(30 * 60)))
+                .and_then(|code| apps::outcome(&action, code));
+            let (kind, msg) = match &r {
+                Ok(m) => ("app", format!("{action}: {m}")),
+                Err(e) => ("error", format!("{action} failed: {e}")),
+            };
+            store.log(kind, &id, &msg);
+            let _ = on_progress.send(Progress {
+                index,
+                total,
+                id: id.clone(),
+                ok: r.is_ok(),
+                error: r.clone().err(),
+            });
+            match r {
+                Ok(_) => res.ok.push(id),
+                Err(e) => res.failed.push((id, e)),
+            }
+        }
+        Ok(res)
+    })
+    .await?
 }

@@ -15,7 +15,7 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/mythiumv/lathe/edit/main/site/" },
       customCss: ["@fontsource-variable/manrope", "./src/styles/lathe.css"],
       sidebar: [
-        { label: "Using Lathe", items: ["guides/install", "guides/features", "guides/sharing"] },
+        { label: "Using Lathe", items: ["guides/install", "guides/features", "guides/guard", "guides/apps", "guides/sharing"] },
         { label: "Contributing", items: ["contributing/building", "contributing/tweaks", "contributing/themes", "contributing/releases"] },
       ],
     }),

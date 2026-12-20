@@ -1,0 +1,218 @@
+[
+  {
+    "id": "Mozilla.Firefox",
+    "name": "Firefox",
+    "category": "browsers",
+    "desc": "Open-source browser from Mozilla"
+  },
+  {
+    "id": "Google.Chrome",
+    "name": "Google Chrome",
+    "category": "browsers",
+    "desc": "Google's browser"
+  },
+  {
+    "id": "Brave.Brave",
+    "name": "Brave",
+    "category": "browsers",
+    "desc": "Privacy-focused Chromium browser"
+  },
+  {
+    "id": "Opera.OperaGX",
+    "name": "Opera GX",
+    "category": "browsers",
+    "desc": "Browser with gaming features"
+  },
+  {
+    "id": "Vivaldi.Vivaldi",
+    "name": "Vivaldi",
+    "category": "browsers",
+    "desc": "Customizable Chromium browser"
+  },
+  {
+    "id": "Discord.Discord",
+    "name": "Discord",
+    "category": "chat",
+    "desc": "Voice, video and text chat"
+  },
+  {
+    "id": "Telegram.TelegramDesktop",
+    "name": "Telegram",
+    "category": "chat",
+    "desc": "Fast cloud messenger"
+  },
+  {
+    "id": "OpenWhisperSystems.Signal",
+    "name": "Signal",
+    "category": "chat",
+    "desc": "Private end-to-end encrypted messenger"
+  },
+  {
+    "id": "Zoom.Zoom",
+    "name": "Zoom",
+    "category": "chat",
+    "desc": "Video meetings"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "name": "Slack",
+    "category": "chat",
+    "desc": "Team chat"
+  },
+  {
+    "id": "Valve.Steam",
+    "name": "Steam",
+    "category": "gaming",
+    "desc": "Game store and launcher"
+  },
+  {
+    "id": "EpicGames.EpicGamesLauncher",
+    "name": "Epic Games Launcher",
+    "category": "gaming",
+    "desc": "Epic game store and launcher"
+  },
+  {
+    "id": "GOG.Galaxy",
+    "name": "GOG Galaxy",
+    "category": "gaming",
+    "desc": "GOG launcher and library manager"
+  },
+  {
+    "id": "Ubisoft.Connect",
+    "name": "Ubisoft Connect",
+    "category": "gaming",
+    "desc": "Ubisoft game launcher"
+  },
+  {
+    "id": "Playnite.Playnite",
+    "name": "Playnite",
+    "category": "gaming",
+    "desc": "Open-source library manager for all launchers"
+  },
+  {
+    "id": "VideoLAN.VLC",
+    "name": "VLC",
+    "category": "media",
+    "desc": "Plays almost any media file"
+  },
+  {
+    "id": "OBSProject.OBSStudio",
+    "name": "OBS Studio",
+    "category": "media",
+    "desc": "Recording and streaming"
+  },
+  {
+    "id": "Spotify.Spotify",
+    "name": "Spotify",
+    "category": "media",
+    "desc": "Music streaming"
+  },
+  {
+    "id": "Audacity.Audacity",
+    "name": "Audacity",
+    "category": "media",
+    "desc": "Audio editor"
+  },
+  {
+    "id": "HandBrake.HandBrake",
+    "name": "HandBrake",
+    "category": "media",
+    "desc": "Video transcoder"
+  },
+  {
+    "id": "Gyan.FFmpeg",
+    "name": "FFmpeg",
+    "category": "media",
+    "desc": "Command-line media converter"
+  },
+  {
+    "id": "Microsoft.VisualStudioCode",
+    "name": "Visual Studio Code",
+    "category": "development",
+    "desc": "Code editor"
+  },
+  {
+    "id": "Git.Git",
+    "name": "Git",
+    "category": "development",
+    "desc": "Version control"
+  },
+  {
+    "id": "GitHub.cli",
+    "name": "GitHub CLI",
+    "category": "development",
+    "desc": "GitHub from the terminal"
+  },
+  {
+    "id": "OpenJS.NodeJS.LTS",
+    "name": "Node.js LTS",
+    "category": "development",
+    "desc": "JavaScript runtime"
+  },
+  {
+    "id": "Python.Python.3.12",
+    "name": "Python 3.12",
+    "category": "development",
+    "desc": "Python interpreter"
+  },
+  {
+    "id": "Microsoft.WindowsTerminal",
+    "name": "Windows Terminal",
+    "category": "development",
+    "desc": "Modern terminal"
+  },
+  {
+    "id": "Docker.DockerDesktop",
+    "name": "Docker Desktop",
+    "category": "development",
+    "desc": "Containers"
+  },
+  {
+    "id": "7zip.7zip",
+    "name": "7-Zip",
+    "category": "utilities",
+    "desc": "File archiver"
+  },
+  {
+    "id": "Notepad++.Notepad++",
+    "name": "Notepad++",
+    "category": "utilities",
+    "desc": "Text editor"
+  },
+  {
+    "id": "Microsoft.PowerToys",
+    "name": "PowerToys",
+    "category": "utilities",
+    "desc": "Microsoft power-user utilities"
+  },
+  {
+    "id": "voidtools.Everything",
+    "name": "Everything",
+    "category": "utilities",
+    "desc": "Instant file search"
+  },
+  {
+    "id": "ShareX.ShareX",
+    "name": "ShareX",
+    "category": "utilities",
+    "desc": "Screenshots and screen capture"
+  },
+  {
+    "id": "qBittorrent.qBittorrent",
+    "name": "qBittorrent",
+    "category": "utilities",
+    "desc": "Torrent client"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "name": "Bitwarden",
+    "category": "utilities",
+    "desc": "Password manager"
+  },
+  {
+    "id": "KeePassXCTeam.KeePassXC",
+    "name": "KeePassXC",
+    "category": "utilities",
+    "desc": "Offline password manager"
+  }
+]

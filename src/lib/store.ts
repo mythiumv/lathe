@@ -6,7 +6,7 @@ import type { AnimationSetting } from "../theme/motion";
 
 export type PageName =
   | "home" | "category" | "danger" | "wizard" | "cleanup" | "startup" | "monitor"
-  | "benchmark" | "themes" | "settings" | "activity" | "network";
+  | "benchmark" | "themes" | "settings" | "activity" | "network" | "apps";
 
 export interface Page {
   name: PageName;
@@ -35,6 +35,7 @@ export interface Settings {
   customThemes: Theme[];
   maintenance: { enabled: boolean; frequency: "daily" | "weekly"; time: string };
   maintenanceCategories: string[] | null;
+  guard: { enabled: boolean; mode: "auto" | "ask" };
   /** Named sets of tweak IDs the user can switch between. */
   profiles: Profile[];
   activeProfile: string | null;
@@ -44,6 +45,8 @@ export interface Profile {
   id: string;
   name: string;
   ids: string[];
+  /** Curated app IDs installed when the profile was saved. */
+  apps?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -66,6 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   customThemes: [],
   maintenance: { enabled: false, frequency: "weekly", time: "12:00" },
   maintenanceCategories: null,
+  guard: { enabled: false, mode: "ask" },
   profiles: [],
   activeProfile: null,
 };

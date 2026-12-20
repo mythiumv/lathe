@@ -134,3 +134,23 @@ export function recommendedIn(category: string) {
   const s = getState();
   return s.tweaks.filter((t) => t.category === category && t.risk === "safe" && t.recommended && t.osOk && t.hwOk && s.states[t.id] === "notapplied");
 }
+
+/** Run one winget action over curated apps with progress. Returns the refreshed installed list (null when it could not be read). */
+export async function runApps(action: "install" | "update" | "uninstall", ids: string[]): Promise<string[] | null> {
+  if (getState().busy || !ids.length) return null;
+  if (getState().settings.dryRun) {
+    toast(tr("toast.appsDryRun", { count: ids.length }), "info");
+    return null;
+  }
+  setState({ busy: { label: tr(`busy.apps.${action}`), done: 0, total: ids.length } });
+  try {
+    const r = await api.appsRun(action, ids, (p) => setState((st) => ({ busy: st.busy && { ...st.busy, done: p.index + 1, current: p.id } })));
+    if (r.failed.length) toast(tr("toast.appsPartial", { ok: r.ok.length, failed: r.failed.length, first: `${r.failed[0][0]}: ${r.failed[0][1]}` }), "error");
+    else toast(tr("toast.appsDone", { count: r.ok.length }), "success");
+  } catch (e) {
+    toast(String(e), "error");
+  } finally {
+    setState({ busy: null });
+  }
+  return api.appsInstalled().catch(() => null);
+}
