@@ -20,7 +20,8 @@ export function Switch({ checked, queued, disabled, label, onChange }: { checked
         onChange();
       }}
     >
-      <motion.span className="knob" layout whileTap={{ scaleX: 1.25 }} />
+      {/* Animate only when the switch itself flips, not when its row moves in the list. */}
+      <motion.span className="knob" layout="position" layoutDependency={checked} whileTap={{ scaleX: 1.25 }} />
     </button>
   );
 }

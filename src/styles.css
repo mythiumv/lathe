@@ -189,6 +189,8 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .tweak-title { font-weight: 650; font-size: 0.98rem; }
 .tweak-desc { color: var(--c-text-muted); font-size: 0.88rem; max-width: 76ch; }
 .tweak-meta { display: flex; gap: calc(var(--s) * 3); align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 0.78rem; color: var(--c-text-faint); }
+/* A queued chip must not make its row taller, or every row below jumps. */
+.tweak-meta .chip { margin-block: -3px; }
 .meta-item { display: inline-flex; align-items: center; gap: 5px; }
 .tweak-body { padding: 0 calc(var(--s) * 5) calc(var(--s) * 4) calc(var(--s) * 5); display: grid; gap: calc(var(--s) * 3); font-size: 0.86rem; }
 .tweak-body dt { color: var(--c-text-faint); font-weight: 600; font-size: 0.8rem; }
