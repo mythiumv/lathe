@@ -138,6 +138,10 @@ export function recommendedIn(category: string) {
 /** Run one winget action over curated apps with progress. Returns the refreshed installed list (null when it could not be read). */
 export async function runApps(action: "install" | "update" | "uninstall", ids: string[]): Promise<string[] | null> {
   if (getState().busy || !ids.length) return null;
+  if (getState().settings.dryRun) {
+    toast(tr("toast.appsDryRun", { count: ids.length }), "info");
+    return null;
+  }
   setState({ busy: { label: tr(`busy.apps.${action}`), done: 0, total: ids.length } });
   try {
     const r = await api.appsRun(action, ids, (p) => setState((st) => ({ busy: st.busy && { ...st.busy, done: p.index + 1, current: p.id } })));

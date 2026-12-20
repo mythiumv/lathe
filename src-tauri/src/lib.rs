@@ -139,7 +139,8 @@ pub fn run() {
             if enabled || tray_flag {
                 ensure_tray(handle);
             }
-            if enabled {
+            // Setup runs once, so the loop starts once; it re-checks `guard_enabled` each tick.
+            {
                 let h = handle.clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(120)).await;

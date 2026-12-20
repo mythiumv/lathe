@@ -15,10 +15,9 @@ pub fn load_apps() -> Vec<AppEntry> {
 }
 
 /// Catalog IDs (in catalog casing) found in `winget export` output.
-pub fn installed_ids(export_json: &str, known: &[AppEntry]) -> Vec<String> {
-    let Ok(v) = serde_json::from_str::<serde_json::Value>(export_json) else {
-        return vec![];
-    };
+pub fn installed_ids(export_json: &str, known: &[AppEntry]) -> Result<Vec<String>, String> {
+    let v: serde_json::Value = serde_json::from_str(export_json)
+        .map_err(|e| format!("could not read the winget export: {e}"))?;
     let have: std::collections::HashSet<String> = v["Sources"]
         .as_array()
         .into_iter()
@@ -27,11 +26,11 @@ pub fn installed_ids(export_json: &str, known: &[AppEntry]) -> Vec<String> {
         .filter_map(|p| p["PackageIdentifier"].as_str())
         .map(str::to_lowercase)
         .collect();
-    known
+    Ok(known
         .iter()
         .filter(|a| have.contains(&a.id.to_lowercase()))
         .map(|a| a.id.clone())
-        .collect()
+        .collect())
 }
 
 pub fn winget_args(action: &str, id: &str) -> Result<Vec<String>, String> {
@@ -143,7 +142,11 @@ mod tests {
     fn parses_winget_export() {
         let json = r#"{"Sources":[{"Packages":[{"PackageIdentifier":"mozilla.firefox"},{"PackageIdentifier":"Other.App"}]}]}"#;
         let known = [entry("Mozilla.Firefox"), entry("Git.Git")];
-        assert_eq!(installed_ids(json, &known), vec!["Mozilla.Firefox"]);
+        assert_eq!(
+            installed_ids(json, &known).unwrap(),
+            vec!["Mozilla.Firefox"]
+        );
+        assert!(installed_ids("not json", &known).is_err());
     }
 
     #[test]

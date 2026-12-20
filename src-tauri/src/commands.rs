@@ -740,7 +740,10 @@ pub fn list_apps() -> Vec<apps::AppEntry> {
 #[tauri::command]
 pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
     blocking(|| {
-        let file = std::env::temp_dir().join(format!("lathe-winget-{}.json", std::process::id()));
+        static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let file =
+            std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()));
         let args = [
             "export".to_string(),
             "-o".into(),
@@ -754,7 +757,7 @@ pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
         code?;
         // winget export can exit non-zero yet still write the file; no file means nothing to read.
         let json = json.map_err(|e| format!("winget export failed: {e}"))?;
-        Ok(apps::installed_ids(&json, &apps::load_apps()))
+        apps::installed_ids(&json, &apps::load_apps())
     })
     .await?
 }
@@ -771,7 +774,6 @@ pub async fn apps_run(
     blocking(move || {
         apps::validate(&ids, &apps::load_apps())?;
         let mut res = BatchResult::default();
-        let batch = batch_id();
         let total = ids.len();
         for (index, id) in ids.into_iter().enumerate() {
             let r = apps::winget_args(&action, &id)
@@ -781,7 +783,7 @@ pub async fn apps_run(
                 Ok(m) => ("app", format!("{action}: {m}")),
                 Err(e) => ("error", format!("{action} failed: {e}")),
             };
-            store.log_batch(&batch, kind, &id, &msg);
+            store.log(kind, &id, &msg);
             let _ = on_progress.send(Progress {
                 index,
                 total,

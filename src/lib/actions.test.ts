@@ -6,11 +6,13 @@ vi.mock("./api", () => ({
     revertTweaks: vi.fn(async (ids: string[]) => ({ ok: ids, failed: [] })),
     tweakStates: vi.fn(async () => ({})),
     setSettings: vi.fn(async () => {}),
+    appsRun: vi.fn(async (_a: string, ids: string[]) => ({ ok: ids, failed: [] })),
+    appsInstalled: vi.fn(async () => []),
   },
 }));
 
 import { api } from "./api";
-import { runBatch } from "./actions";
+import { runApps, runBatch } from "./actions";
 import { DEFAULT_SETTINGS, getState, setState } from "./store";
 
 const pending = { a: "apply", b: "revert" } as const;
@@ -41,5 +43,25 @@ describe("runBatch", () => {
     await runBatch(["a"], ["b"]);
     expect(getState().pending).toEqual({});
     expect(getState().busy).toBeNull();
+  });
+});
+
+describe("runApps", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setState({ busy: null, toasts: [] });
+  });
+
+  it("dry run installs nothing and says so", async () => {
+    setState({ settings: { ...DEFAULT_SETTINGS, dryRun: true } });
+    expect(await runApps("install", ["a", "b"])).toBeNull();
+    expect(api.appsRun).not.toHaveBeenCalled();
+    expect(getState().toasts.length).toBe(1);
+  });
+
+  it("real run calls winget", async () => {
+    setState({ settings: { ...DEFAULT_SETTINGS, dryRun: false } });
+    await runApps("install", ["a"]);
+    expect(api.appsRun).toHaveBeenCalled();
   });
 });

@@ -136,21 +136,96 @@ fn apply_preset(ops: &dyn SystemOps, store: &Store, path: &str) -> i32 {
 
 pub const GUARD_TASK: &str = "Lathe Guard";
 
-fn guard_task_args(exe: &std::path::Path, enabled: bool) -> Vec<String> {
-    let tr = format!("\"{}\" --tray", exe.display());
-    let v: Vec<&str> = if enabled {
-        vec![
-            "/Create", "/F", "/TN", GUARD_TASK, "/TR", &tr, "/SC", "ONLOGON", "/RL", "HIGHEST",
-        ]
-    } else {
-        vec!["/Delete", "/F", "/TN", GUARD_TASK]
+fn xml_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+/// Task Scheduler XML for the Guard logon task. Plain `schtasks /Create` flags would leave the
+/// AC-power-only, stop-on-battery and 3-day limit defaults on, which kills a long-lived tray process.
+fn guard_task_xml(exe: &std::path::Path, user: &str) -> String {
+    let user = xml_escape(user);
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{user}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{user}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{exe}</Command>
+      <Arguments>--tray</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+"#,
+        exe = xml_escape(&exe.display().to_string())
+    )
+}
+
+fn guard_task_args(xml_file: Option<&std::path::Path>) -> Vec<String> {
+    let v: Vec<String> = match xml_file {
+        Some(f) => vec![
+            "/Create".into(),
+            "/F".into(),
+            "/TN".into(),
+            GUARD_TASK.into(),
+            "/XML".into(),
+            f.display().to_string(),
+        ],
+        None => vec![
+            "/Delete".into(),
+            "/F".into(),
+            "/TN".into(),
+            GUARD_TASK.into(),
+        ],
     };
-    v.into_iter().map(String::from).collect()
+    v
 }
 
 pub fn guard_task(enabled: bool) -> Result<(), String> {
+    if !enabled {
+        return run_schtasks(&guard_task_args(None), false);
+    }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    run_schtasks(&guard_task_args(&exe, enabled), enabled)
+    let user = match (std::env::var("USERDOMAIN"), std::env::var("USERNAME")) {
+        (Ok(d), Ok(u)) if !d.is_empty() => format!("{d}\\{u}"),
+        (_, Ok(u)) => u,
+        _ => return Err("cannot determine the current user".into()),
+    };
+    // schtasks expects UTF-16LE with a BOM for /XML.
+    let mut bytes = vec![0xFF, 0xFE];
+    for u in guard_task_xml(&exe, &user).encode_utf16() {
+        bytes.extend(u.to_le_bytes());
+    }
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let file = std::env::temp_dir().join(format!("lathe-guard-{}-{nanos}.xml", std::process::id()));
+    std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
+    let r = run_schtasks(&guard_task_args(Some(&file)), true);
+    let _ = std::fs::remove_file(&file);
+    r
 }
 
 pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String> {
@@ -206,13 +281,33 @@ fn run_schtasks(args: &[String], enabled: bool) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn guard_task_xml_has_required_settings() {
+        let exe = std::path::Path::new("C:\\Lathe & Co\\lathe.exe");
+        let x = super::guard_task_xml(exe, "PC\\o'neil");
+        for want in [
+            "<LogonTrigger>",
+            "<UserId>PC\\o&apos;neil</UserId>",
+            "<RunLevel>HighestAvailable</RunLevel>",
+            "<LogonType>InteractiveToken</LogonType>",
+            "<DisallowStartIfOnBatteries>false<",
+            "<StopIfGoingOnBatteries>false<",
+            "<ExecutionTimeLimit>PT0S<",
+            "<MultipleInstancesPolicy>IgnoreNew<",
+            "<Command>C:\\Lathe &amp; Co\\lathe.exe</Command>",
+            "<Arguments>--tray</Arguments>",
+        ] {
+            assert!(x.contains(want), "missing {want}");
+        }
+    }
+
+    #[test]
     fn guard_task_args() {
-        let exe = std::path::Path::new("C:\\Lathe\\lathe.exe");
-        let on = super::guard_task_args(exe, true);
-        assert!(on.contains(&"ONLOGON".to_string()) && on.contains(&"HIGHEST".to_string()));
-        let i = on.iter().position(|a| a == "/TR").unwrap();
-        assert!(on[i + 1].ends_with("--tray"));
-        assert_eq!(super::guard_task_args(exe, false)[0], "/Delete");
+        let f = std::path::Path::new("C:\\t\\g.xml");
+        let on = super::guard_task_args(Some(f));
+        assert_eq!(on[0], "/Create");
+        let i = on.iter().position(|a| a == "/XML").unwrap();
+        assert_eq!(on[i + 1], f.display().to_string());
+        assert_eq!(super::guard_task_args(None)[0], "/Delete");
     }
 
     #[test]

@@ -27,6 +27,8 @@
   "apps.retry": "Try again",
   "apps.uninstallTitle": "Uninstall these apps?",
   "apps.uninstallBody": "winget will remove them from this PC. Their settings and data may stay behind.",
+  "toast.appsDryRun_one": "Dry run: {{count}} app would be changed. Nothing was installed or removed.",
+  "toast.appsDryRun_other": "Dry run: {{count}} apps would be changed. Nothing was installed or removed.",
   "toast.appsDone": "{{count}} done",
   "toast.appsPartial": "{{ok}} done, {{failed}} failed. {{first}}",
   "nav.apps": "Apps",

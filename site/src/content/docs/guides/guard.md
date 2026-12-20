@@ -14,7 +14,7 @@ Open **Settings > Lathe Guard** and switch on **Keep Lathe Guard running**. Guar
 - checks 2 minutes after it starts and then every 6 hours;
 - runs as a single instance: starting Lathe again focuses the existing window.
 
-Close-to-tray happens only while Guard is on. The tray menu has Open Lathe, Check now and Quit.
+Close-to-tray happens only while Guard is on. The tray menu has Open Lathe, Check now and Quit Lathe.
 
 ## Modes
 
