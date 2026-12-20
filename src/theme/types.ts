@@ -9,8 +9,8 @@ export const COLOR_TOKENS: ColorToken[] = [
   "success", "warning", "danger", "info", "focus",
 ];
 
-export type FontKey = "manrope" | "nunito" | "serif" | "mono" | "system";
-export type Shadow = "none" | "soft" | "deep" | "glow";
+export type FontKey = "manrope" | "nunito" | "roboto" | "serif" | "mono" | "system";
+export type Shadow = "none" | "soft" | "deep" | "glow" | "paper";
 export type Transition = "fade" | "slide" | "scale" | "morph";
 export type ReducedMotion = "system" | "always" | "never";
 export type Backdrop = "none" | "mica" | "acrylic";

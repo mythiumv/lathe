@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "material-3",
+  "name": "Material 3",
+  "mode": "light",
+  "colors": {
+    "bg": "#FEF7FF",
+    "layer": "#F3EDF7",
+    "surface": "#F7F2FA",
+    "surfaceHover": "#ECE6F0",
+    "border": "#CAC4D0",
+    "borderStrong": "#79747E",
+    "text": "#1D1B20",
+    "textMuted": "#49454F",
+    "textFaint": "#68656c",
+    "accent": "#6750A4",
+    "accentText": "#FFFFFF",
+    "accentSoft": "#E8DEF8",
+    "success": "#386A20",
+    "warning": "#7D5700",
+    "danger": "#B3261E",
+    "info": "#00639B",
+    "focus": "#6750A4"
+  },
+  "radius": {
+    "sm": 8,
+    "md": 20,
+    "lg": 12,
+    "xl": 28
+  },
+  "density": "comfortable",
+  "font": {
+    "family": "roboto",
+    "scale": 1
+  },
+  "blur": 0,
+  "transparency": 1,
+  "shadow": "none",
+  "iconStroke": 1.75,
+  "backdrop": "none",
+  "layout": {
+    "sidebar": "left",
+    "sidebarWidth": 248,
+    "shell": "classic"
+  },
+  "motion": {
+    "stiffness": 210,
+    "damping": 22,
+    "mass": 0.9,
+    "durationScale": 1.15,
+    "stagger": 0.045,
+    "transition": "morph",
+    "reducedMotion": "system",
+    "parallax": true
+  }
+}

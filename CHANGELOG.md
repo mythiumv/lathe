@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Six Material Design themes: Material 1, 2 and 3, each in light and dark, built from each version's published baseline palette. They use Roboto, now bundled with the app and available in the theme editor, and Material 1 and 2 use a new "Paper" shadow style.
 - Nine new tweaks: hide Microsoft Rewards in Edge, stop Edge's promotional tabs, remove the news feed from Edge's new tab page, hide Edge's feedback button, stop Edge sending mistyped addresses, send Do Not Track from Edge, turn off Chrome usage statistics, hide the Settings Home page (Windows 11 23H2 and later), and always show all notification area icons (Windows 10).
 - A Restart Explorer button on the last step of Smart Optimize and in the notification after applying changes, shown when the changes only need Explorer restarted. When they need a sign-out or a restart instead, the notification says so.
 - Themes can change the layout, not only the colours. Layout styles: classic, floating sidebar, icon rail (widens on hover), and tiles (Home shows categories as large tiles). Top navigation has pill tabs and a narrower page. Set it in the theme editor under Layout style.

@@ -546,5 +546,7 @@
   "activity.msg.restore point created": "Restore point created",
   "activity.msg.restarted": "Restarted",
   "activity.msg.removed": "Removed",
-  "activity.msg.registered": "Registered"
+  "activity.msg.registered": "Registered",
+  "themes.opt.font.roboto": "Roboto",
+  "themes.opt.shadow.paper": "Paper (Material)"
 }
