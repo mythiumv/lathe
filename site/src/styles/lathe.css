@@ -33,3 +33,10 @@
   background-clip: text;
   color: transparent;
 }
+/* Keep the headline above the fold on phones. */
+@media (max-width: 50rem) {
+  .hero img {
+    width: 7rem;
+    height: auto;
+  }
+}

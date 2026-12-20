@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "prebuild": "node scripts/sync-readme.mjs",
+    "predev": "node scripts/sync-readme.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",

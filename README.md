@@ -33,7 +33,7 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | **Every tweak shows its work.** What it changes, where it runs, and how it was verified. | **Smart Optimize** proposes changes for your goal, grouped by category. You review each one and see which restart they need. |
 | ![The locked Danger Zone with its two-step unlock](docs/screenshots/danger.png) | ![Cleanup scan results sorted by size, with unsafe areas marked Review first](docs/screenshots/cleanup.png) |
 | **The Danger Zone** stays locked behind a hold and a typed phrase. | **Cleanup** shows every area and file before it deletes anything. |
-| ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![The Themes page with theme cards grouped by layout](docs/screenshots/themes.png) |
+| ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![The Themes page shown in the Material 3 Dark theme, with the six Material theme cards](docs/screenshots/themes.png) |
 | **Live monitor** for CPU, memory, GPU, disk and network. | **73 themes**, including Material 1, 2 and 3, and a live editor. Themes can also change the layout: floating sidebar, icon rail, top tabs, bottom dock, flat pages or a tile home screen. |
 
 <p align="center">

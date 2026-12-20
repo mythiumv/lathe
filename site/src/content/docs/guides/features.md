@@ -3,6 +3,8 @@ title: "Features"
 description: "What each part of Lathe does."
 ---
 
+<!-- Generated from README.md by scripts/sync-readme.mjs. Edit the README instead. -->
+
 | Area | What it does |
 | --- | --- |
 | Tweak catalog | 315 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
