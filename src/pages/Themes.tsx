@@ -128,7 +128,7 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
           ))}
           <Slider label={t("token.blur")} value={d.blur} min={0} max={60} step={1} onChange={(v) => up({ blur: v })} />
           <Slider label={t("token.transparency")} value={d.transparency} min={0.3} max={1} step={0.01} onChange={(v) => up({ transparency: v })} />
-          <Select label={t("token.shadow")} value={d.shadow} options={["none", "soft", "deep", "glow"] as const} optionLabel={(o) => t(`themes.opt.shadow.${o}`)} onChange={(v) => up({ shadow: v })} />
+          <Select label={t("token.shadow")} value={d.shadow} options={["none", "soft", "deep", "glow", "paper"] as const} optionLabel={(o) => t(`themes.opt.shadow.${o}`)} onChange={(v) => up({ shadow: v })} />
           <Select label={t("token.backdrop")} value={d.backdrop} options={["none", "mica", "acrylic"] as const} optionLabel={(o) => t(`themes.opt.backdrop.${o}`)} onChange={(v) => up({ backdrop: v })} />
           <Slider label={t("token.iconStroke")} value={d.iconStroke} min={1} max={3} step={0.25} onChange={(v) => up({ iconStroke: v })} />
         </div>
@@ -136,7 +136,7 @@ function Editor({ draft, onClose }: { draft: Theme; onClose: () => void }) {
       <div>
         <h3 style={{ marginBottom: 8 }}>{t("themes.type")} / {t("themes.layout")}</h3>
         <div style={grid}>
-          <Select label={t("token.font")} value={d.font.family} options={["manrope", "nunito", "serif", "mono", "system"] as const} optionLabel={(o) => t(`themes.opt.font.${o}`)} onChange={(v) => up({ font: { ...d.font, family: v } })} />
+          <Select label={t("token.font")} value={d.font.family} options={["manrope", "nunito", "roboto", "serif", "mono", "system"] as const} optionLabel={(o) => t(`themes.opt.font.${o}`)} onChange={(v) => up({ font: { ...d.font, family: v } })} />
           <Slider label={t("token.fontScale")} value={d.font.scale} min={0.8} max={1.3} step={0.05} onChange={(v) => up({ font: { ...d.font, scale: v } })} />
           <Select label={t("token.density")} value={d.density} options={["compact", "comfortable"] as const} optionLabel={(o) => t(`settings.density.${o}`)} onChange={(v) => up({ density: v })} />
           <Select label={t("token.sidebar")} value={d.layout.sidebar} options={["left", "right", "top"] as const} optionLabel={(o) => t(`settings.sidebar.${o}`)} onChange={(v) => up({ layout: { ...d.layout, sidebar: v } })} />

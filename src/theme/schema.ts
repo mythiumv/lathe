@@ -1,7 +1,7 @@
 import { COLOR_TOKENS, SHELL_STYLES, type Theme } from "./types";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const FONTS = ["manrope", "nunito", "serif", "mono", "system"];
+const FONTS = ["manrope", "nunito", "roboto", "serif", "mono", "system"];
 const MAX_IMAGE = 200 * 1024;
 
 const num = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
@@ -29,7 +29,7 @@ export function validateTheme(input: unknown): { theme?: Theme; errors: string[]
   if (!oneOf(o.density, ["compact", "comfortable"])) errors.push("Density must be compact or comfortable.");
   if (!oneOf(o.font?.family, FONTS) || !num(o.font?.scale, 0.8, 1.3)) errors.push("Font family or scale is invalid.");
   if (!num(o.blur, 0, 60) || !num(o.transparency, 0.3, 1)) errors.push("Blur or transparency is out of range.");
-  if (!oneOf(o.shadow, ["none", "soft", "deep", "glow"])) errors.push("Shadow style is invalid.");
+  if (!oneOf(o.shadow, ["none", "soft", "deep", "glow", "paper"])) errors.push("Shadow style is invalid.");
   if (!num(o.iconStroke, 1, 3)) errors.push("Icon stroke must be 1-3.");
   if (!oneOf(o.backdrop, ["none", "mica", "acrylic"])) errors.push("Backdrop is invalid.");
   if (!oneOf(o.layout?.sidebar, ["left", "right", "top"]) || !num(o.layout?.sidebarWidth, 180, 360)) errors.push("Layout is invalid.");

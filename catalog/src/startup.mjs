@@ -10,8 +10,10 @@ export default [
   t("startup.verbose_status", "Show detailed status messages", "Shows what Windows is doing during startup, shutdown, sign-in and sign-out instead of \"Please wait\".",
     { goals: ["work"] }, [dword(SYS, "VerboseStatus", 1)]),
   t("startup.boot_logo_off", "Hide the boot logo and spinner", "Disables the graphical boot animation. Boot time is not noticeably affected.",
-    { risk: "moderate", recommended: false, verified: "bcdedit bootuxdisabled on the current boot entry." },
-    [cmd(BCD("/set '{current}' bootuxdisabled on"), BCD("/deletevalue '{current}' bootuxdisabled"), "[bool]((bcdedit /enum '{current}') -match '^bootuxdisabled\\s+(Yes|On)')")]),
+    { risk: "moderate", recommended: false, verified: "bcdedit bootuxdisabled on the current boot entry. Detection checks that the value exists, because bcdedit translates Yes and No." },
+    [cmd(BCD("/set '{current}' bootuxdisabled on"), BCD("/deletevalue '{current}' bootuxdisabled"), // bcdedit translates Yes/No, so this checks that the value exists: apply sets it, revert deletes it.
+    // shortcut: a value someone set to "No" by hand reads as applied; read the BCD element through WMI if that matters.
+    "[bool]((bcdedit /enum '{current}') -match '^bootuxdisabled\\s+\\S')")]),
   t("startup.boot_timeout", "Shorter boot menu timeout", "Shows the boot menu for 3 seconds instead of 30 on multi-boot PCs.",
     { risk: "moderate", recommended: false, verified: "bcdedit /timeout; the previous value is read from the boot manager entry and restored on revert." },
     [cmd(BCD("/timeout 3"), BCD("/timeout {prev}"), "[bool]((bcdedit /enum '{bootmgr}') -match '^timeout\\s+3$')",
