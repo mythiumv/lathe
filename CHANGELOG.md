@@ -11,7 +11,7 @@
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Changed
-- Smart Optimize: steps change as fast as pages do, instead of showing an empty page for about a second. The first step offers a benchmark snapshot before anything changes, so there is something to compare with afterwards. The review list only explains a choice when it depends on your hardware.
+- Smart Optimize: steps change as fast as pages do, instead of showing an empty page for about a second. The first step offers a benchmark snapshot before anything changes, so there is something to compare with afterwards. The review list only explains a choice when it depends on your hardware. The review list has a Select all / Select none button.
 - With dry run on, the apply buttons say "Run dry run", and Smart Optimize no longer says changes were applied.
 - Notifications show an icon for their type and a close button. Messages with several lines keep their line breaks.
 - Themes, Activity, Network activity and Settings stay at the bottom of the sidebar when the window is too short for the whole list.

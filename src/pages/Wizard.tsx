@@ -139,7 +139,12 @@ export function Wizard() {
                 <div className="panel empty">{t("wizard.none")}</div>
               ) : (
                 <div className="panel flush">
-                  <div style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5)" }} className="muted">{t("wizard.selected", { count: picked.size, total: list.length })}</div>
+                  <div className="row spread muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5)" }}>
+                    <span>{t("wizard.selected", { count: picked.size, total: list.length })}</span>
+                    <button className="btn ghost small" onClick={() => setPicked(picked.size === list.length ? new Set() : new Set(list.map((x) => x.id)))}>
+                      {t(picked.size === list.length ? "wizard.selectNone" : "wizard.selectAll")}
+                    </button>
+                  </div>
                   {list.map((x) => (
                     <label key={x.id} className="tweak" style={{ display: "flex", gap: "calc(var(--s) * 3)", padding: "calc(var(--s) * 3) calc(var(--s) * 5)", cursor: "pointer" }}>
                       <input
