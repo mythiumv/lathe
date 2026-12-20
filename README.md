@@ -28,7 +28,7 @@ Screenshots use sample data from the browser preview (`npm run dev`).
 
 | Area | What it does |
 | --- | --- |
-| Tweak catalog | 306 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
+| Tweak catalog | 315 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
 | Apply modes | Instant (each switch applies at once) or Queue (review a diff, then apply in one batch); dry run in both |
 | Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, work, privacy), explains each pick, creates a restore point |
 | Cleanup | 14 scan areas with file lists and sizes; only files older than the stated age are removed |

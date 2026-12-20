@@ -104,4 +104,12 @@ export default [
     { risk: "moderate", tags: ["defender"], verified: "Set-MpPreference -SubmitSamplesConsent (0 = always prompt). Blocked when Tamper Protection forbids changes." },
     [{ type: "cmd", apply: "Set-MpPreference -SubmitSamplesConsent 0", revert: "Set-MpPreference -SubmitSamplesConsent {prev}",
        detect: "(Get-MpPreference).SubmitSamplesConsent -eq 0", capture: "(Get-MpPreference).SubmitSamplesConsent", default: "1" }]),
+  t("privacy.edge_feedback", "Hide the feedback button in Edge", "Removes Edge's Send feedback option, so diagnostic screenshots and logs cannot be attached and sent by mistake.",
+    { goals: ["privacy"], tags: ["edge"] }, [dword(EDGE, "UserFeedbackAllowed", 0)]),
+  t("privacy.edge_error_pages", "Don't send mistyped addresses from Edge", "When a site cannot be found, Edge stops sending the address to Microsoft to suggest similar pages.",
+    { goals: ["privacy"], tags: ["edge"] }, [dword(EDGE, "AlternateErrorPagesEnabled", 0)]),
+  t("privacy.edge_do_not_track", "Send Do Not Track from Edge", "Edge asks websites not to track you. Sites are free to ignore the request.",
+    { goals: ["privacy"], tags: ["edge"] }, [dword(EDGE, "ConfigureDoNotTrack", 1)]),
+  t("privacy.chrome_metrics", "Turn off Chrome usage statistics and crash reports", "Chrome stops sending usage statistics and crash reports to Google. Chrome then shows that it is managed by your organisation.",
+    { goals: ["privacy"], tags: ["browser"], verified: "MetricsReportingEnabled from Google's Chrome Enterprise policy list." }, [dword("HKLM\\SOFTWARE\\Policies\\Google\\Chrome", "MetricsReportingEnabled", 0)]),
 ];

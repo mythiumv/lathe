@@ -74,4 +74,10 @@ export default [
     [dword(`${POL}\\Windows Feeds`, "EnableFeeds", 0)]),
   t("debloat.ink_workspace", "Disable Windows Ink Workspace", "Turns off the Windows Ink Workspace pen menu. Pen input itself still works.",
     { risk: "moderate", tags: ["pen"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace", "AllowWindowsInkWorkspace", 0)]),
+  t("debloat.edge_rewards", "Hide Microsoft Rewards in Edge", "Removes the Microsoft Rewards icon and offers from Edge.",
+    { goals: ["balanced", "work"], tags: ["edge"] }, [dword(EDGE, "ShowMicrosoftRewards", 0)]),
+  t("debloat.edge_promo_tabs", "Stop Edge opening promotional tabs", "Edge no longer opens full-page tabs that advertise its features after updates.",
+    { goals: ["balanced", "work"], tags: ["edge"] }, [dword(EDGE, "PromotionalTabsEnabled", 0)]),
+  t("debloat.edge_ntp_news", "Remove the news feed from Edge's new tab page", "New tabs in Edge no longer show Microsoft Start news, ads and trending content.",
+    { goals: ["balanced", "work", "privacy"], tags: ["edge"] }, [dword(EDGE, "NewTabPageContentEnabled", 0)]),
 ];

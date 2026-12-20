@@ -1,4 +1,4 @@
-import { t, dword, CV, CDM } from "../lib.mjs";
+import { t, dword, sz, CV, LCV, CDM } from "../lib.mjs";
 
 export const category = "notifications";
 const NOTIF = `${CV}\\Notifications\\Settings`;
@@ -27,4 +27,6 @@ export default [
     { risk: "moderate" }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications", "DisableEnhancedNotifications", 1)]),
   t("notify.live_tiles", "Disable live tiles", "Stops Start tiles from downloading live updates.",
     { os: "w10", goals: ["balanced", "privacy"] }, [dword(PUSH_POLICY, "NoTileApplicationNotification", 1)]),
+  t("notifications.settings_home", "Hide the Home page in Settings", "Removes the Settings Home page, which promotes Game Pass, Microsoft 365 and OneDrive. Settings opens to System instead. Replaces any other Settings pages your organisation has hidden; revert restores them.",
+    { risk: "moderate", os: "w11", min: 22631, verified: "SettingsPageVisibility policy (Settings Page Visibility in the Control Panel templates); hide:home removes the Home page added in 23H2." }, [sz(`${LCV}\\Policies\\Explorer`, "SettingsPageVisibility", "hide:home")]),
 ];

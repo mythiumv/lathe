@@ -49,4 +49,6 @@ export default [
     [sz(BLOCKED, "{596AB062-B4D2-4215-9F74-E9109B0A8153}", "")]),
   t("taskbar.no_share", "Remove \"Share\" from the context menu", "Hides the Share entry from the Windows 10 right-click menu.", o({ os: "w10", recommended: false }),
     [sz(BLOCKED, "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}", "")]),
+  t("taskbar.show_all_tray_icons", "Always show all notification area icons", "Shows every icon in the notification area instead of hiding some behind an arrow.",
+    { os: "w10", reboot: "explorer", recommended: false }, [dword(`${CV}\\Explorer`, "EnableAutoTray", 0, 1)]),
 ];

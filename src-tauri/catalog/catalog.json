@@ -2419,6 +2419,112 @@
   "category": "debloat"
  },
  {
+  "id": "debloat.edge_rewards",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "balanced",
+   "work"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ShowMicrosoftRewards",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "debloat"
+ },
+ {
+  "id": "debloat.edge_promo_tabs",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "balanced",
+   "work"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "PromotionalTabsEnabled",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "debloat"
+ },
+ {
+  "id": "debloat.edge_ntp_news",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "balanced",
+   "work",
+   "privacy"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "NewTabPageContentEnabled",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "debloat"
+ },
+ {
   "id": "explorer.show_extensions",
   "risk": "safe",
   "os": {
@@ -5282,6 +5388,36 @@
   "category": "notifications"
  },
  {
+  "id": "notifications.settings_home",
+  "risk": "moderate",
+  "os": {
+   "win10": false,
+   "win11": true,
+   "minBuild": 22631,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "SettingsPageVisibility policy (Settings Page Visibility in the Control Panel templates); hide:home removes the Home page added in 23H2.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "SettingsPageVisibility",
+    "set": {
+     "kind": "sz",
+     "value": "hide:home"
+    },
+    "default": null
+   }
+  ],
+  "category": "notifications"
+ },
+ {
   "id": "perf.background_apps_w10",
   "risk": "moderate",
   "os": {
@@ -8088,6 +8224,142 @@
   "category": "privacy"
  },
  {
+  "id": "privacy.edge_feedback",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "privacy"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "UserFeedbackAllowed",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "privacy"
+ },
+ {
+  "id": "privacy.edge_error_pages",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "privacy"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "AlternateErrorPagesEnabled",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "privacy"
+ },
+ {
+  "id": "privacy.edge_do_not_track",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "edge"
+  ],
+  "goals": [
+   "privacy"
+  ],
+  "verified": "Group Policy registry value from the Microsoft administrative templates.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ConfigureDoNotTrack",
+    "set": {
+     "kind": "dword",
+     "value": 1
+    },
+    "default": null
+   }
+  ],
+  "category": "privacy"
+ },
+ {
+  "id": "privacy.chrome_metrics",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "none",
+  "tags": [
+   "browser"
+  ],
+  "goals": [
+   "privacy"
+  ],
+  "verified": "MetricsReportingEnabled from Google's Chrome Enterprise policy list.",
+  "recommended": true,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "MetricsReportingEnabled",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": null
+   }
+  ],
+  "category": "privacy"
+ },
+ {
   "id": "sec.smb1",
   "risk": "safe",
   "os": {
@@ -10445,6 +10717,39 @@
      "value": ""
     },
     "default": null
+   }
+  ],
+  "category": "taskbar"
+ },
+ {
+  "id": "taskbar.show_all_tray_icons",
+  "risk": "safe",
+  "os": {
+   "win10": true,
+   "win11": false,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": null,
+  "reboot": "explorer",
+  "tags": [],
+  "goals": [],
+  "verified": "Registry value written by the matching Windows setting.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+    "name": "EnableAutoTray",
+    "set": {
+     "kind": "dword",
+     "value": 0
+    },
+    "default": {
+     "kind": "dword",
+     "value": 1
+    }
    }
   ],
   "category": "taskbar"
