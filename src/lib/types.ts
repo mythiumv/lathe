@@ -49,6 +49,8 @@ export interface BatchResult {
   ok: string[];
   failed: [string, string][];
   restorePoint: string | null;
+  /** A requested restore point failed; the batch went ahead without one. */
+  restorePointError?: string | null;
 }
 
 export interface Hardware {

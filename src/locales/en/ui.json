@@ -521,5 +521,6 @@
   "bench.same": "Same",
   "bench.improved": "Lower than the baseline: better",
   "bench.worse": "Higher than the baseline: worse",
-  "bench.snapshotN": "Snapshot {{n}}"
+  "bench.snapshotN": "Snapshot {{n}}",
+  "toast.restoreSkipped": "Could not create a restore point ({{error}}). The changes were applied without one."
 }

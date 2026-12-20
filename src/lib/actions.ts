@@ -24,6 +24,7 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
       );
       failed = failed.concat(r.failed);
       if (r.restorePoint) toast(tr("toast.restoreCreated"), "success");
+      if (r.restorePointError) toast(tr("toast.restoreSkipped", { error: r.restorePointError }), "error");
     }
     if (revert.length && !dryRun) {
       const r = await api.revertTweaks(revert, (p) =>

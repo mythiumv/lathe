@@ -521,5 +521,6 @@
   "bench.same": "Gleich",
   "bench.improved": "Niedriger als der Ausgangswert: besser",
   "bench.worse": "Höher als der Ausgangswert: schlechter",
-  "bench.snapshotN": "Schnappschuss {{n}}"
+  "bench.snapshotN": "Schnappschuss {{n}}",
+  "toast.restoreSkipped": "Wiederherstellungspunkt konnte nicht erstellt werden ({{error}}). Die Änderungen wurden ohne ihn angewendet."
 }

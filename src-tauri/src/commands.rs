@@ -144,6 +144,22 @@ pub struct BatchResult {
     ok: Vec<String>,
     failed: Vec<(String, String)>,
     restore_point: Option<String>,
+    /// Set when a requested restore point failed and the batch went ahead without one.
+    restore_point_error: Option<String>,
+}
+
+/// Look up catalog tweaks by ID. Unknown IDs are reported as failed instead of
+/// being skipped, so the caller's counts add up.
+fn find_tweaks<'a>(cat: &'a [Tweak], ids: &[String], res: &mut BatchResult) -> Vec<&'a Tweak> {
+    ids.iter()
+        .filter_map(|id| {
+            let t = cat.iter().find(|t| &t.id == id);
+            if t.is_none() {
+                res.failed.push((id.clone(), "unknown tweak".into()));
+            }
+            t
+        })
+        .collect()
 }
 
 fn restore_point_script(desc: &str) -> String {
@@ -196,11 +212,8 @@ pub async fn apply_tweaks(
         app.platform.clone(),
     );
     blocking(move || {
-        let tweaks: Vec<&Tweak> = ids
-            .iter()
-            .filter_map(|id| cat.iter().find(|t| &t.id == id))
-            .collect();
         let mut res = BatchResult::default();
+        let tweaks = find_tweaks(&cat, &ids, &mut res);
         let has_danger = tweaks.iter().any(|t| t.risk == Risk::Dangerous);
         if has_danger && !(allow_dangerous && store.setting_bool("dangerUnlocked")) {
             return Err("Danger Zone tweaks require the Danger Zone to be unlocked.".to_string());
@@ -223,7 +236,7 @@ pub async fn apply_tweaks(
                         "A restore point is required before Danger Zone changes: {e}"
                     ))
                 }
-                Err(_) => {}
+                Err(e) => res.restore_point_error = Some(e),
             }
         }
         let total = tweaks.len();
@@ -276,12 +289,9 @@ pub async fn revert_tweaks(
     let _guard = app.busy.lock().await;
     let (ops, cat, store) = (app.ops.clone(), app.catalog.clone(), app.store.clone());
     blocking(move || {
-        let tweaks: Vec<&Tweak> = ids
-            .iter()
-            .filter_map(|id| cat.iter().find(|t| &t.id == id))
-            .collect();
-        let total = tweaks.len();
         let mut res = BatchResult::default();
+        let tweaks = find_tweaks(&cat, &ids, &mut res);
+        let total = tweaks.len();
         for (index, t) in tweaks.into_iter().enumerate() {
             let rec = store.record(&t.id);
             let r = engine::revert(ops.as_ref(), t, rec.as_ref().map(|r| r.prev.as_slice()))

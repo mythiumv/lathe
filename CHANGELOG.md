@@ -30,6 +30,8 @@
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
+- If the restore point before a batch cannot be created (for example because System Protection is off), Lathe now says so. Before, the batch went ahead without one and only the Activity log mentioned it.
+- A batch that names a tweak Lathe does not know reports it as failed instead of skipping it, so the counts in the result message add up.
 - The record of what each tweak replaced, and the settings file, are flushed to disk before they replace the old file. Before, a power cut at the wrong moment could leave an empty file.
 - The activity and network logs no longer grow without limit: past 2 MB they keep their newest half.
 - If settings cannot be saved, the Activity log says so instead of the change being lost silently.

@@ -68,6 +68,7 @@ export function Wizard() {
         setState((s) => ({ busy: s.busy && { ...s.busy, done: p.index + 1, current: p.id } }));
       });
       setResult({ ok: r.ok.length, failed: r.failed.length, dryRun });
+      if (r.restorePointError) toast(t("toast.restoreSkipped", { error: r.restorePointError }), "error");
       if (r.failed.length) toast(r.failed.map(([id, e]) => `${t(`tweak:${id}.name`)}: ${e}`).join("\n"), "error");
     } catch (e) {
       toast(String(e), "error");
