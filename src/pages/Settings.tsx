@@ -208,7 +208,7 @@ export function SettingsPage() {
         <Row label={t("settings.portable")}><span className="muted">{info.portable ? t("common.on") : t("common.off")}</span></Row>
       </section>
 
-      <Dialog open={code !== null} onClose={() => setCode(null)} title={t("settings.pastePreset")} footer={<button className="btn primary" onClick={() => void pasteCode()}>{t("common.confirm")}</button>}>
+      <Dialog open={code !== null} onClose={() => setCode(null)} title={t("settings.pastePreset")} footer={<><button className="btn ghost" onClick={() => setCode(null)}>{t("common.cancel")}</button><button className="btn primary" disabled={!code?.trim()} onClick={() => void pasteCode()}>{t("common.confirm")}</button></>}>
         <textarea className="input" rows={5} value={code ?? ""} onChange={(e) => setCode(e.target.value)} spellCheck={false} />
       </Dialog>
       <PresetPreview preview={preset.preview} onClose={preset.close} />

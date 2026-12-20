@@ -131,6 +131,8 @@ export function useApp<T>(select: (s: AppState) => T): T {
 let toastId = 0;
 export function toast(text: string, kind: Toast["kind"] = "info") {
   const id = ++toastId;
+  // Callers pass String(error); the "Error: " prefix adds nothing for the user.
+  text = text.replace(/^Error: /, "");
   setState((s) => ({ toasts: [...s.toasts, { id, kind, text }] }));
   setTimeout(() => setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), kind === "error" ? 8000 : 4000);
 }

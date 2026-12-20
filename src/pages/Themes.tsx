@@ -321,7 +321,7 @@ export function Themes({ focus }: { focus?: string }) {
           ))}</tbody></table>
         )}
       </section>
-      <Dialog open={code !== null} onClose={() => setCode(null)} title={t("themes.importCode")} footer={<button className="btn primary" onClick={() => void importCode()}>{t("common.confirm")}</button>}>
+      <Dialog open={code !== null} onClose={() => setCode(null)} title={t("themes.importCode")} footer={<><button className="btn ghost" onClick={() => setCode(null)}>{t("common.cancel")}</button><button className="btn primary" disabled={!code?.trim()} onClick={() => void importCode()}>{t("themes.import")}</button></>}>
         <textarea className="input" rows={5} value={code ?? ""} onChange={(e) => setCode(e.target.value)} spellCheck={false} />
       </Dialog>
       <Dialog

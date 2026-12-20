@@ -205,6 +205,8 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
   border-radius: var(--r-xl); box-shadow: var(--shadow-2); padding: calc(var(--s) * 6); display: flex; flex-direction: column; gap: calc(var(--s) * 4);
 }
 .dialog.wide { width: min(920px, 100%); }
+/* The dialog box itself only receives focus as a starting point; its controls show the focus ring. */
+.dialog:focus { outline: none; }
 .palette { align-self: start; margin-top: 12vh; padding: 0; gap: 0; }
 .palette input { border: 0; border-bottom: 1px solid var(--c-border); padding: calc(var(--s) * 4) calc(var(--s) * 5); background: transparent; font-size: 1.05rem; outline: none; width: 100%; }
 .palette-list { max-height: 50vh; overflow: auto; padding: calc(var(--s) * 2); }
