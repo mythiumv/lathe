@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Profiles in Settings: save the tweaks you have applied as a named set, such as Gaming or Work, and switch between sets. Switching applies the new set and reverts only the tweaks the previous profile had that the new one does not; tweaks in neither profile stay as they are.
 - History in Activity: every batch of changes, with a button that rolls back to before it. Each tweak those batches touched goes back to how it was, and the dialog lists what will be reverted and applied again first.
 - Six Material Design themes: Material 1, 2 and 3, each in light and dark, built from each version's published baseline palette. They use Roboto, now bundled with the app and available in the theme editor, and Material 1 and 2 use a new "Paper" shadow style.
 - Nine new tweaks: hide Microsoft Rewards in Edge, stop Edge's promotional tabs, remove the news feed from Edge's new tab page, hide Edge's feedback button, stop Edge sending mistyped addresses, send Do Not Track from Edge, turn off Chrome usage statistics, hide the Settings Home page (Windows 11 23H2 and later), and always show all notification area icons (Windows 10).

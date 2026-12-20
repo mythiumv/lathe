@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { Dialog, Segmented, Switch } from "../components/ui";
 import { LANGUAGES } from "../i18n";
-import { createRestorePoint, queue } from "../lib/actions";
+import { createRestorePoint, queue, runBatch } from "../lib/actions";
+import { switchPlan } from "../lib/profiles";
 import { api, inTauri } from "../lib/api";
 import { decode, encode, makePreset, parsePreset } from "../lib/share";
 import { getState, navigate, saveSettings, toast, useApp, type Settings } from "../lib/store";
@@ -66,6 +67,12 @@ export function SettingsPage() {
   const [code, setCode] = useState<string | null>(null);
   const [update, setUpdate] = useState<string | null>(null);
 
+  const busy = useApp((x) => !!x.busy);
+  const states = useApp((x) => x.states);
+  const [profileName, setProfileName] = useState<string | null>(null);
+  const [switching, setSwitching] = useState<string | null>(null);
+  const switchTarget = s.profiles.find((p) => p.id === switching);
+  const plan = switchTarget ? switchPlan(switchTarget.ids, s.profiles.find((p) => p.id === s.activeProfile && p.id !== switchTarget.id)?.ids ?? null, states) : null;
   const appliedIds = () => Object.entries(getState().states).filter(([, v]) => v === "applied").map(([k]) => k)
     .filter((id) => getState().tweaks.find((x) => x.id === id)?.risk !== "dangerous");
   const exportPreset = async () => {
@@ -167,6 +174,29 @@ export function SettingsPage() {
       </section>
 
       <section className="panel">
+        <div className="row spread">
+          <div>
+            <h2>{t("profiles.title")}</h2>
+            <p className="muted" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("profiles.lead")}</p>
+          </div>
+          <button className="btn" onClick={() => setProfileName("")}>{t("profiles.save")}</button>
+        </div>
+        {s.profiles.length === 0 && <p className="faint" style={{ paddingTop: "calc(var(--s) * 3)" }}>{t("profiles.empty")}</p>}
+        {s.profiles.map((p) => {
+          const active = s.activeProfile === p.id;
+          return (
+            <Row key={p.id} label={p.name} desc={t("profiles.count", { count: p.ids.length })}>
+              <div className="row" style={{ gap: 6 }}>
+                {active && <span className="chip" style={{ color: "var(--c-accent)" }}>{t("profiles.active")}</span>}
+                <button className="btn small" disabled={busy} onClick={() => setSwitching(p.id)}>{t(active ? "profiles.reapply" : "profiles.switch")}</button>
+                <button className="btn ghost small" onClick={() => set({ profiles: s.profiles.filter((x) => x.id !== p.id), activeProfile: active ? null : s.activeProfile })}>{t("themes.delete")}</button>
+              </div>
+            </Row>
+          );
+        })}
+      </section>
+
+      <section className="panel">
         <h2>{t("settings.presets")}</h2>
         <div className="row" style={{ paddingTop: "calc(var(--s) * 3)" }}>
           <button className="btn" onClick={() => void exportPreset()}>{t("settings.exportPreset")}</button>
@@ -212,6 +242,44 @@ export function SettingsPage() {
         <textarea className="input" rows={5} value={code ?? ""} onChange={(e) => setCode(e.target.value)} spellCheck={false} />
       </Dialog>
       <PresetPreview preview={preset.preview} onClose={preset.close} />
+      <Dialog
+        open={profileName !== null}
+        onClose={() => setProfileName(null)}
+        title={t("profiles.save")}
+        footer={<>
+          <button className="btn ghost" onClick={() => setProfileName(null)}>{t("common.cancel")}</button>
+          <button className="btn primary" disabled={!profileName?.trim()} onClick={() => {
+            const p = { id: `p${Date.now()}`, name: profileName!.trim().slice(0, 40), ids: appliedIds() };
+            set({ profiles: [...s.profiles, p], activeProfile: p.id });
+            setProfileName(null);
+            toast(t("profiles.saved", { name: p.name, count: p.ids.length }), "success");
+          }}>{t("profiles.saveBtn")}</button>
+        </>}
+      >
+        <p className="muted">{t("profiles.saveBody", { count: appliedIds().length })}</p>
+        <input className="input" style={{ width: "100%", marginTop: 12 }} aria-label={t("profiles.name")} placeholder={t("profiles.namePlaceholder")} value={profileName ?? ""} onChange={(e) => setProfileName(e.target.value)} />
+      </Dialog>
+      <Dialog
+        open={!!switchTarget}
+        onClose={() => setSwitching(null)}
+        title={t("profiles.switchTitle", { name: switchTarget?.name })}
+        footer={<>
+          <button className="btn ghost" onClick={() => setSwitching(null)}>{t("common.cancel")}</button>
+          <button className="btn primary" disabled={!plan || (!plan.apply.length && !plan.revert.length)} onClick={() => {
+            const target = switchTarget!;
+            setSwitching(null);
+            set({ activeProfile: target.id });
+            if (plan) void runBatch(plan.apply, plan.revert, { restorePoint: s.restoreBeforeBatch && plan.apply.length > 0 });
+          }}>{t("profiles.switch")}</button>
+        </>}
+      >
+        {plan && (plan.apply.length || plan.revert.length ? (
+          <>
+            {plan.apply.length > 0 && <p>{t("profiles.willApply", { count: plan.apply.length })}</p>}
+            {plan.revert.length > 0 && <p>{t("profiles.willRevert", { count: plan.revert.length })}</p>}
+          </>
+        ) : <p>{t("profiles.nothing")}</p>)}
+      </Dialog>
     </>
   );
 }

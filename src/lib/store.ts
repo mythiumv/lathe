@@ -36,6 +36,15 @@ export interface Settings {
   customThemes: Theme[];
   maintenance: { enabled: boolean; frequency: "daily" | "weekly"; time: string };
   maintenanceCategories: string[] | null;
+  /** Named sets of tweak IDs the user can switch between. */
+  profiles: Profile[];
+  activeProfile: string | null;
+}
+
+export interface Profile {
+  id: string;
+  name: string;
+  ids: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -59,6 +68,8 @@ export const DEFAULT_SETTINGS: Settings = {
   customThemes: [],
   maintenance: { enabled: false, frequency: "weekly", time: "12:00" },
   maintenanceCategories: null,
+  profiles: [],
+  activeProfile: null,
 };
 
 export interface Toast {
