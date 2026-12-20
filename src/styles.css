@@ -448,6 +448,10 @@ main.page:focus { outline: none; }
 .shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-count, .nav-group-label, .brand span, .search-btn kbd) { display: none; }
 .shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar:not(:hover, :has(:focus-visible)) :is(.nav-label, .search-btn span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .shell[data-shell="rail"] .sidebar-resizer { display: none; }
+/* Icons sized to the 72px rail and centred in it; same position when the rail widens, so they do not jump. */
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar :is(.nav-item, .search-btn) .lucide { width: 20px; height: 20px; }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .sidebar :is(.nav-item, .search-btn) { padding-inline-start: calc((72px - var(--s) * 6 - 20px) / 2); }
+.shell[data-shell="rail"]:not([data-sidebar="top"]) .brand { padding-inline-start: calc((72px - var(--s) * 6 - 26px) / 2); }
 :root[data-still="true"] .shell[data-shell="rail"] .sidebar { transition: none; }
 
 /* Tiles: Home shows categories as large colour tiles instead of the dial. */

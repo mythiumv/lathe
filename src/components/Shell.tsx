@@ -81,7 +81,7 @@ export function Sidebar() {
         <span>{t("app.name")}</span>
       </div>
       <button className="search-btn" title={t("nav.search")} onClick={() => setState({ paletteOpen: true })}>
-        <Search size={16} />
+        <Search size={18} />
         <span>{t("nav.search")}</span>
         <kbd>Ctrl K</kbd>
       </button>
