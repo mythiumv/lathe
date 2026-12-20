@@ -533,5 +533,6 @@
   "wizard.finish.reboot": "Restart your PC to finish.",
   "wizard.restartExplorer": "Restart Explorer now",
   "toast.explorerRestarted": "Explorer restarted.",
-  "activity.kind.explorer": "Explorer"
+  "activity.kind.explorer": "Explorer",
+  "wizard.noMatch": "No suggested changes match your search."
 }

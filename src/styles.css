@@ -98,7 +98,7 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 1px 6px; border: 1px so
   border: 1px solid var(--c-border); border-radius: var(--r-lg); box-shadow: var(--shadow-1);
   padding: calc(var(--s) * 5);
 }
-.panel.flush { padding: 0; overflow: hidden; }
+.panel.flush { padding: 0; overflow: clip; } /* clip, not hidden: hidden would stop sticky headers inside from sticking */
 .grid { display: grid; gap: calc(var(--s) * 4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--s) * 3); margin-bottom: calc(var(--s) * 3); }
 

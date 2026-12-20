@@ -533,5 +533,6 @@
   "wizard.finish.reboot": "Starten Sie den PC neu, um abzuschließen.",
   "wizard.restartExplorer": "Explorer jetzt neu starten",
   "toast.explorerRestarted": "Explorer neu gestartet.",
-  "activity.kind.explorer": "Explorer"
+  "activity.kind.explorer": "Explorer",
+  "wizard.noMatch": "Keine vorgeschlagene Änderung passt zu Ihrer Suche."
 }

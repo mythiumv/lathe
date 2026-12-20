@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { pageVariants, useMotion } from "../theme/motion";
 import { RiskBadge } from "../components/ui";
-import { RebootIcon } from "../components/TweakList";
+import { EMPTY_FILTERS, RebootIcon, useFiltered } from "../components/TweakList";
 import { CATEGORIES } from "../lib/categories";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
@@ -53,9 +53,11 @@ export function Wizard() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [result, setResult] = useState<{ ok: number; failed: number; dryRun?: boolean; reboot?: Tweak["reboot"] } | null>(null);
   const list = useMemo(() => recommend(tweaks, states, goal), [tweaks, states, goal]);
+  const [query, setQuery] = useState("");
+  const shown = useFiltered(list, { ...EMPTY_FILTERS, query, showIncompatible: true });
   const groups = useMemo(
-    () => CATEGORIES.map((c) => ({ id: c.id, icon: c.icon, items: list.filter((x) => x.category === c.id) })).filter((g) => g.items.length),
-    [list],
+    () => CATEGORIES.map((c) => ({ id: c.id, icon: c.icon, items: shown.filter((x) => x.category === c.id) })).filter((g) => g.items.length),
+    [shown],
   );
   const reboot = strongestReboot(list.filter((x) => picked.has(x.id)));
   const toggleAll = (ids: string[], on: boolean) =>
@@ -65,6 +67,7 @@ export function Wizard() {
 
   const toReview = async () => {
     setPicked(new Set(list.map((x) => x.id)));
+    setQuery("");
     setStep(2);
     setPlan({});
     try {
@@ -100,8 +103,8 @@ export function Wizard() {
       <PageHeader title={t("wizard.title")} lead={t("wizard.lead")}>
         <ol className="steps" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {steps.map((s, i) => (
-            <li key={s} className="step" data-active={i === step} data-done={i < step}>
-              <b>{i < step ? <Check size={14} /> : i + 1}</b> {t(`wizard.step.${s}`)}
+            <li key={s} className="step" data-active={i === step} data-done={i < step || (i === 3 && !!result)}>
+              <b>{i < step || (i === 3 && result) ? <Check size={14} /> : i + 1}</b> {t(`wizard.step.${s}`)}
             </li>
           ))}
         </ol>
@@ -157,10 +160,12 @@ export function Wizard() {
                 <div className="panel flush">
                   <div className="row spread muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5)" }}>
                     <span>{t("wizard.selected", { count: picked.size, total: list.length })}</span>
+                    <input className="input grow" style={{ maxWidth: 320, marginInlineStart: "auto" }} placeholder={t("filter.search")} aria-label={t("filter.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
                     <button className="btn ghost small" onClick={() => setPicked(picked.size === list.length ? new Set() : new Set(list.map((x) => x.id)))}>
                       {t(picked.size === list.length ? "wizard.selectNone" : "wizard.selectAll")}
                     </button>
                   </div>
+                  {groups.length === 0 && <div className="empty muted">{t("wizard.noMatch")}</div>}
                   {groups.map((g) => {
                     const on = g.items.filter((x) => picked.has(x.id)).length;
                     return (
