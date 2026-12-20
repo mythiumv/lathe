@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 ### Added
 - Apps page: install, update and uninstall common apps (browsers, chat, gaming, media, development, utilities) in one batch with winget. Installed apps are marked, and each result appears in Activity.

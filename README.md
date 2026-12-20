@@ -54,6 +54,8 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | Undo history | Every batch is listed in Activity; roll back to before any of them in one step |
 | Profiles | Save the applied tweaks as named sets such as Gaming or Work, and switch between them |
 | Health check | Home flags tweaks that Lathe applied but something (usually Windows Update) reset, and applies them again |
+| Lathe Guard | A tray process that starts at sign-in, re-checks your changes every 6 hours and re-applies what Windows reset (or asks first); Danger Zone tweaks are never re-applied automatically |
+| Apps | 36 curated apps in six categories, installed, updated or uninstalled in one batch with winget; profiles can include them |
 | Benchmark | Boot time, idle RAM, processes, services, background CPU, disk latency, startup items, with comparisons |
 | Maintenance | `lathe.exe --maintenance` and `--apply-preset <file>`, plus a scheduled task you can turn on in Settings |
 | Themes | 73 built-in themes in six layout styles, including Material 1, 2 and 3 in light and dark, a live editor, import and export, share codes |

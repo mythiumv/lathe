@@ -9,6 +9,9 @@ This file lists what Lathe does not do, does only partly, or leaves out on purpo
 - **Some policies only work on Pro, Enterprise or Education.** Group Policy values written to the registry are ignored by Home for several settings, mainly Windows Update deferral and some telemetry levels. Their descriptions say so, but Lathe cannot detect the effective policy result.
 - **Overlapping tweaks.** A few tweaks touch related settings (for example "Visual effects: best performance" and "Turn off animations"). Reverting one does not revert the other.
 - **Windows can undo tweaks.** Feature updates sometimes reset settings, re-enable services or reinstall apps. The state column always shows the live value, so a reset shows as "Not applied".
+- **Guard only checks tweaks Lathe applied and recorded.** Settings you changed by other means are not watched.
+- **winget runs elevated.** Lathe runs elevated, so winget runs elevated too. A few installers that install per user (for example Spotify) refuse to run elevated; those apps fail with winget's exit code.
+- **App updates use `winget upgrade`.** Lathe does not list which apps have updates.
 - **Boot settings detection** (boot menu timeout, legacy boot menu, and DEP in the Danger Zone) reads `bcdedit` output. It matches only setting names, numbers and values such as `Legacy` and `AlwaysOff`, which bcdedit does not translate, but it is tested on English systems only. The boot logo tweak checks only that its value exists, because bcdedit translates Yes and No. Apply and revert work in every language.
 - **Taskbar Widgets button (`TaskbarDa`).** Windows 11 protects this value with the User Choice Protection Driver on recent builds. Lathe uses the supported Widgets policy instead of writing the protected value.
 
