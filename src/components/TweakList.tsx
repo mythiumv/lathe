@@ -33,7 +33,7 @@ function compat(tw: Tweak, t: Tr) {
   return parts.join(", ");
 }
 
-function RebootIcon({ kind }: { kind: Tweak["reboot"] }) {
+export function RebootIcon({ kind }: { kind: Tweak["reboot"] }) {
   const Icon = kind === "reboot" ? Power : kind === "signout" ? LogOut : RefreshCw;
   return <Icon size={13} />;
 }

@@ -61,6 +61,7 @@ pub fn run() {
             commands::revert_tweaks,
             commands::change_log,
             commands::create_restore_point,
+            commands::restart_explorer,
             commands::get_settings,
             commands::set_settings,
             commands::unlock_danger,

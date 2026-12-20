@@ -188,7 +188,7 @@
   "wizard.apply": "Wiederherstellungspunkt erstellen und anwenden",
   "wizard.applying": "Wird angewendet",
   "wizard.done": "Fertig",
-  "wizard.doneBody": "{{ok}} Änderungen angewendet. Manche wirken erst nach einem Neustart des Explorers, Abmelden oder Neustarten.",
+  "wizard.doneBody": "{{ok}} Änderungen angewendet.",
   "wizard.bench": "Benchmark ausführen",
   "wizard.benchHint": "Führe den Benchmark erneut aus und vergleiche ihn mit deinem früheren Schnappschuss. Ergebnisse schwanken zwischen Durchläufen.",
   "wizard.none": "Alles für dieses Ziel Empfohlene ist bereits angewendet.",
@@ -524,5 +524,14 @@
   "bench.snapshotN": "Schnappschuss {{n}}",
   "toast.restoreSkipped": "Wiederherstellungspunkt konnte nicht erstellt werden ({{error}}). Die Änderungen wurden ohne ihn angewendet.",
   "wizard.selectAll": "Alle auswählen",
-  "wizard.selectNone": "Keine auswählen"
+  "wizard.selectNone": "Keine auswählen",
+  "wizard.after.explorer": "Explorer-Neustart nötig",
+  "wizard.after.signout": "Abmelden nötig",
+  "wizard.after.reboot": "Neustart nötig",
+  "wizard.finish.explorer": "Einige Änderungen erscheinen erst nach einem Neustart des Explorers. Dabei schließen sich offene Explorer-Fenster.",
+  "wizard.finish.signout": "Melden Sie sich ab und wieder an, um abzuschließen.",
+  "wizard.finish.reboot": "Starten Sie den PC neu, um abzuschließen.",
+  "wizard.restartExplorer": "Explorer jetzt neu starten",
+  "toast.explorerRestarted": "Explorer neu gestartet.",
+  "activity.kind.explorer": "Explorer"
 }

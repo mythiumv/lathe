@@ -32,6 +32,7 @@ export const api = {
   revertTweaks: (ids: string[], onProgress: (p: Progress) => void) => call<BatchResult>("revert_tweaks", { ids, onProgress: channel(onProgress) }),
   changeLog: () => call<Record<string, { appliedAt: string }>>("change_log"),
   createRestorePoint: (description: string) => call<void>("create_restore_point", { description }),
+  restartExplorer: () => call<void>("restart_explorer"),
   getSettings: () => call<Record<string, unknown>>("get_settings"),
   setSettings: (patch: Record<string, unknown>) => call<Record<string, unknown>>("set_settings", { patch }),
   unlockDanger: (phrase: string, unlock: boolean) => call<void>("unlock_danger", { phrase, unlock }),

@@ -188,7 +188,7 @@
   "wizard.apply": "Create restore point and apply",
   "wizard.applying": "Applying",
   "wizard.done": "Done",
-  "wizard.doneBody": "{{ok}} changes applied. Some take effect after restarting Explorer, signing out or restarting.",
+  "wizard.doneBody": "{{ok}} changes applied.",
   "wizard.bench": "Run the benchmark",
   "wizard.benchHint": "Run the benchmark again and compare it with your earlier snapshot. Results vary between runs.",
   "wizard.none": "Everything recommended for this goal is already applied.",
@@ -524,5 +524,14 @@
   "bench.snapshotN": "Snapshot {{n}}",
   "toast.restoreSkipped": "Could not create a restore point ({{error}}). The changes were applied without one.",
   "wizard.selectAll": "Select all",
-  "wizard.selectNone": "Select none"
+  "wizard.selectNone": "Select none",
+  "wizard.after.explorer": "needs an Explorer restart",
+  "wizard.after.signout": "needs a sign-out",
+  "wizard.after.reboot": "needs a restart",
+  "wizard.finish.explorer": "Some changes show up after Explorer restarts. Open File Explorer windows close when it does.",
+  "wizard.finish.signout": "Sign out and back in to finish.",
+  "wizard.finish.reboot": "Restart your PC to finish.",
+  "wizard.restartExplorer": "Restart Explorer now",
+  "toast.explorerRestarted": "Explorer restarted.",
+  "activity.kind.explorer": "Explorer"
 }

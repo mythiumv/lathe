@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { pageVariants, useMotion } from "../theme/motion";
 import { RiskBadge } from "../components/ui";
+import { RebootIcon } from "../components/TweakList";
+import { CATEGORIES } from "../lib/categories";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
 import { navigate, refreshStates, setState, toast, useApp } from "../lib/store";
@@ -29,6 +31,13 @@ export function recommend(tweaks: Tweak[], states: Record<string, string>, goal:
   );
 }
 
+const REBOOT_ORDER: Tweak["reboot"][] = ["none", "explorer", "signout", "reboot"];
+
+/** The strongest restart any of these tweaks needs: a restart covers a sign-out, which covers Explorer. */
+export function strongestReboot(tweaks: Pick<Tweak, "reboot">[]): Tweak["reboot"] {
+  return tweaks.reduce<Tweak["reboot"]>((m, t) => (REBOOT_ORDER.indexOf(t.reboot) > REBOOT_ORDER.indexOf(m) ? t.reboot : m), "none");
+}
+
 export function Wizard() {
   const { t } = useTranslation();
   const { profile, still, page: transition } = useMotion();
@@ -42,8 +51,15 @@ export function Wizard() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [plan, setPlan] = useState<Record<string, Change[]>>({});
   const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [result, setResult] = useState<{ ok: number; failed: number; dryRun?: boolean } | null>(null);
+  const [result, setResult] = useState<{ ok: number; failed: number; dryRun?: boolean; reboot?: Tweak["reboot"] } | null>(null);
   const list = useMemo(() => recommend(tweaks, states, goal), [tweaks, states, goal]);
+  const groups = useMemo(
+    () => CATEGORIES.map((c) => ({ id: c.id, icon: c.icon, items: list.filter((x) => x.category === c.id) })).filter((g) => g.items.length),
+    [list],
+  );
+  const reboot = strongestReboot(list.filter((x) => picked.has(x.id)));
+  const toggleAll = (ids: string[], on: boolean) =>
+    setPicked((p) => { const n = new Set(p); for (const id of ids) if (on) n.add(id); else n.delete(id); return n; });
   const hw = info.hardware;
   const steps = ["detect", "goal", "review", "apply"];
 
@@ -67,7 +83,7 @@ export function Wizard() {
         setProgress({ done: p.index + 1, total: ids.length });
         setState((s) => ({ busy: s.busy && { ...s.busy, done: p.index + 1, current: p.id } }));
       });
-      setResult({ ok: r.ok.length, failed: r.failed.length, dryRun });
+      setResult({ ok: r.ok.length, failed: r.failed.length, dryRun, reboot: strongestReboot(tweaks.filter((x) => r.ok.includes(x.id))) });
       if (r.restorePointError) toast(t("toast.restoreSkipped", { error: r.restorePointError }), "error");
       if (r.failed.length) toast(r.failed.map(([id, e]) => `${t(`tweak:${id}.name`)}: ${e}`).join("\n"), "error");
     } catch (e) {
@@ -145,7 +161,19 @@ export function Wizard() {
                       {t(picked.size === list.length ? "wizard.selectNone" : "wizard.selectAll")}
                     </button>
                   </div>
-                  {list.map((x) => (
+                  {groups.map((g) => {
+                    const on = g.items.filter((x) => picked.has(x.id)).length;
+                    return (
+                    <div key={g.id} role="group" aria-label={t(`cat.${g.id}`)}>
+                      <div className="wizard-group">
+                        <g.icon size={16} />
+                        <span className="grow">{t(`cat.${g.id}`)}</span>
+                        <span className="faint">{on}/{g.items.length}</span>
+                        <button className="btn ghost small" onClick={() => toggleAll(g.items.map((x) => x.id), on < g.items.length)}>
+                          {t(on < g.items.length ? "wizard.selectAll" : "wizard.selectNone")}
+                        </button>
+                      </div>
+                  {g.items.map((x) => (
                     <label key={x.id} className="tweak" style={{ display: "flex", gap: "calc(var(--s) * 3)", padding: "calc(var(--s) * 3) calc(var(--s) * 5)", cursor: "pointer" }}>
                       <input
                         type="checkbox"
@@ -154,7 +182,11 @@ export function Wizard() {
                         onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })}
                       />
                       <div className="grow">
-                        <div className="row"><span className="tweak-title">{t(`tweak:${x.id}.name`)}</span><RiskBadge risk={x.risk} /></div>
+                        <div className="row">
+                          <span className="tweak-title">{t(`tweak:${x.id}.name`)}</span>
+                          <RiskBadge risk={x.risk} />
+                          {x.reboot !== "none" && <span className="meta-item faint" style={{ fontSize: "0.78rem" }}><RebootIcon kind={x.reboot} /> {t(`reboot.${x.reboot}`)}</span>}
+                        </div>
                         <div className="tweak-desc">{t(`tweak:${x.id}.desc`)}</div>
                         {x.hw && <div className="faint" style={{ fontSize: "0.8rem" }}>{t("wizard.why", { reason: t("wizard.reason.hw") })}</div>}
                         {(plan[x.id] ?? []).map((c, i) => (
@@ -163,10 +195,16 @@ export function Wizard() {
                       </div>
                     </label>
                   ))}
+                    </div>
+                    );
+                  })}
                 </div>
               )}
               <div className="sticky-actions">
-                <span className="muted grow">{t("wizard.selected", { count: picked.size, total: list.length })}</span>
+                <span className="muted grow">
+                  {t("wizard.selected", { count: picked.size, total: list.length })}
+                  {reboot !== "none" && <> · <RebootIcon kind={reboot} /> {t(`wizard.after.${reboot}`)}</>}
+                </span>
                 <button className="btn ghost" onClick={() => setStep(1)}>{t("wizard.back")}</button>
                 <button className="btn primary" disabled={!picked.size} onClick={() => void apply()}>{t(dryRun ? "wizard.applyDry" : "wizard.apply")}</button>
               </div>
@@ -184,6 +222,12 @@ export function Wizard() {
                 <>
                   <h2>{t("wizard.done")}</h2>
                   <p>{t(result.dryRun ? "wizard.doneDry" : "wizard.doneBody", { ok: result.ok })}</p>
+                  {!result.dryRun && result.reboot && result.reboot !== "none" && (
+                    <p className="row" style={{ gap: 8 }}><RebootIcon kind={result.reboot} /> {t(`wizard.finish.${result.reboot}`)}</p>
+                  )}
+                  {!result.dryRun && result.reboot === "explorer" && (
+                    <div><button className="btn" onClick={() => api.restartExplorer().then(() => toast(t("toast.explorerRestarted"), "success"), (e) => toast(String(e), "error"))}>{t("wizard.restartExplorer")}</button></div>
+                  )}
                   <p className="muted">{t("wizard.benchHint")}</p>
                   <div className="row">
                     <button className="btn primary" onClick={() => navigate({ name: "benchmark" })}>{t("wizard.bench")}</button>

@@ -187,6 +187,21 @@ fn make_restore_point(ops: &dyn SystemOps, store: &Store, desc: &str) -> R<()> {
     r
 }
 
+/// Restart Explorer so taskbar, Start and Explorer tweaks show up. Windows
+/// relaunches the shell itself as the signed-in user (AutoRestartShell);
+/// starting it from here would run it elevated.
+#[tauri::command]
+pub async fn restart_explorer(app: State<'_, App>) -> R<()> {
+    let (ops, store) = (app.ops.clone(), app.store.clone());
+    blocking(move || {
+        ops.run("Stop-Process -Name explorer -Force -ErrorAction Stop")
+            .map_err(|e| e.to_string())?;
+        store.log("explorer", "explorer", "restarted");
+        Ok(())
+    })
+    .await?
+}
+
 #[tauri::command]
 pub async fn create_restore_point(app: State<'_, App>, description: String) -> R<()> {
     let (ops, store) = (app.ops.clone(), app.store.clone());

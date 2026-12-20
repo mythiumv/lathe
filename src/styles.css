@@ -287,6 +287,9 @@ button.chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(
 .step b { width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; border: 1px solid currentColor; font-size: 0.78rem; }
 .step[data-done="true"] b { background: var(--c-accent); color: var(--c-accent-text); border-color: transparent; }
 .goal { text-align: start; display: flex; flex-direction: column; gap: calc(var(--s) * 2); cursor: pointer; color: var(--c-text); }
+.wizard-group { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: calc(var(--s) * 2.5); padding: calc(var(--s) * 2) calc(var(--s) * 5); background: var(--c-layer); border-bottom: 1px solid var(--c-border); color: var(--c-accent); font-weight: 650; font-size: 0.88rem; }
+.wizard-group > span { color: var(--c-text); }
+.wizard-group > .faint { color: var(--c-text-faint); font-variant-numeric: tabular-nums; font-weight: 500; }
 .goal-count { margin-top: auto; padding-top: calc(var(--s) * 2); font-size: 0.8rem; font-weight: 650; color: var(--c-accent); }
 .goal[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); }
 .hold { position: relative; overflow: hidden; }

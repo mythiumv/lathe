@@ -32,6 +32,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "apply_tweaks": return progress(a.ids, (id) => { if (!a.dryRun) applied.add(id); });
     case "revert_tweaks": return progress(a.ids, (id) => applied.delete(id));
     case "change_log": return Object.fromEntries([...applied].map((id) => [id, { appliedAt: new Date().toISOString() }]));
+    case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;
     case "unlock_danger": if (a.unlock && a.phrase !== "I understand the risks") throw "Confirmation phrase does not match."; settings.dangerUnlocked = a.unlock; return null;
