@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Apps page: install, update and uninstall common apps (browsers, chat, gaming, media, development, utilities) in one batch with winget. Installed apps are marked, and each result appears in Activity.
 - Lathe Guard in Settings: keeps Lathe in the tray, checks your changes after start-up and every 6 hours, and either re-applies what Windows reset or asks first. Danger Zone tweaks are never re-applied automatically.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.
 - Profiles in Settings: save the tweaks you have applied as a named set, such as Gaming or Work, and switch between sets. Switching applies the new set and reverts only the tweaks the previous profile had that the new one does not; tweaks in neither profile stay as they are.

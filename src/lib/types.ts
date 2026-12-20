@@ -45,6 +45,13 @@ export interface Progress {
   error: string | null;
 }
 
+export interface AppEntry {
+  id: string;
+  name: string;
+  category: string;
+  desc: string;
+}
+
 export interface BatchResult {
   ok: string[];
   failed: [string, string][];

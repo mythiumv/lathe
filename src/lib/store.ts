@@ -6,7 +6,7 @@ import type { AnimationSetting } from "../theme/motion";
 
 export type PageName =
   | "home" | "category" | "danger" | "wizard" | "cleanup" | "startup" | "monitor"
-  | "benchmark" | "themes" | "settings" | "activity" | "network";
+  | "benchmark" | "themes" | "settings" | "activity" | "network" | "apps";
 
 export interface Page {
   name: PageName;

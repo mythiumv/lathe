@@ -15,6 +15,7 @@ import { DangerZone } from "./pages/DangerZone";
 import { Home } from "./pages/Home";
 import { Monitor } from "./pages/Monitor";
 import { SettingsPage } from "./pages/Settings";
+import { Apps } from "./pages/Apps";
 import { Startup } from "./pages/Startup";
 import { Themes } from "./pages/Themes";
 import { Wizard } from "./pages/Wizard";
@@ -98,6 +99,7 @@ function Pages() {
       case "settings": return <SettingsPage />;
       case "activity": return <Activity />;
       case "network": return <Network />;
+      case "apps": return <Apps />;
     }
   })();
   return (

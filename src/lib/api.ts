@@ -1,7 +1,7 @@
 // Typed wrappers around Tauri commands. In a plain browser (vite dev without
 // Tauri) a mock backend is used so the UI can be developed and screenshot.
 import { Channel, invoke as tauriInvoke } from "@tauri-apps/api/core";
-import type { AppInfo, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState } from "./types";
+import type { AppEntry, AppInfo, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -48,6 +48,10 @@ export const api = {
   benchRun: (label: string, onProgress: (p: number) => void) => call<Benchmark>("bench_run", { label, onProgress: channel(onProgress) }),
   benchList: () => call<Benchmark[]>("bench_list"),
   benchDelete: (ts: string) => call<void>("bench_delete", { ts }),
+  listApps: () => call<AppEntry[]>("list_apps"),
+  appsInstalled: () => call<string[]>("apps_installed"),
+  appsRun: (action: "install" | "update" | "uninstall", ids: string[], onProgress: (p: Progress) => void) =>
+    call<BatchResult>("apps_run", { action, ids, onProgress: channel(onProgress) }),
   guardCheck: () => call<GuardReport>("guard_check"),
   guardSet: (enabled: boolean, mode: "auto" | "ask") => call<void>("guard_set", { enabled, mode }),
   scheduleSet: (enabled: boolean, frequency: string, time: string) => call<void>("schedule_set", { enabled, frequency, time }),
