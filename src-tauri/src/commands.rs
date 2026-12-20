@@ -536,6 +536,52 @@ pub async fn schedule_set(
 }
 
 #[tauri::command]
+pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        let auto = store
+            .settings()
+            .pointer("/guard/mode")
+            .and_then(Value::as_str)
+            == Some("auto");
+        let r = crate::guard::check(ops.as_ref(), &cat, &store, &p, auto);
+        crate::guard::notify(ops.as_ref(), &r, auto);
+        r
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn guard_set(
+    _handle: AppHandle,
+    app: State<'_, App>,
+    enabled: bool,
+    mode: String,
+) -> R<()> {
+    if mode != "auto" && mode != "ask" {
+        return Err("mode must be auto or ask".into());
+    }
+    let store = app.store.clone();
+    blocking(move || {
+        cli::guard_task(enabled)?;
+        store.patch_settings(json!({ "guard": { "enabled": enabled, "mode": mode } }));
+        store.log(
+            "schedule",
+            cli::GUARD_TASK,
+            if enabled { "registered" } else { "removed" },
+        );
+        Ok(())
+    })
+    .await?
+}
+
+#[tauri::command]
 pub fn set_backdrop(app: AppHandle, kind: String, dark: bool) -> R<()> {
     use window_vibrancy::*;
     let w = app.get_webview_window("main").ok_or("no window")?;

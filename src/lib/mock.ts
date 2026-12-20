@@ -36,6 +36,13 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); recorded.add(id); record("apply", id, b); } }); }
     case "revert_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { applied.delete(id); recorded.delete(id); record("revert", id, b); }); }
     case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
+    case "guard_check": {
+      const reset = [...recorded].filter((id) => !applied.has(id));
+      const auto = (settings.guard as { mode?: string } | undefined)?.mode === "auto";
+      if (auto) reset.forEach((id) => { applied.add(id); record("apply", id, new Date().toISOString()); });
+      return { reset, reapplied: auto ? reset : [], failed: [], skippedDanger: [], osChanged: false };
+    }
+    case "guard_set": settings.guard = { enabled: a.enabled, mode: a.mode }; return null;
     case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;

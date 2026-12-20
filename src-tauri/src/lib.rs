@@ -79,6 +79,8 @@ pub fn run() {
             commands::bench_list,
             commands::bench_delete,
             commands::schedule_set,
+            commands::guard_check,
+            commands::guard_set,
             commands::set_backdrop,
             commands::read_text_file,
             commands::write_text_file,

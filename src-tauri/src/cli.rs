@@ -134,8 +134,26 @@ fn apply_preset(ops: &dyn SystemOps, store: &Store, path: &str) -> i32 {
     i32::from(failed > 0)
 }
 
+pub const GUARD_TASK: &str = "Lathe Guard";
+
+fn guard_task_args(exe: &std::path::Path, enabled: bool) -> Vec<String> {
+    let tr = format!("\"{}\" --tray", exe.display());
+    let v: Vec<&str> = if enabled {
+        vec![
+            "/Create", "/F", "/TN", GUARD_TASK, "/TR", &tr, "/SC", "ONLOGON", "/RL", "HIGHEST",
+        ]
+    } else {
+        vec!["/Delete", "/F", "/TN", GUARD_TASK]
+    };
+    v.into_iter().map(String::from).collect()
+}
+
+pub fn guard_task(enabled: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    run_schtasks(&guard_task_args(&exe, enabled), enabled)
+}
+
 pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String> {
-    use std::os::windows::process::CommandExt;
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let args: Vec<String> = if enabled {
         let sc = if frequency == "weekly" {
@@ -168,8 +186,13 @@ pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String
             TASK_NAME.into(),
         ]
     };
+    run_schtasks(&args, enabled)
+}
+
+fn run_schtasks(args: &[String], enabled: bool) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
     let out = std::process::Command::new("schtasks.exe")
-        .args(&args)
+        .args(args)
         .creation_flags(0x0800_0000)
         .output()
         .map_err(|e| e.to_string())?;
@@ -182,6 +205,16 @@ pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn guard_task_args() {
+        let exe = std::path::Path::new("C:\\Lathe\\lathe.exe");
+        let on = super::guard_task_args(exe, true);
+        assert!(on.contains(&"ONLOGON".to_string()) && on.contains(&"HIGHEST".to_string()));
+        let i = on.iter().position(|a| a == "/TR").unwrap();
+        assert!(on[i + 1].ends_with("--tray"));
+        assert_eq!(super::guard_task_args(exe, false)[0], "/Delete");
+    }
+
     #[test]
     fn preset_ids_accepts_strings_and_objects_only() {
         let ids = super::preset_ids(

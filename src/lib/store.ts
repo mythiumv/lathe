@@ -35,6 +35,7 @@ export interface Settings {
   customThemes: Theme[];
   maintenance: { enabled: boolean; frequency: "daily" | "weekly"; time: string };
   maintenanceCategories: string[] | null;
+  guard: { enabled: boolean; mode: "auto" | "ask" };
   /** Named sets of tweak IDs the user can switch between. */
   profiles: Profile[];
   activeProfile: string | null;
@@ -66,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   customThemes: [],
   maintenance: { enabled: false, frequency: "weekly", time: "12:00" },
   maintenanceCategories: null,
+  guard: { enabled: false, mode: "ask" },
   profiles: [],
   activeProfile: null,
 };

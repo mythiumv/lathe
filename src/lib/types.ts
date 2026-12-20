@@ -145,3 +145,11 @@ export interface NetEntry {
   purpose: string;
   result: string;
 }
+
+export interface GuardReport {
+  reset: string[];
+  reapplied: string[];
+  failed: [string, string][];
+  skippedDanger: string[];
+  osChanged: boolean;
+}
