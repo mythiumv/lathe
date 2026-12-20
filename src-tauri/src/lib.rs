@@ -14,9 +14,79 @@ pub mod store;
 pub mod sys;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager};
 
 fn is_admin() -> bool {
     unsafe { windows::Win32::UI::Shell::IsUserAnAdmin().as_bool() }
+}
+
+fn guard_enabled(app: &AppHandle) -> bool {
+    app.state::<commands::App>()
+        .store
+        .settings()
+        .pointer("/guard/enabled")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+}
+
+fn show_main(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+async fn guard_tick(app: &AppHandle) {
+    commands::guard_run(&app.state::<commands::App>(), false).await;
+}
+
+/// Creates the Guard tray icon once; later calls do nothing.
+pub fn ensure_tray(app: &AppHandle) {
+    if app.tray_by_id("guard").is_some() {
+        return;
+    }
+    let build = || -> tauri::Result<()> {
+        let menu = MenuBuilder::new(app)
+            .item(&MenuItemBuilder::with_id("open", "Open Lathe").build(app)?)
+            .item(&MenuItemBuilder::with_id("check", "Check now").build(app)?)
+            .item(&MenuItemBuilder::with_id("quit", "Quit Lathe").build(app)?)
+            .build()?;
+        let mut b = TrayIconBuilder::with_id("guard")
+            .tooltip("Lathe Guard")
+            .menu(&menu)
+            .show_menu_on_left_click(false)
+            .on_menu_event(|app, e| match e.id().as_ref() {
+                "open" => show_main(app),
+                "check" => {
+                    let h = app.clone();
+                    tauri::async_runtime::spawn(async move { guard_tick(&h).await });
+                }
+                "quit" => app.exit(0),
+                _ => {}
+            })
+            .on_tray_icon_event(|tray, e| {
+                if let TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                } = e
+                {
+                    show_main(tray.app_handle());
+                }
+            });
+        if let Some(icon) = app.default_window_icon() {
+            b = b.icon(icon.clone());
+        }
+        b.build(app)?;
+        Ok(())
+    };
+    if let Err(e) = build() {
+        eprintln!("tray: {e}");
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -48,11 +118,46 @@ pub fn run() {
         busy: tokio::sync::Mutex::new(()),
     };
 
+    let tray_flag = args.iter().any(|a| a == "--tray");
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main(app);
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
+        .setup(move |app| {
+            let handle = app.handle();
+            let enabled = guard_enabled(handle);
+            if tray_flag {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
+            if enabled || tray_flag {
+                ensure_tray(handle);
+            }
+            if enabled {
+                let h = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(120)).await;
+                    loop {
+                        guard_tick(&h).await;
+                        tokio::time::sleep(Duration::from_secs(6 * 3600)).await;
+                    }
+                });
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && guard_enabled(window.app_handle()) {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::list_tweaks,

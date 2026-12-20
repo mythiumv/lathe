@@ -29,7 +29,7 @@ pub fn run(args: &[String], ops: &dyn SystemOps, store: &Store) -> Option<i32> {
             }
         },
         "--help" | "-h" => {
-            println!("Lathe {}\n  --maintenance              run scheduled cleanup\n  --apply-preset <file>      apply a .preset.json (Danger Zone tweaks are skipped)", env!("CARGO_PKG_VERSION"));
+            println!("Lathe {}\n  --maintenance              run scheduled cleanup\n  --apply-preset <file>      apply a .preset.json (Danger Zone tweaks are skipped)\n  --tray                     start hidden in the tray (Lathe Guard)", env!("CARGO_PKG_VERSION"));
             0
         }
         _ => return None,

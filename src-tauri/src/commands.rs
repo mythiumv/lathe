@@ -535,9 +535,13 @@ pub async fn schedule_set(
     .await?
 }
 
-#[tauri::command]
-pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
-    let _guard = app.busy.lock().await;
+/// Runs one Guard check. `wait = false` skips (None) when a batch holds `busy`.
+pub async fn guard_run(app: &App, wait: bool) -> Option<crate::guard::GuardReport> {
+    let _guard = if wait {
+        app.busy.lock().await
+    } else {
+        app.busy.try_lock().ok()?
+    };
     let (ops, cat, store, p) = (
         app.ops.clone(),
         app.catalog.clone(),
@@ -555,11 +559,19 @@ pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
         r
     })
     .await
+    .ok()
+}
+
+#[tauri::command]
+pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
+    guard_run(&app, true)
+        .await
+        .ok_or_else(|| "Guard check failed".into())
 }
 
 #[tauri::command]
 pub async fn guard_set(
-    _handle: AppHandle,
+    handle: AppHandle,
     app: State<'_, App>,
     enabled: bool,
     mode: String,
@@ -576,9 +588,13 @@ pub async fn guard_set(
             cli::GUARD_TASK,
             if enabled { "registered" } else { "removed" },
         );
-        Ok(())
+        Ok::<(), String>(())
     })
-    .await?
+    .await??;
+    if enabled {
+        crate::ensure_tray(&handle);
+    }
+    Ok(())
 }
 
 #[tauri::command]
