@@ -534,5 +534,17 @@
   "wizard.restartExplorer": "Restart Explorer now",
   "toast.explorerRestarted": "Explorer restarted.",
   "activity.kind.explorer": "Explorer",
-  "wizard.noMatch": "No suggested changes match your search."
+  "wizard.noMatch": "No suggested changes match your search.",
+  "bench.deleteTitle": "Delete this snapshot?",
+  "bench.deleteBody": "{{name}} will be removed. You cannot undo this.",
+  "activity.msg.reverted to recorded state": "Restored the value it had before",
+  "activity.msg.reverted to Windows defaults": "Set back to the Windows default",
+  "activity.msg.unlocked": "Unlocked",
+  "activity.msg.locked": "Locked",
+  "activity.msg.enabled": "Enabled",
+  "activity.msg.disabled": "Disabled",
+  "activity.msg.restore point created": "Restore point created",
+  "activity.msg.restarted": "Restarted",
+  "activity.msg.removed": "Removed",
+  "activity.msg.registered": "Registered"
 }

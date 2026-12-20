@@ -13,6 +13,8 @@
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Changed
+- Deleting a benchmark snapshot asks first, and a failed delete is reported instead of the snapshot disappearing until the next visit.
+- The Activity log describes each entry in your language and no longer repeats "applied" next to the Applied label.
 - Smart Optimize groups its review list by category, with a Select all / Select none button per group, and marks each change that needs an Explorer restart, a sign-out or a restart. The bar at the bottom says the strongest restart your selection needs, and the finished step says what to do next. When the changes only need Explorer restarted, a button restarts it. The review list can be searched, and its category headings stay in view while you scroll.
 - Smart Optimize: steps change as fast as pages do, instead of showing an empty page for about a second. The first step offers a benchmark snapshot before anything changes, so there is something to compare with afterwards. The review list only explains a choice when it depends on your hardware. The review list has a Select all / Select none button.
 - With dry run on, the apply buttons say "Run dry run", and Smart Optimize no longer says changes were applied.

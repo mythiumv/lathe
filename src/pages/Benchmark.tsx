@@ -1,5 +1,5 @@
 import { Timer, Trash2 } from "lucide-react";
-import { EmptyState } from "../components/ui";
+import { Dialog, EmptyState } from "../components/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -51,6 +51,16 @@ export function Benchmark() {
   const [progress, setProgress] = useState<number | null>(null);
   const [base, setBase] = useState<string | null>(null);
   const [cmp, setCmp] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Snap | null>(null);
+  const remove = async (s: Snap) => {
+    setDeleting(null);
+    try {
+      await api.benchDelete(s.ts);
+      setList((l) => l.filter((x) => x.ts !== s.ts));
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
   useEffect(() => {
     void api.benchList().then((l) => {
       setList(l);
@@ -111,7 +121,7 @@ export function Benchmark() {
                   <tr key={s.ts}>
                     <td>{s.label}<div className="faint" style={{ fontSize: "0.78rem" }}>{when(s.ts)}</div></td>
                     {METRICS.map((m) => <td key={m.key} className="num">{s[m.key] == null ? "N/A" : m.fmt(s[m.key] as number)}</td>)}
-                    <td><button className="btn ghost small" aria-label={t("bench.delete")} onClick={() => { void api.benchDelete(s.ts); setList((l) => l.filter((x) => x.ts !== s.ts)); }}><Trash2 size={14} /></button></td>
+                    <td><button className="btn ghost small" aria-label={t("bench.delete")} title={t("bench.delete")} onClick={() => setDeleting(s)}><Trash2 size={14} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -119,6 +129,14 @@ export function Benchmark() {
           </section>
         </>
       )}
+      <Dialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={t("bench.deleteTitle")}
+        footer={<><button className="btn ghost" onClick={() => setDeleting(null)}>{t("common.cancel")}</button><button className="btn danger" onClick={() => deleting && void remove(deleting)}>{t("bench.delete")}</button></>}
+      >
+        <p>{deleting && t("bench.deleteBody", { name: name(deleting) })}</p>
+      </Dialog>
     </>
   );
 }

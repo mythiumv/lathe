@@ -534,5 +534,17 @@
   "wizard.restartExplorer": "Explorer jetzt neu starten",
   "toast.explorerRestarted": "Explorer neu gestartet.",
   "activity.kind.explorer": "Explorer",
-  "wizard.noMatch": "Keine vorgeschlagene Änderung passt zu Ihrer Suche."
+  "wizard.noMatch": "Keine vorgeschlagene Änderung passt zu Ihrer Suche.",
+  "bench.deleteTitle": "Diesen Schnappschuss löschen?",
+  "bench.deleteBody": "{{name}} wird entfernt. Das lässt sich nicht rückgängig machen.",
+  "activity.msg.reverted to recorded state": "Vorherigen Wert wiederhergestellt",
+  "activity.msg.reverted to Windows defaults": "Auf den Windows-Standard zurückgesetzt",
+  "activity.msg.unlocked": "Entsperrt",
+  "activity.msg.locked": "Gesperrt",
+  "activity.msg.enabled": "Aktiviert",
+  "activity.msg.disabled": "Deaktiviert",
+  "activity.msg.restore point created": "Wiederherstellungspunkt erstellt",
+  "activity.msg.restarted": "Neu gestartet",
+  "activity.msg.removed": "Entfernt",
+  "activity.msg.registered": "Registriert"
 }

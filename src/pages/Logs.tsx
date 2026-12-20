@@ -55,7 +55,7 @@ export function Activity() {
                   <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(e.ts)}</td>
                   <td><span className="chip" data-kind={e.kind}>{t(`activity.kind.${e.kind}`, { defaultValue: e.kind })}</span></td>
                   <td style={{ wordBreak: "break-word" }}>{t(`tweak:${e.target}.name`, { defaultValue: "" }) || <span className="mono" style={{ wordBreak: "break-all" }}>{e.target}</span>}</td>
-                  <td className="muted" style={{ wordBreak: "break-word" }}>{e.message}</td>
+                  <td className="muted" style={{ wordBreak: "break-word" }}>{e.message === "applied" ? "" : t(`activity.msg.${e.message}`, { defaultValue: e.message })}</td>
                 </tr>
               ))}
             </tbody>
