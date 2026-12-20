@@ -101,6 +101,7 @@ export function Home() {
   const [recorded, setRecorded] = useState<string[]>([]);
   const states = useApp((s) => s.states);
   const busy = useApp((s) => !!s.busy);
+  const tweaks = useApp((s) => s.tweaks);
   useEffect(() => {
     void api.activityLog(5).then(setRecent);
     void api.changeLog().then((c) => setRecorded(Object.keys(c)), () => setRecorded([]));
@@ -144,7 +145,7 @@ export function Home() {
               {reset.slice(0, 3).map((id) => t(`tweak:${id}.name`)).join(", ")}{reset.length > 3 ? ` ${t("health.more", { count: reset.length - 3 })}` : ""}
             </p>
           </div>
-          <button className="btn primary" disabled={busy} onClick={() => void runBatch(reset, [])}>{t("health.reapply")}</button>
+          <button className="btn primary" disabled={busy} onClick={() => void runBatch(reset, [], { allowDangerous: reset.some((id) => tweaks.find((x) => x.id === id)?.risk === "dangerous") })}>{t("health.reapply")}</button>
         </section>
       )}
       {modules.includes("dial") && (
