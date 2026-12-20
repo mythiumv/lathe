@@ -65,7 +65,7 @@ fn maintenance(ops: &dyn SystemOps, store: &Store) -> i32 {
     0
 }
 
-fn toast(ops: &dyn SystemOps, title: &str, body: &str) {
+pub(crate) fn toast(ops: &dyn SystemOps, title: &str, body: &str) {
     let esc = |s: &str| s.replace('\'', "''");
     let script = format!(
         "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; \

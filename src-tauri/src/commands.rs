@@ -149,7 +149,7 @@ pub struct BatchResult {
 }
 
 /// An ID shared by the log entries of one apply or revert call.
-fn batch_id() -> String {
+pub(crate) fn batch_id() -> String {
     chrono::Utc::now().format("%Y%m%dT%H%M%S%.3f").to_string()
 }
 
