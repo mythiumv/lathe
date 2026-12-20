@@ -595,5 +595,7 @@
   "health.body_one": "Lathe hat diese Optimierung angewendet, aber sie ist nicht mehr aktiv. Windows Update setzt solche Einstellungen oft zurück:",
   "health.body_other": "Lathe hat diese Optimierungen angewendet, aber sie sind nicht mehr aktiv. Windows Update setzt solche Einstellungen oft zurück:",
   "health.more": "und {{count}} weitere",
-  "health.reapply": "Erneut anwenden"
+  "health.reapply": "Erneut anwenden",
+  "settings.applyMode.instantShort": "Sofort",
+  "settings.applyMode.queueShort": "Warteschlange"
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Spanish and French interface translations.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.
 - Profiles in Settings: save the tweaks you have applied as a named set, such as Gaming or Work, and switch between sets. Switching applies the new set and reverts only the tweaks the previous profile had that the new one does not; tweaks in neither profile stay as they are.
 - History in Activity: every batch of changes, with a button that rolls back to before it. Each tweak those batches touched goes back to how it was, and the dialog lists what will be reverted and applied again first.
@@ -39,6 +40,7 @@
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
+- The Instant and Queue apply-mode labels are now translated.
 - Reverting changes now says "reverted" instead of "applied".
 - "Hide the boot logo and spinner" now shows the right state on Windows in languages other than English. It used to look for the English word "Yes", which bcdedit translates.
 - Opening a tweak's details no longer makes the switches below it fly loose for a moment.

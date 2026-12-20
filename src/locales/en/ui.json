@@ -595,5 +595,7 @@
   "health.body_one": "Lathe applied this tweak, but it is no longer in place. Windows Update often resets settings like this:",
   "health.body_other": "Lathe applied these tweaks, but they are no longer in place. Windows Update often resets settings like these:",
   "health.more": "and {{count}} more",
-  "health.reapply": "Apply again"
+  "health.reapply": "Apply again",
+  "settings.applyMode.instantShort": "Instant",
+  "settings.applyMode.queueShort": "Queue"
 }

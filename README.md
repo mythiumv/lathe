@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Lathe: tune Windows 10 and 11, undo every change. Reversible, no telemetry, restore points, 67 themes." width="100%">
+  <img src="docs/assets/banner.png" alt="Lathe: tune Windows 10 and 11, undo every change. Reversible, no telemetry, restore points, 73 themes." width="100%">
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | ![The locked Danger Zone with its two-step unlock](docs/screenshots/danger.png) | ![Cleanup scan results sorted by size, with unsafe areas marked Review first](docs/screenshots/cleanup.png) |
 | **The Danger Zone** stays locked behind a hold and a typed phrase. | **Cleanup** shows every area and file before it deletes anything. |
 | ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![The Themes page with theme cards grouped by layout](docs/screenshots/themes.png) |
-| **Live monitor** for CPU, memory, GPU, disk and network. | **67 themes** and a live editor. Themes can also change the layout: floating sidebar, icon rail, top tabs, bottom dock, flat pages or a tile home screen. |
+| **Live monitor** for CPU, memory, GPU, disk and network. | **73 themes**, including Material 1, 2 and 3, and a live editor. Themes can also change the layout: floating sidebar, icon rail, top tabs, bottom dock, flat pages or a tile home screen. |
 
 <p align="center">
   <img src="docs/screenshots/home-fluid.png" alt="Home screen in the light Fluid theme" width="100%">
@@ -51,10 +51,13 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 | Cleanup | 14 scan areas with file lists and sizes; only files older than the stated age are removed |
 | Startup | Enable or disable Run keys, startup folders and logon tasks the way Task Manager does |
 | Monitor | CPU, per-core load, RAM, GPU (NVIDIA through NVML), disk, network, temperatures; stops polling when hidden |
+| Undo history | Every batch is listed in Activity; roll back to before any of them in one step |
+| Profiles | Save the applied tweaks as named sets such as Gaming or Work, and switch between them |
+| Health check | Home flags tweaks that Lathe applied but something (usually Windows Update) reset, and applies them again |
 | Benchmark | Boot time, idle RAM, processes, services, background CPU, disk latency, startup items, with comparisons |
 | Maintenance | `lathe.exe --maintenance` and `--apply-preset <file>`, plus a scheduled task you can turn on in Settings |
-| Themes | 67 built-in themes in six layout styles, a live editor, import and export, share codes |
-| Languages | English and German; add a language by copying one JSON file |
+| Themes | 73 built-in themes in six layout styles, including Material 1, 2 and 3 in light and dark, a live editor, import and export, share codes |
+| Languages | English, German, Spanish and French; add a language by copying one JSON file |
 | Sharing | `.preset.json`, `.theme.json` and compact share codes; presets hold tweak IDs only |
 
 ## Requirements
@@ -130,11 +133,11 @@ Built-in palettes come from `scripts/gen-themes.mjs`. Run `node scripts/gen-them
 
 ## Adding a language
 
-1. Create `src/locales/<code>/`, for example `src/locales/fr/`, using a standard language code.
+1. Create `src/locales/<code>/`, for example `src/locales/it/`, using a standard language code.
 2. Copy `ui.json` (and optionally `tweaks.json`) from `src/locales/en/` and translate the values. Keep the keys and the `{{placeholders}}`. Set `language.name` to the language's own name.
 3. Rebuild. The language appears in the picker automatically.
 
-Missing keys fall back to English, so a partial translation works. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) switch the layout direction automatically from the language code. `src/locales/de/` is a complete German interface translation you can use as an example; `src/locales/locales.test.ts` checks that every key and placeholder is present.
+Missing keys fall back to English, so a partial translation works. Right-to-left languages (Arabic, Hebrew, Persian, Urdu) switch the layout direction automatically from the language code. `src/locales/de/`, `es/` and `fr/` are complete interface translations you can use as examples; `src/locales/locales.test.ts` checks that every key and placeholder is present.
 
 ## Sharing presets and themes
 

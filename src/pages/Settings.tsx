@@ -131,7 +131,7 @@ export function SettingsPage() {
       <section className="panel">
         <h2>{t("settings.apply")}</h2>
         <Row label={t("settings.applyMode")} desc={t(`settings.applyMode.${s.applyMode}`)}>
-          <Segmented label={t("settings.applyMode")} value={s.applyMode} onChange={(v) => set({ applyMode: v })} options={[{ value: "instant", label: "Instant" }, { value: "queue", label: "Queue" }]} />
+          <Segmented label={t("settings.applyMode")} value={s.applyMode} onChange={(v) => set({ applyMode: v })} options={[{ value: "instant", label: t("settings.applyMode.instantShort") }, { value: "queue", label: t("settings.applyMode.queueShort") }]} />
         </Row>
         <Row label={t("settings.dryRun")} desc={t("settings.dryRunDesc")}><Switch label={t("settings.dryRun")} checked={s.dryRun} onChange={() => set({ dryRun: !s.dryRun })} /></Row>
         <Row label={t("settings.restoreBeforeBatch")}><Switch label={t("settings.restoreBeforeBatch")} checked={s.restoreBeforeBatch} onChange={() => set({ restoreBeforeBatch: !s.restoreBeforeBatch })} /></Row>
