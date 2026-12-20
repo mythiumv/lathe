@@ -97,7 +97,9 @@ fn trim_log(path: &Path, max: u64) {
     if fs::metadata(path).map(|m| m.len() <= max).unwrap_or(true) {
         return;
     }
-    let Ok(text) = fs::read_to_string(path) else { return };
+    let Ok(text) = fs::read_to_string(path) else {
+        return;
+    };
     let lines: Vec<&str> = text.lines().collect();
     let (mut first, mut size) = (lines.len(), 0u64);
     while first > 0 && size + (lines[first - 1].len() as u64) < max / 2 {
@@ -236,7 +238,11 @@ impl Store {
             &self.dir.join("settings.json"),
             &serde_json::to_string_pretty(&*s).unwrap(),
         ) {
-            self.log("error", "settings", &format!("settings could not be saved: {e}"));
+            self.log(
+                "error",
+                "settings",
+                &format!("settings could not be saved: {e}"),
+            );
         }
         s.clone()
     }
