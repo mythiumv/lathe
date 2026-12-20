@@ -716,20 +716,19 @@ pub async fn update_install(
 
 const NO_WINGET: &str = "winget is not installed. Install App Installer from the Microsoft Store.";
 
-fn winget(args: &[String]) -> Result<i32, String> {
+fn winget(args: &[String], limit: std::time::Duration) -> Result<i32, String> {
     use std::os::windows::process::CommandExt;
-    std::process::Command::new("winget")
-        .args(args)
-        .creation_flags(0x0800_0000)
-        .output()
-        .map(|o| o.status.code().unwrap_or(-1))
-        .map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                NO_WINGET.to_string()
-            } else {
-                e.to_string()
-            }
-        })
+    let mut cmd = std::process::Command::new("winget");
+    cmd.args(args).creation_flags(0x0800_0000);
+    apps::run_with_deadline(&mut cmd, limit).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            NO_WINGET.to_string()
+        } else if e.kind() == std::io::ErrorKind::TimedOut {
+            "timed out".to_string()
+        } else {
+            e.to_string()
+        }
+    })
 }
 
 #[tauri::command]
@@ -749,7 +748,7 @@ pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
             "--accept-source-agreements".into(),
             "--disable-interactivity".into(),
         ];
-        let code = winget(&args);
+        let code = winget(&args, std::time::Duration::from_secs(120));
         let json = std::fs::read_to_string(&file);
         let _ = std::fs::remove_file(&file);
         code?;
@@ -776,7 +775,7 @@ pub async fn apps_run(
         let total = ids.len();
         for (index, id) in ids.into_iter().enumerate() {
             let r = apps::winget_args(&action, &id)
-                .and_then(|a| winget(&a))
+                .and_then(|a| winget(&a, std::time::Duration::from_secs(30 * 60)))
                 .and_then(|code| apps::outcome(&action, code));
             let (kind, msg) = match &r {
                 Ok(m) => ("app", format!("{action}: {m}")),

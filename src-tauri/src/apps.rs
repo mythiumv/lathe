@@ -70,6 +70,32 @@ pub(crate) fn validate(ids: &[String], known: &[AppEntry]) -> Result<(), String>
     }
 }
 
+/// Runs `cmd` with output discarded (no pipe to fill); kills it and returns
+/// `ErrorKind::TimedOut` once `limit` passes.
+pub(crate) fn run_with_deadline(
+    cmd: &mut std::process::Command,
+    limit: std::time::Duration,
+) -> std::io::Result<i32> {
+    use std::process::Stdio;
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let start = std::time::Instant::now();
+    loop {
+        if let Some(st) = child.try_wait()? {
+            return Ok(st.code().unwrap_or(-1));
+        }
+        if start.elapsed() >= limit {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -151,5 +177,21 @@ mod tests {
             .iter()
             .all(|s| s != "--accept-package-agreements"));
         assert!(winget_args("explode", "Git.Git").is_err());
+    }
+
+    #[test]
+    fn deadline_returns_code_and_kills_on_timeout() {
+        use std::process::Command;
+        use std::time::Duration;
+        let mut ok = Command::new("cmd");
+        ok.args(["/C", "exit 3"]);
+        assert_eq!(
+            run_with_deadline(&mut ok, Duration::from_secs(10)).unwrap(),
+            3
+        );
+        let mut slow = Command::new("ping");
+        slow.args(["-n", "10", "127.0.0.1"]);
+        let e = run_with_deadline(&mut slow, Duration::from_millis(200)).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::TimedOut);
     }
 }
