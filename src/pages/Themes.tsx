@@ -7,7 +7,7 @@ import { PageHeader } from "../App";
 import { Dialog, Switch } from "../components/ui";
 import { api, inTauri } from "../lib/api";
 import { decode, encode, GALLERY_INDEX, parsePreset, parseTheme } from "../lib/share";
-import { saveSettings, setState, toast, useApp } from "../lib/store";
+import { DEFAULT_SETTINGS, saveSettings, setState, toast, useApp } from "../lib/store";
 import { contrastIssues } from "../theme/contrast";
 import { BUILTIN_THEMES } from "../theme/registry";
 import { COLOR_TOKENS, SHELL_STYLES, type Theme } from "../theme/types";
@@ -189,12 +189,25 @@ export function Themes({ focus }: { focus?: string }) {
   // Picking a theme applies its layout, so a manual navigation position is reset.
   const use = (th: Theme) => void saveSettings({ themeId: th.id, followSystem: false, sidebar: "theme" });
   const duplicate = (th: Theme) => setEditing({ ...structuredClone(th), id: `custom-${Date.now().toString(36)}`, name: `${th.name} copy` });
-  const remove = (th: Theme) => void saveSettings({ customThemes: settings.customThemes.filter((x) => x.id !== th.id), themeId: active === th.id ? "lathe" : active });
+  const remove = (th: Theme) =>
+    void saveSettings({
+      customThemes: settings.customThemes.filter((x) => x.id !== th.id),
+      themeId: active === th.id ? DEFAULT_SETTINGS.themeId : active,
+      // Follow-system picks must not point at a deleted theme.
+      darkThemeId: settings.darkThemeId === th.id ? DEFAULT_SETTINGS.darkThemeId : settings.darkThemeId,
+      lightThemeId: settings.lightThemeId === th.id ? DEFAULT_SETTINGS.lightThemeId : settings.lightThemeId,
+    });
   const exportFile = async (th: Theme) => {
     const json = JSON.stringify(th, null, 2);
     if (!inTauri) return void navigator.clipboard.writeText(json);
     const path = await saveDialog({ defaultPath: `${th.name.replace(/[^\w-]+/g, "-").toLowerCase()}.theme.json`, filters: [{ name: "Lathe theme", extensions: ["json"] }] });
-    if (path) { await api.writeTextFile(path, json); toast(t("toast.saved"), "success"); }
+    if (!path) return;
+    try {
+      await api.writeTextFile(path, json);
+      toast(t("toast.saved"), "success");
+    } catch (e) {
+      toast(String(e), "error");
+    }
   };
   const tryImport = (value: unknown) => {
     try {
@@ -205,7 +218,14 @@ export function Themes({ focus }: { focus?: string }) {
   };
   const importFile = async () => {
     const path = await openDialog({ filters: [{ name: "Lathe theme", extensions: ["json"] }] });
-    if (typeof path === "string") tryImport(JSON.parse(await api.readTextFile(path)));
+    if (typeof path !== "string") return;
+    let value: unknown;
+    try {
+      value = JSON.parse(await api.readTextFile(path));
+    } catch (e) {
+      return toast(t("themes.invalid", { error: String(e) }), "error");
+    }
+    tryImport(value);
   };
   const importCode = async () => {
     try {

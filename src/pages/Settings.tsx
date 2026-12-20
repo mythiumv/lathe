@@ -72,11 +72,24 @@ export function SettingsPage() {
     const json = JSON.stringify(makePreset("My Lathe preset", appliedIds()), null, 2);
     if (!inTauri) return void navigator.clipboard.writeText(json);
     const path = await saveDialog({ defaultPath: "my.preset.json", filters: [{ name: "Lathe preset", extensions: ["json"] }] });
-    if (path) { await api.writeTextFile(path, json); toast(t("toast.saved"), "success"); }
+    if (!path) return;
+    try {
+      await api.writeTextFile(path, json);
+      toast(t("toast.saved"), "success");
+    } catch (e) {
+      toast(String(e), "error");
+    }
   };
   const importPreset = async () => {
     const path = await openDialog({ filters: [{ name: "Lathe preset", extensions: ["json"] }] });
-    if (typeof path === "string") preset.open(JSON.parse(await api.readTextFile(path)));
+    if (typeof path !== "string") return;
+    let value: unknown;
+    try {
+      value = JSON.parse(await api.readTextFile(path));
+    } catch (e) {
+      return toast(String(e), "error");
+    }
+    preset.open(value);
   };
   const pasteCode = async () => {
     try {

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { applyPending } from "../lib/actions";
 import { api } from "../lib/api";
 import { CATEGORIES } from "../lib/categories";
-import { navigate, saveSettings, setState, useApp, type Page, type PageName } from "../lib/store";
+import { navigate, saveSettings, setState, toast, useApp, type Page, type PageName } from "../lib/store";
 import type { Change } from "../lib/types";
 import { BUILTIN_THEMES } from "../theme/registry";
 import { Dialog, Ring } from "./ui";
@@ -127,7 +127,10 @@ export function PendingTray() {
     if (!review) return;
     setPlan(null);
     const apply = ids.filter((id) => pending[id] === "apply");
-    void api.planTweaks(apply).then(setPlan);
+    api.planTweaks(apply).then(setPlan, (e) => {
+      toast(String(e), "error");
+      setPlan({});
+    });
     void api.changeLog().then((log) => setRecorded(new Set(Object.keys(log))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [review]);

@@ -13,7 +13,7 @@ function FileList({ id }: { id: string }) {
   const [files, setFiles] = useState<{ path: string; size: number }[] | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    void api.cleanupFiles(id).then(setFiles);
+    api.cleanupFiles(id).then(setFiles, () => setFiles([]));
   }, [id]);
   const v = useVirtualizer({ count: files?.length ?? 0, getScrollElement: () => ref.current, estimateSize: () => 24, overscan: 20 });
   return (
@@ -53,6 +53,8 @@ export function Cleanup() {
       const r = await api.cleanupScan();
       setScan(r);
       setSel(new Set(r.filter((x) => x.safe && x.files > 0).map((x) => x.id)));
+    } catch (e) {
+      toast(String(e), "error");
     } finally {
       setScanning(false);
     }

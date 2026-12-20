@@ -13,7 +13,11 @@ export function Startup() {
   const [tasksLoading, setTasksLoading] = useState(true);
   const load = () => {
     // Registry and folder entries are instant; scheduled tasks need PowerShell, so they arrive after.
-    void api.startupList().then(setList).catch((e) => toast(String(e), "error"));
+    // Keep tasks if they arrived first.
+    void api
+      .startupList()
+      .then((entries) => setList((l) => [...entries, ...(l ?? []).filter((x) => x.source === "task")]))
+      .catch((e) => toast(String(e), "error"));
     setTasksLoading(true);
     void api
       .startupTasks()

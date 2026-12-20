@@ -20,6 +20,13 @@
 - Text fields and drop-downs are the same height as buttons.
 - Danger buttons change colour on hover, like other buttons.
 - Checkboxes and sliders use the theme's accent colour everywhere.
+- A dry run no longer empties the queue, so you can turn dry run off and apply the same changes. Queued reverts are not part of a dry run, and the progress bar no longer counts them.
+- The setup wizard no longer creates a restore point during a dry run.
+- If the change preview fails to load, Lathe shows the error. Before, the queue review said "Loading" forever and the wizard failed silently.
+- A failed Cleanup scan shows an error. A file list that fails to load shows as empty instead of loading forever.
+- On Startup apps, scheduled tasks no longer disappear when they load before the other entries.
+- Importing a preset or theme file that is not valid JSON shows an error. Before, nothing happened. Saving a file that fails shows an error too.
+- Deleting a custom theme that was picked for dark or light mode under "Follow system" switches that mode back to the default theme.
 
 ## 0.1.2
 

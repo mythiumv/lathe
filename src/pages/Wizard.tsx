@@ -46,7 +46,12 @@ export function Wizard() {
   const toReview = async () => {
     setPicked(new Set(list.map((x) => x.id)));
     setStep(2);
-    setPlan(await api.planTweaks(list.map((x) => x.id)));
+    setPlan({});
+    try {
+      setPlan(await api.planTweaks(list.map((x) => x.id)));
+    } catch (e) {
+      toast(String(e), "error");
+    }
   };
   const apply = async () => {
     const ids = [...picked];
@@ -54,7 +59,8 @@ export function Wizard() {
     setProgress({ done: 0, total: ids.length });
     setState({ busy: { label: t("wizard.applying"), done: 0, total: ids.length } });
     try {
-      const r = await api.applyTweaks(ids, { dryRun: getState().settings.dryRun, allowDangerous: false, restorePoint: true }, (p) => {
+      const dryRun = getState().settings.dryRun;
+      const r = await api.applyTweaks(ids, { dryRun, allowDangerous: false, restorePoint: !dryRun }, (p) => {
         setProgress({ done: p.index + 1, total: ids.length });
         setState((s) => ({ busy: s.busy && { ...s.busy, done: p.index + 1, current: p.id } }));
       });

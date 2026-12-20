@@ -10,7 +10,8 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
   const s = getState();
   if (s.busy) return;
   const dryRun = s.settings.dryRun;
-  const total = apply.length + revert.length;
+  // Dry run only simulates applies; reverts are not planned.
+  const total = apply.length + (dryRun ? 0 : revert.length);
   if (!total) return;
   setState({ busy: { label: dryRun ? tr("busy.dryRun") : tr("busy.applying"), done: 0, total } });
   let failed: [string, string][] = [];
@@ -37,7 +38,9 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
   } catch (e) {
     toast(String(e), "error");
   } finally {
+    // A dry run keeps the queue, so the same plan can be applied for real afterwards.
     setState((st) => {
+      if (dryRun) return { busy: null };
       const pending = { ...st.pending };
       for (const id of [...apply, ...revert]) if (!failed.some(([f]) => f === id)) delete pending[id];
       return { busy: null, pending };
