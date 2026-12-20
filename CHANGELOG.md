@@ -30,6 +30,9 @@
 - Smoother motion: press feedback and the applied marker ease out instead of bouncing, and the per-core bars on Monitor animate without re-laying out the page.
 
 ### Fixed
+- The record of what each tweak replaced, and the settings file, are flushed to disk before they replace the old file. Before, a power cut at the wrong moment could leave an empty file.
+- The activity and network logs no longer grow without limit: past 2 MB they keep their newest half.
+- If settings cannot be saved, the Activity log says so instead of the change being lost silently.
 - Leaving Startup apps while its scheduled tasks were still loading could leave a blank page until the app restarted. Any page that finished loading while you navigated away could cause the same.
 - Pages change faster: the old page now fades out in 0.12 s instead of using the slower spring, so moving between pages takes about 0.2 s instead of 0.7 s.
 - Pages no longer scroll sideways for a moment while sliding in.
