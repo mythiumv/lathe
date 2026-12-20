@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Lathe: tune Windows 10 and 11, undo every change. Reversible, no telemetry, restore points, 73 themes." width="100%">
+  <img src="docs/assets/banner.png" alt="Lathe: shape Windows to fit, undo any of it. Reversible, no telemetry, restore points, 73 themes." width="100%">
 </p>
 
 <p align="center">
