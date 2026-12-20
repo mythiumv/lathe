@@ -589,5 +589,11 @@
   "profiles.willApply_other": "{{count}} Optimierungen werden angewendet.",
   "profiles.willRevert_one": "{{count}} Optimierung aus dem aktuellen Profil wird rückgängig gemacht. Optimierungen, die in keinem der beiden Profile sind, bleiben unverändert.",
   "profiles.willRevert_other": "{{count}} Optimierungen aus dem aktuellen Profil werden rückgängig gemacht. Optimierungen, die in keinem der beiden Profile sind, bleiben unverändert.",
-  "profiles.nothing": "Jede Optimierung in diesem Profil ist bereits angewendet."
+  "profiles.nothing": "Jede Optimierung in diesem Profil ist bereits angewendet.",
+  "health.title_one": "{{count}} Ihrer Änderungen wurde rückgängig gemacht",
+  "health.title_other": "{{count}} Ihrer Änderungen wurden rückgängig gemacht",
+  "health.body_one": "Lathe hat diese Optimierung angewendet, aber sie ist nicht mehr aktiv. Windows Update setzt solche Einstellungen oft zurück:",
+  "health.body_other": "Lathe hat diese Optimierungen angewendet, aber sie sind nicht mehr aktiv. Windows Update setzt solche Einstellungen oft zurück:",
+  "health.more": "und {{count}} weitere",
+  "health.reapply": "Erneut anwenden"
 }

@@ -589,5 +589,11 @@
   "profiles.willApply_other": "{{count}} tweaks will be applied.",
   "profiles.willRevert_one": "{{count}} tweak from the current profile will be reverted. Tweaks that are in neither profile stay as they are.",
   "profiles.willRevert_other": "{{count}} tweaks from the current profile will be reverted. Tweaks that are in neither profile stay as they are.",
-  "profiles.nothing": "Every tweak in this profile is already applied."
+  "profiles.nothing": "Every tweak in this profile is already applied.",
+  "health.title_one": "Something undid {{count}} of your changes",
+  "health.title_other": "Something undid {{count}} of your changes",
+  "health.body_one": "Lathe applied this tweak, but it is no longer in place. Windows Update often resets settings like this:",
+  "health.body_other": "Lathe applied these tweaks, but they are no longer in place. Windows Update often resets settings like these:",
+  "health.more": "and {{count}} more",
+  "health.reapply": "Apply again"
 }

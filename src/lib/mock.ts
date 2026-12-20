@@ -4,6 +4,8 @@ import catalog from "../../src-tauri/catalog/catalog.json";
 import type { Tweak, TweakState } from "./types";
 
 const applied = new Set<string>(["privacy.advertising_id", "explorer.show_extensions", "privacy.bing_search", "debloat.widgets", "gaming.game_mode"]);
+// Tweaks Lathe has a record for. One of them is not applied, as if Windows Update had reset it.
+const recorded = new Set<string>([...applied, "privacy.activity_history"]);
 let settings: Record<string, unknown> = { firstRunDone: true };
 const log: Record<string, unknown>[] = [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
 const record = (kind: string, target: string, batch: string) => log.unshift({ ts: new Date().toISOString(), kind, target, message: kind === "apply" ? "applied" : "reverted to recorded state", batch });
@@ -31,9 +33,9 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
     case "tweak_states": return Object.fromEntries((catalog as Tweak[]).map((t) => [t.id, (applied.has(t.id) ? "applied" : "notapplied") as TweakState]));
     case "plan_tweaks": return Object.fromEntries((a.ids as string[]).map((id) => [id, (catalog as Tweak[]).find((t) => t.id === id)!.actions.map((x: any) => ({ target: x.path ? `${x.path}\\${x.name}` : x.name ?? x.package ?? "PowerShell", from: "(not set)", to: x.set ? `${x.set.kind} ${x.set.value}` : x.start ?? "Disabled" }))]));
-    case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); record("apply", id, b); } }); }
-    case "revert_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { applied.delete(id); record("revert", id, b); }); }
-    case "change_log": return Object.fromEntries([...applied].map((id) => [id, { appliedAt: new Date().toISOString() }]));
+    case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); recorded.add(id); record("apply", id, b); } }); }
+    case "revert_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { applied.delete(id); recorded.delete(id); record("revert", id, b); }); }
+    case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
     case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;

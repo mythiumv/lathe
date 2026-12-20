@@ -1,9 +1,9 @@
 import { motion } from "motion/react";
-import { Activity, AlertTriangle, ArrowRight, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, RotateCcw, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
-import { createRestorePoint } from "../lib/actions";
+import { createRestorePoint, runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { CATEGORIES, DIAL_COLORS } from "../lib/categories";
 import { bytes, when } from "../lib/format";
@@ -98,9 +98,15 @@ export function Home() {
   const ready = useApp((s) => s.statesReady);
   const [hover, setHover] = useState<string | null>(null);
   const [recent, setRecent] = useState<LogEntry[]>([]);
+  const [recorded, setRecorded] = useState<string[]>([]);
+  const states = useApp((s) => s.states);
+  const busy = useApp((s) => !!s.busy);
   useEffect(() => {
     void api.activityLog(5).then(setRecent);
+    void api.changeLog().then((c) => setRecorded(Object.keys(c)), () => setRecorded([]));
   }, [applied]);
+  // Lathe applied these and still has their previous values, but they read as not applied: something reset them.
+  const reset = ready ? recorded.filter((id) => states[id] === "notapplied") : [];
   const hw = info.hardware;
   const specs = [
     { icon: MonitorIcon, text: `${hw.osName} ${hw.displayVersion}`, title: t("hw.build", { name: hw.osName, version: hw.displayVersion, build: hw.build, ubr: hw.ubr }) },
@@ -127,6 +133,19 @@ export function Home() {
         <div className="warn-box" role="alert">
           <AlertTriangle size={18} /> {t("home.notAdmin")}
         </div>
+      )}
+      {reset.length > 0 && (
+        <section className="panel feature" role="status">
+          <span className="empty-icon" style={{ color: "var(--c-warning)" }}><RotateCcw size={20} /></span>
+          <div className="grow">
+            <h2>{t("health.title", { count: reset.length })}</h2>
+            <p className="muted" style={{ marginTop: 6 }}>
+              {t("health.body", { count: reset.length })}{" "}
+              {reset.slice(0, 3).map((id) => t(`tweak:${id}.name`)).join(", ")}{reset.length > 3 ? ` ${t("health.more", { count: reset.length - 3 })}` : ""}
+            </p>
+          </div>
+          <button className="btn primary" disabled={busy} onClick={() => void runBatch(reset, [])}>{t("health.reapply")}</button>
+        </section>
       )}
       {modules.includes("dial") && (
         <section className="panel hero">
