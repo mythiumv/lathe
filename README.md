@@ -1,28 +1,45 @@
-# Lathe
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Lathe: tune Windows 10 and 11, undo every change. Reversible, no telemetry, restore points, 67 themes." width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/mythiumv/lathe/releases/latest"><b>Download</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#building-from-source">Build from source</a> ·
+  <a href="#adding-a-tweak">Add a tweak</a>
+</p>
 
 Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, interface and service settings, and it can undo every change it makes.
 
-![Lathe home screen: a dial of concentric rings, one per tweak category, showing how many tweaks are applied](docs/screenshots/home.png)
-
 **[Download the latest release](https://github.com/mythiumv/lathe/releases/latest)**: installer or portable exe, Windows 10 and 11, x64.
 
-- **Reversible.** Before a change, Lathe records the previous value of every registry value, service, scheduled task and app it touches. Revert restores those values exactly.
-- **Honest.** Each tweak shows what it does in plain English, the exact keys, services or commands it changes, a risk level, which Windows builds it supports, and whether it needs a restart.
-- **Private.** No telemetry and no analytics. Only two features use the network: the updater and the optional community gallery. Both have a switch in Settings, and the Network activity page lists every request Lathe has made.
-- **Safe defaults.** Lathe offers a System Restore point on first launch and before each batch. Dangerous tweaks sit in a locked Danger Zone that presets, imports, the wizard and "Apply recommended" never touch.
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Lathe home screen: a dial of concentric rings, one per tweak category, showing how many tweaks are applied" width="100%">
+</p>
+
+| | |
+| --- | --- |
+| **Reversible** | Before a change, Lathe records the previous value of every registry value, service, scheduled task and app it touches. Revert restores those values exactly. |
+| **Honest** | Each tweak shows what it does in plain English, the exact keys, services or commands it changes, a risk level, which Windows builds it supports, and whether it needs a restart. |
+| **Private** | No telemetry and no analytics. Only two features use the network: the updater and the optional community gallery. Both have a switch in Settings, and the Network activity page lists every request Lathe has made. |
+| **Safe defaults** | Lathe offers a System Restore point on first launch and before each batch. Dangerous tweaks sit in a locked Danger Zone that presets, imports, Smart Optimize and "Apply recommended" never touch. |
 
 ## Screenshots
 
 | | |
-|---|---|
-| ![A tweak expanded to show what it changes, its compatibility and how it was verified](docs/screenshots/category.png) | ![Smart Optimize review step listing each proposed change with its reason and exact registry value](docs/screenshots/wizard.png) |
-| Every tweak shows what it changes and how it was verified. | Smart Optimize proposes changes for your goal; you review each one. |
+| --- | --- |
+| ![A tweak expanded to show what it changes, its compatibility and how it was verified](docs/screenshots/category.png) | ![Smart Optimize review step: proposed changes grouped by category, each with its exact registry value, and a bar that says a restart is needed](docs/screenshots/wizard.png) |
+| **Every tweak shows its work.** What it changes, where it runs, and how it was verified. | **Smart Optimize** proposes changes for your goal, grouped by category. You review each one and see which restart they need. |
 | ![The locked Danger Zone with its two-step unlock](docs/screenshots/danger.png) | ![Cleanup scan results sorted by size, with unsafe areas marked Review first](docs/screenshots/cleanup.png) |
-| The Danger Zone stays locked behind a hold and a typed phrase. | Cleanup shows every area and file before it deletes anything. |
-| ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![Home screen in the light Fluid theme](docs/screenshots/home-fluid.png) |
-| Live monitor for CPU, memory, GPU, disk and network. | 67 themes, including the light Fluid theme, plus a theme editor. Themes can also change the layout: floating sidebar, icon rail, top tabs, bottom dock, flat pages or a tile home screen. |
+| **The Danger Zone** stays locked behind a hold and a typed phrase. | **Cleanup** shows every area and file before it deletes anything. |
+| ![Live monitor with processor, memory, graphics, disk, network and per-core charts](docs/screenshots/monitor.png) | ![The Themes page with theme cards grouped by layout](docs/screenshots/themes.png) |
+| **Live monitor** for CPU, memory, GPU, disk and network. | **67 themes** and a live editor. Themes can also change the layout: floating sidebar, icon rail, top tabs, bottom dock, flat pages or a tile home screen. |
 
-Screenshots use sample data from the browser preview (`npm run dev`).
+<p align="center">
+  <img src="docs/screenshots/home-fluid.png" alt="Home screen in the light Fluid theme" width="100%">
+  <br><sub>The light Fluid theme. Screenshots use sample data from the browser preview (<code>npm run dev</code>).</sub>
+</p>
 
 ## Features
 
@@ -30,13 +47,14 @@ Screenshots use sample data from the browser preview (`npm run dev`).
 | --- | --- |
 | Tweak catalog | 315 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
 | Apply modes | Instant (each switch applies at once) or Queue (review a diff, then apply in one batch); dry run in both |
-| Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, work, privacy), explains each pick, creates a restore point |
+| Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, work, privacy), groups the picks by category with search, says which restart they need, creates a restore point |
 | Cleanup | 14 scan areas with file lists and sizes; only files older than the stated age are removed |
 | Startup | Enable or disable Run keys, startup folders and logon tasks the way Task Manager does |
 | Monitor | CPU, per-core load, RAM, GPU (NVIDIA through NVML), disk, network, temperatures; stops polling when hidden |
 | Benchmark | Boot time, idle RAM, processes, services, background CPU, disk latency, startup items, with comparisons |
 | Maintenance | `lathe.exe --maintenance` and `--apply-preset <file>`, plus a scheduled task you can turn on in Settings |
-| Themes | 33 built-in themes, a live editor, import and export, share codes; "Fluid" is the flagship spring-motion theme |
+| Themes | 67 built-in themes in six layout styles, a live editor, import and export, share codes |
+| Languages | English and German; add a language by copying one JSON file |
 | Sharing | `.preset.json`, `.theme.json` and compact share codes; presets hold tweak IDs only |
 
 ## Requirements
@@ -160,7 +178,7 @@ Authenticode code signing is not set up yet. Until it is, Windows SmartScreen wi
 
 ```
 catalog/            tweak definitions (source of truth) and the build script
-scripts/            theme generator
+scripts/            theme generator, release helpers, README art (scripts/readme)
 src/                React UI: pages, components, theme engine, i18n, mock backend
 src-tauri/src/      Rust: engine, system layer (real and mock), store, CLI, monitor, cleanup
 .github/workflows/  CI and release
