@@ -19,6 +19,7 @@ fn tweak(actions: Vec<Action>) -> Tweak {
         verified: String::new(),
         recommended: true,
         vendor_tool: None,
+        group: None,
         actions,
     }
 }
@@ -389,4 +390,33 @@ mod store_records {
         );
         let _ = std::fs::remove_dir_all(dir);
     }
+}
+
+fn plan_action() -> Action {
+    Action::Cmd {
+        apply: "set new".into(),
+        revert: "set {prev}".into(),
+        detect: None,
+        capture: None,
+        default: Some("fallback".into()),
+    }
+}
+
+#[test]
+fn edited_record_cannot_inject_commands() {
+    let ops = MockOps::new();
+    let t = tweak(vec![plan_action()]);
+    let prev = [Prev::Cmd {
+        captured: Some("x; evil".into()),
+    }];
+    revert(&ops, &t, Some(&prev)).unwrap();
+    assert_eq!(*ops.ran.lock().unwrap(), ["set fallback"]);
+}
+
+#[test]
+fn record_of_another_action_kind_falls_back_to_defaults() {
+    let ops = MockOps::new().with_value(P, "V", RegValue::Dword(0));
+    let t = tweak(vec![reg(Some(RegValue::Dword(0)))]);
+    revert(&ops, &t, Some(&[Prev::Cmd { captured: None }])).unwrap();
+    assert_eq!(ops.reg_get(P, "V").unwrap(), None);
 }

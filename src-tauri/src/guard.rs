@@ -21,10 +21,33 @@ pub struct GuardReport {
 /// Tweaks Lathe recorded that now detect as not applied (the Home health rule).
 /// Tweaks the OS no longer supports are ignored.
 pub fn find_reset(ops: &dyn SystemOps, cat: &[Tweak], store: &Store, p: &Platform) -> Vec<String> {
-    cat.iter()
-        .filter(|t| t.os_ok(p) && store.record(&t.id).is_some())
-        .filter(|t| engine::detect(ops, t, true) == TweakState::NotApplied)
-        .map(|t| t.id.clone())
+    let applied = store.applied_ids();
+    let mine: Vec<&Tweak> = cat
+        .iter()
+        .filter(|t| t.os_ok(p) && applied.contains(&t.id))
+        .collect();
+    if mine.is_empty() {
+        return vec![];
+    }
+    // Guard runs for days, so never answer from the last check's caches.
+    ops.refresh();
+    ops.prefetch(&engine::detect_scripts(mine.iter().copied()));
+    let states: Vec<(&Tweak, TweakState)> = mine
+        .into_iter()
+        .map(|t| (t, engine::detect(ops, t, true)))
+        .collect();
+    // Records from before groups existed: the other power plan was not reset,
+    // it was replaced.
+    let replaced = |t: &Tweak| {
+        t.group.is_some()
+            && states
+                .iter()
+                .any(|(o, s)| o.group == t.group && *s == TweakState::Applied)
+    };
+    states
+        .iter()
+        .filter(|(t, s)| *s == TweakState::NotApplied && !replaced(t))
+        .map(|(t, _)| t.id.clone())
         .collect()
 }
 
@@ -47,7 +70,7 @@ pub fn check(
         if t.risk == Risk::Dangerous {
             r.skipped_danger.push(id.clone());
         } else if auto {
-            match store.apply_tweak(ops, t) {
+            match store.apply_in_group(ops, cat, t) {
                 Ok(()) => {
                     store.log_batch(&batch, "apply", id, "reapplied by Guard");
                     r.reapplied.push(id.clone());
@@ -97,11 +120,34 @@ fn notify_text(r: &GuardReport, auto: bool) -> Option<(String, String)> {
     Some((title, format!("{prefix}{body}")))
 }
 
-/// Windows toast for a check that found something.
-pub fn notify(ops: &dyn SystemOps, r: &GuardReport, auto: bool) {
-    if let Some((title, body)) = notify_text(r, auto) {
+/// Windows toast for a check that found something, or for any check when the
+/// user is waiting for the `answer`.
+pub fn notify(ops: &dyn SystemOps, r: &GuardReport, auto: bool, answer: bool) {
+    let all_well = || {
+        (
+            "Lathe Guard".to_string(),
+            "All of your changes are still in place.".to_string(),
+        )
+    };
+    if let Some((title, body)) = notify_text(r, auto).or_else(|| answer.then(all_well)) {
         crate::cli::toast(ops, &title, &body);
     }
+}
+
+/// False when the last check already reported exactly these leftovers, so the
+/// same reset is not announced every 6 hours. Remembers them for the next call.
+pub fn is_news(store: &Store, r: &GuardReport) -> bool {
+    let left: Vec<&String> = r
+        .reset
+        .iter()
+        .filter(|id| !r.reapplied.contains(id))
+        .collect();
+    let now = json!(left);
+    if store.settings().get("guardNotified") == Some(&now) {
+        return !r.reapplied.is_empty();
+    }
+    store.patch_settings(json!({ "guardNotified": now }));
+    true
 }
 
 #[cfg(test)]
@@ -156,6 +202,7 @@ mod tests {
             verified: String::new(),
             recommended: true,
             vendor_tool: None,
+            group: None,
             actions: vec![Action::Reg {
                 path: P.into(),
                 name: "V".into(),
@@ -198,6 +245,35 @@ mod tests {
         let t = tweak(Risk::Safe, None);
         let (ops, s) = reset_setup(&t);
         assert_eq!(find_reset(&ops, &[t], &s, &plat()), vec!["g"]);
+    }
+
+    #[test]
+    fn guard_reports_the_same_reset_once() {
+        let t = tweak(Risk::Safe, None);
+        let (ops, s) = reset_setup(&t);
+        let cat = [t];
+        assert!(is_news(&s, &check(&ops, &cat, &s, &plat(), false)));
+        assert!(!is_news(&s, &check(&ops, &cat, &s, &plat(), false)));
+        // Fixed, then reset again: worth a new notification.
+        assert!(is_news(&s, &check(&ops, &cat, &s, &plat(), true)));
+        ops.reg_set(P, "V", &RegValue::Dword(1)).unwrap();
+        assert!(is_news(&s, &check(&ops, &cat, &s, &plat(), false)));
+    }
+
+    #[test]
+    fn guard_ignores_a_replaced_power_plan() {
+        let mut a = tweak(Risk::Safe, None);
+        a.group = Some("plan".into());
+        let mut b = a.clone();
+        b.id = "b".into();
+        if let Action::Reg { set, .. } = &mut b.actions[0] {
+            *set = Some(RegValue::Dword(5));
+        }
+        let (ops, s) = (MockOps::new(), store());
+        // Two records, as older versions left them.
+        s.apply_tweak(&ops, &a).unwrap();
+        s.apply_tweak(&ops, &b).unwrap();
+        assert!(find_reset(&ops, &[a, b], &s, &plat()).is_empty());
     }
 
     #[test]

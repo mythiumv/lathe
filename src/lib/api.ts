@@ -1,7 +1,7 @@
 // Typed wrappers around Tauri commands. In a plain browser (vite dev without
 // Tauri) a mock backend is used so the UI can be developed and screenshot.
 import { Channel, invoke as tauriInvoke } from "@tauri-apps/api/core";
-import type { AppEntry, AppInfo, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState } from "./types";
+import type { AppEntry, AppInfo, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState, UpdateInfo } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -59,7 +59,7 @@ export const api = {
   readTextFile: (path: string) => call<string>("read_text_file", { path }),
   writeTextFile: (path: string, contents: string) => call<void>("write_text_file", { path, contents }),
   galleryFetch: (url: string) => call<string>("gallery_fetch", { url }),
-  updateCheck: () => call<{ version: string; notes: string | null; downloadUrl: string } | null>("update_check"),
+  updateCheck: () => call<UpdateInfo | null>("update_check"),
   updateInstall: (onProgress: (bytes: number) => void) => call<void>("update_install", { onProgress: channel(onProgress) }),
 };
 

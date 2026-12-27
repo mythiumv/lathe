@@ -5,7 +5,7 @@ const NV = "{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}";
 
 export default [
   t("hw.amd_balanced_plan", "AMD Ryzen: use the Windows Balanced plan", "AMD recommends the standard Windows Balanced plan for Ryzen processors on Windows 10 1903 and later; the scheduler already handles core parking well. Revert returns to your previous plan.",
-    { hw: { cpu: "amd" }, recommended: false, goals: ["balanced"], verified: "AMD chipset driver release notes: Ryzen Balanced plan is no longer needed since Windows 10 1903." },
+    { group: "powerPlan", hw: { cpu: "amd" }, recommended: false, goals: ["balanced"], verified: "AMD chipset driver release notes: Ryzen Balanced plan is no longer needed since Windows 10 1903." },
     [powerPlan("381b4222-f694-41f0-9685-ff5bb260df2e")]),
   t("hw.amd_ueip", "AMD: disable User Experience Program", "Disables the AMD User Experience Program launcher service installed with some Adrenalin versions. Skipped when not installed.",
     { hw: { gpu: "amd" }, risk: "moderate", tags: ["telemetry"] }, [svc("AUEPLauncher", "auto")]),

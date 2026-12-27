@@ -26,6 +26,8 @@ export interface Tweak {
   verified: string;
   recommended: boolean;
   vendorTool: string | null;
+  /** Tweaks in the same group replace each other, such as power plans. */
+  group?: string;
   actions: Action[];
   osOk: boolean;
   hwOk: boolean;
@@ -103,6 +105,22 @@ export interface Sample {
   acpiTemp: number | null;
   processes: number;
   intervalMs: number;
+  topCpu: ProcessUse[];
+  topMem: ProcessUse[];
+}
+
+export interface ProcessUse {
+  name: string;
+  count: number;
+  /** Share of the whole CPU, 0 to 100. */
+  cpu: number;
+  mem: number;
+}
+
+export interface UpdateInfo {
+  version: string;
+  notes: string | null;
+  downloadUrl: string;
 }
 
 export interface ScanResult {

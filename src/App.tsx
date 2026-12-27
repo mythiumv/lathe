@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandPalette, PendingTray, Sidebar, Toasts } from "./components/Shell";
 import { Dialog } from "./components/ui";
+import { bytes } from "./lib/format";
 import { createRestorePoint } from "./lib/actions";
 import { api, inTauri } from "./lib/api";
-import { saveSettings, useApp } from "./lib/store";
+import { saveSettings, setState, toast, useApp } from "./lib/store";
 import { Activity, Network } from "./pages/Logs";
 import { Benchmark } from "./pages/Benchmark";
 import { Category } from "./pages/Category";
@@ -145,30 +146,45 @@ function UpdatePrompt() {
   const ready = useApp((s) => s.ready);
   const mode = useApp((s) => s.settings.updates);
   const portable = useApp((s) => s.info?.portable);
-  const [update, setUpdate] = useState<{ version: string; downloadUrl: string } | null>(null);
+  const update = useApp((s) => s.update);
+  // Bytes downloaded; null when no install is running.
+  const [got, setGot] = useState<number | null>(null);
+  const close = () => setState({ update: null });
+  const install = async () => {
+    setGot(0);
+    try {
+      await api.updateInstall(setGot);
+    } catch (e) {
+      toast(String(e), "error");
+    } finally {
+      setGot(null);
+    }
+  };
   useEffect(() => {
     // Dev builds never auto-check: there is no release for a dev version.
     if (!ready || mode !== "auto" || !inTauri || import.meta.env.DEV) return;
-    api.updateCheck().then(setUpdate).catch(() => undefined);
+    api.updateCheck().then((update) => setState({ update })).catch(() => undefined);
   }, [ready, mode]);
   if (!update) return null;
   return (
     <Dialog
       open
-      onClose={() => setUpdate(null)}
+      onClose={() => got === null && close()}
       title={t("update.available", { version: update.version })}
       footer={
         <>
-          <button className="btn ghost" onClick={() => setUpdate(null)}>{t("update.later")}</button>
+          <button className="btn ghost" disabled={got !== null} onClick={close}>{t("update.later")}</button>
           {portable ? (
             <a className="btn primary" href={update.downloadUrl} target="_blank" rel="noreferrer">{t("settings.downloadPage")}</a>
           ) : (
-            <button className="btn primary" onClick={() => void api.updateInstall(() => undefined)}>{t("update.install")}</button>
+            <button className="btn primary" disabled={got !== null} onClick={() => void install()}>{t("update.install")}</button>
           )}
         </>
       }
     >
       {portable && <p className="muted">{t("settings.portableUpdate")}</p>}
+      {update.notes && <p style={{ whiteSpace: "pre-wrap", maxHeight: 240, overflow: "auto" }}>{update.notes}</p>}
+      {got !== null && <p className="muted" role="status">{t("update.downloading", { size: bytes(got) })}</p>}
     </Dialog>
   );
 }

@@ -25,6 +25,34 @@ pub struct Sample {
     pub acpi_temp: Option<f32>,
     pub processes: usize,
     pub interval_ms: u64,
+    pub top_cpu: Vec<ProcessUse>,
+    pub top_mem: Vec<ProcessUse>,
+}
+
+/// All processes with the same name together, as a browser is one app to the user.
+#[derive(Debug, Clone, Serialize, Default, PartialEq)]
+pub struct ProcessUse {
+    pub name: String,
+    pub count: usize,
+    /// Share of the whole CPU, 0 to 100.
+    pub cpu: f32,
+    pub mem: u64,
+}
+
+const TOP: usize = 6;
+
+fn group_processes(list: impl Iterator<Item = (String, f32, u64)>) -> Vec<ProcessUse> {
+    let mut by_name = std::collections::HashMap::<String, ProcessUse>::new();
+    for (name, cpu, mem) in list {
+        let e = by_name.entry(name.to_lowercase()).or_default();
+        if e.count == 0 {
+            e.name = name;
+        }
+        e.count += 1;
+        e.cpu += cpu;
+        e.mem += mem;
+    }
+    by_name.into_values().collect()
 }
 
 pub struct Monitor {
@@ -74,6 +102,22 @@ impl Monitor {
             rx += n.received();
             tx += n.transmitted();
         }
+        let cpus = self.sys.cpus().len().max(1) as f32;
+        let mut apps = group_processes(
+            self.sys
+                .processes()
+                .iter()
+                .filter(|(pid, _)| pid.as_u32() != 0) // System Idle Process
+                .map(|(_, p)| {
+                    let name = p.name().to_string_lossy();
+                    let name = name.strip_suffix(".exe").unwrap_or(&name).to_string();
+                    (name, p.cpu_usage() / cpus, p.memory())
+                }),
+        );
+        apps.sort_by(|a, b| b.cpu.total_cmp(&a.cpu));
+        let top_cpu = apps.iter().take(TOP).cloned().collect();
+        apps.sort_by_key(|a| std::cmp::Reverse(a.mem));
+        apps.truncate(TOP);
         let per_sec = |v: u64| v * 1000 / dt;
         let mut s = Sample {
             cpu: self.sys.global_cpu_usage(),
@@ -86,6 +130,8 @@ impl Monitor {
             net_tx: per_sec(tx),
             processes: self.sys.processes().len(),
             interval_ms: dt,
+            top_cpu,
+            top_mem: apps,
             ..Default::default()
         };
         if let Some(dev) = self.nvml.as_ref().and_then(|n| n.device_by_index(0).ok()) {
@@ -121,4 +167,31 @@ fn acpi_temp() -> Option<f32> {
     // Tenths of a Kelvin.
     let c = k / 10.0 - 273.15;
     (c > 0.0 && c < 125.0).then_some(c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn processes_with_one_name_count_together() {
+        let list = [("Code", 1.0, 10), ("code", 2.0, 20), ("Other", 9.0, 1)];
+        let mut r = group_processes(list.iter().map(|(n, c, m)| (n.to_string(), *c, *m)));
+        r.sort_by_key(|p| p.count);
+        assert_eq!(
+            (r[1].name.as_str(), r[1].count, r[1].cpu, r[1].mem),
+            ("Code", 2, 3.0, 30)
+        );
+        assert_eq!(r.len(), 2);
+    }
+
+    #[test]
+    fn real_sample_lists_top_processes() {
+        let mut m = Monitor::new();
+        m.sample();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let s = m.sample();
+        assert_eq!(s.top_mem.len(), TOP);
+        assert!(s.top_mem[0].mem > 0 && s.top_cpu.iter().all(|p| p.cpu <= 101.0));
+    }
 }

@@ -110,6 +110,8 @@ fn apply_preset(ops: &dyn SystemOps, store: &Store, path: &str) -> i32 {
     let catalog = engine::load_catalog();
     let platform = hardware::platform(&hardware::detect(ops));
     let mut failed = 0;
+    // One batch, so the run shows up in Activity > History and can be rolled back.
+    let batch = crate::commands::batch_id();
     for id in ids {
         let Some(t) = catalog.iter().find(|t| t.id == id) else {
             println!("skip {id}: not in catalog");
@@ -119,14 +121,14 @@ fn apply_preset(ops: &dyn SystemOps, store: &Store, path: &str) -> i32 {
             println!("skip {id}: Danger Zone or not compatible");
             continue;
         }
-        match store.apply_tweak(ops, t) {
+        match store.apply_in_group(ops, &catalog, t) {
             Ok(()) => {
-                store.log("apply", &id, "applied from preset (CLI)");
+                store.log_batch(&batch, "apply", &id, "applied from preset (CLI)");
                 println!("applied {id}");
             }
             Err(e) => {
                 failed += 1;
-                store.log("error", &id, &e.to_string());
+                store.log_batch(&batch, "error", &id, &e);
                 println!("failed {id}: {e}");
             }
         }
@@ -228,6 +230,11 @@ pub fn guard_task(enabled: bool) -> Result<(), String> {
     r
 }
 
+/// HH:MM on a 24-hour clock, the form schtasks expects.
+fn valid_time(time: &str) -> bool {
+    time.len() == 5 && chrono::NaiveTime::parse_from_str(time, "%H:%M").is_ok()
+}
+
 pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let args: Vec<String> = if enabled {
@@ -236,7 +243,7 @@ pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String
         } else {
             "DAILY"
         };
-        if !time.chars().all(|c| c.is_ascii_digit() || c == ':') || time.len() != 5 {
+        if !valid_time(time) {
             return Err("time must be HH:MM".into());
         }
         vec![
@@ -266,12 +273,25 @@ pub fn schedule(enabled: bool, frequency: &str, time: &str) -> Result<(), String
 
 fn run_schtasks(args: &[String], enabled: bool) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
-    let out = std::process::Command::new("schtasks.exe")
-        .args(args)
-        .creation_flags(0x0800_0000)
-        .output()
-        .map_err(|e| e.to_string())?;
-    if out.status.success() || !enabled {
+    let run = |args: &[String]| {
+        std::process::Command::new("schtasks.exe")
+            .args(args)
+            .creation_flags(0x0800_0000)
+            .output()
+            .map_err(|e| e.to_string())
+    };
+    let out = run(args)?;
+    // Deleting a task that is already gone is fine; one that stays is not.
+    let gone = || {
+        let name = args.iter().skip_while(|a| *a != "/TN").nth(1);
+        let query = [
+            "/Query".into(),
+            "/TN".into(),
+            name.cloned().unwrap_or_default(),
+        ];
+        run(&query).is_ok_and(|o| !o.status.success())
+    };
+    if out.status.success() || (!enabled && gone()) {
         Ok(())
     } else {
         Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
@@ -280,6 +300,16 @@ fn run_schtasks(args: &[String], enabled: bool) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn schedule_time_is_a_real_time() {
+        for ok in ["00:00", "12:30", "23:59"] {
+            assert!(super::valid_time(ok), "{ok}");
+        }
+        for bad in ["", "99:99", "24:00", "1:30", "12:3 ", ":::::"] {
+            assert!(!super::valid_time(bad), "{bad}");
+        }
+    }
+
     #[test]
     fn guard_task_xml_has_required_settings() {
         let exe = std::path::Path::new("C:\\Lathe & Co\\lathe.exe");

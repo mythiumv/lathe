@@ -80,7 +80,8 @@ function autoVerified(actions) {
 /**
  * Define a tweak.
  * opts: risk, os ('all'|'w10'|'w11'), min, max, reboot, tags, goals, hw,
- *       verified, recommended, warn (consequence text), vendorTool
+ *       verified, recommended, warn (consequence text), vendorTool,
+ *       group (tweaks in a group replace each other, such as power plans)
  */
 export function t(id, name, desc, opts, actions) {
   const o = opts ?? {};
@@ -98,6 +99,7 @@ export function t(id, name, desc, opts, actions) {
       verified: o.verified ?? autoVerified(actions),
       recommended: o.recommended ?? risk === "safe",
       vendorTool: o.vendorTool ?? null,
+      ...(o.group ? { group: o.group } : {}),
       actions,
     },
     text: { name, desc, ...(o.warn ? { warn: o.warn } : {}) },

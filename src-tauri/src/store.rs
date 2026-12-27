@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
+use std::time::SystemTime;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,10 +25,20 @@ pub struct State {
     pub applied: BTreeMap<String, Record>,
 }
 
+/// Modification time and size of a file.
+type Stamp = (SystemTime, u64);
+
+fn stamp(p: &Path) -> Option<Stamp> {
+    let m = fs::metadata(p).ok()?;
+    Some((m.modified().ok()?, m.len()))
+}
+
 pub struct Store {
     pub dir: PathBuf,
     pub portable: bool,
     state: Mutex<State>,
+    /// state.json as it was when last read or written here.
+    seen: Mutex<Option<Stamp>>,
     settings: Mutex<Value>,
     /// Serialises log appends, so trimming a log cannot drop a line written at the same time.
     log_lock: Mutex<()>,
@@ -58,22 +69,25 @@ fn read_json<T: for<'de> Deserialize<'de> + Default>(p: &Path) -> T {
         .unwrap_or_default()
 }
 
-/// Reads state.json. A file that exists but cannot be parsed is renamed and kept,
-/// never overwritten: it holds the only copy of what reverts restore.
-fn read_state(dir: &Path) -> (State, Option<String>) {
-    let path = dir.join("state.json");
+/// Reads `<name>.json`. A file that exists but cannot be parsed is renamed and kept,
+/// never overwritten: it holds the only copy of what reverts restore, or of the settings.
+fn read_kept<T: for<'de> Deserialize<'de> + Default>(
+    dir: &Path,
+    name: &str,
+) -> (T, Option<String>) {
+    let path = dir.join(format!("{name}.json"));
     let Ok(text) = fs::read_to_string(&path) else {
-        return (State::default(), None);
+        return (T::default(), None);
     };
     match serde_json::from_str(&text) {
         Ok(s) => (s, None),
         Err(_) => {
             let kept = format!(
-                "state.unreadable-{}.json",
+                "{name}.unreadable-{}.json",
                 Utc::now().format("%Y%m%d-%H%M%S")
             );
             let _ = fs::rename(&path, dir.join(&kept));
-            (State::default(), Some(kept))
+            (T::default(), Some(kept))
         }
     }
 }
@@ -102,7 +116,8 @@ fn trim_log(path: &Path, max: u64) {
     };
     let lines: Vec<&str> = text.lines().collect();
     let (mut first, mut size) = (lines.len(), 0u64);
-    while first > 0 && size + (lines[first - 1].len() as u64) < max / 2 {
+    // The newest line is always kept, however long it is.
+    while first > 0 && (first == lines.len() || size + (lines[first - 1].len() as u64) < max / 2) {
         first -= 1;
         size += lines[first].len() as u64 + 1;
     }
@@ -113,14 +128,16 @@ fn trim_log(path: &Path, max: u64) {
 impl Store {
     pub fn open(dir: PathBuf, portable: bool) -> Self {
         let _ = fs::create_dir_all(&dir);
-        let (state, unreadable) = read_state(&dir);
-        let settings: Value =
-            read_json::<Option<Value>>(&dir.join("settings.json")).unwrap_or(json!({}));
+        let (state, unreadable) = read_kept::<State>(&dir, "state");
+        let (settings, bad_settings) =
+            read_kept::<serde_json::Map<String, Value>>(&dir, "settings");
+        let seen = stamp(&dir.join("state.json"));
         let store = Store {
             dir,
             portable,
             state: Mutex::new(state),
-            settings: Mutex::new(settings),
+            seen: Mutex::new(seen),
+            settings: Mutex::new(Value::Object(settings)),
             log_lock: Mutex::new(()),
         };
         if let Some(kept) = unreadable {
@@ -130,14 +147,89 @@ impl Store {
                 &format!("state.json could not be read and was kept as {kept}. Changes recorded before this are not listed."),
             );
         }
+        if let Some(kept) = bad_settings {
+            store.log(
+                "error",
+                "settings",
+                &format!("settings.json could not be read and was kept as {kept}. Lathe started with its default settings."),
+            );
+        }
         store
     }
 
     fn save_state(&self, s: &State) -> std::io::Result<()> {
-        write_atomic(
-            &self.dir.join("state.json"),
-            &serde_json::to_string_pretty(s).unwrap(),
-        )
+        let path = self.dir.join("state.json");
+        write_atomic(&path, &serde_json::to_string_pretty(s).unwrap())?;
+        *self.seen.lock().unwrap() = stamp(&path);
+        Ok(())
+    }
+
+    /// The recorded changes, read again when another Lathe process (the command
+    /// line, or the window while Guard runs) saved them since.
+    /// shortcut: two processes saving within the same moment can still lose one
+    /// record; use a lock file if both ever apply tweaks at once.
+    fn state(&self) -> MutexGuard<'_, State> {
+        let mut s = self.state.lock().unwrap();
+        let path = self.dir.join("state.json");
+        let now = stamp(&path);
+        let mut seen = self.seen.lock().unwrap();
+        if now.is_some() && now != *seen {
+            if let Some(new) = fs::read_to_string(&path)
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+            {
+                *s = new;
+                *seen = now;
+            }
+        }
+        drop(seen);
+        s
+    }
+
+    /// Other tweaks in the same group that Lathe applied.
+    fn replaced_by<'a>(&self, cat: &'a [Tweak], t: &Tweak) -> Vec<&'a Tweak> {
+        cat.iter()
+            .filter(|o| t.group.is_some() && o.group == t.group && o.id != t.id)
+            .filter(|o| self.record(&o.id).is_some())
+            .collect()
+    }
+
+    /// Apply a tweak after reverting the others of its group, so only one of
+    /// them counts as applied and its record holds the original state.
+    pub fn apply_in_group(
+        &self,
+        ops: &dyn SystemOps,
+        cat: &[Tweak],
+        t: &Tweak,
+    ) -> Result<(), String> {
+        for o in self.replaced_by(cat, t) {
+            self.revert_tweak(ops, cat, o)
+                .map_err(|e| format!("could not revert {} first: {e}", o.id))?;
+            self.log("revert", &o.id, &format!("replaced by {}", t.id));
+        }
+        self.apply_tweak(ops, t)
+    }
+
+    /// Revert a tweak and drop its record. Returns what it went back to.
+    pub fn revert_tweak(
+        &self,
+        ops: &dyn SystemOps,
+        cat: &[Tweak],
+        t: &Tweak,
+    ) -> Result<&'static str, String> {
+        let rec = self.record(&t.id);
+        if rec.is_none() && !self.replaced_by(cat, t).is_empty() {
+            // Windows defaults would switch off the tweak that replaced it.
+            return Ok("already replaced");
+        }
+        engine::revert(ops, t, rec.as_ref().map(|r| r.prev.as_slice()))
+            .map_err(|e| e.to_string())?;
+        self.clear_record(&t.id);
+        Ok(if rec.is_some() {
+            "reverted to recorded state"
+        } else {
+            "reverted to Windows defaults"
+        })
     }
 
     /// Apply a tweak and record what it replaced. The oldest record is kept, so
@@ -163,16 +255,16 @@ impl Store {
     }
 
     pub fn record(&self, id: &str) -> Option<Record> {
-        self.state.lock().unwrap().applied.get(id).cloned()
+        self.state().applied.get(id).cloned()
     }
 
     pub fn applied_ids(&self) -> Vec<String> {
-        self.state.lock().unwrap().applied.keys().cloned().collect()
+        self.state().applied.keys().cloned().collect()
     }
 
     /// Store a record; on a failed save the record is dropped again, so memory matches disk.
     pub fn set_record(&self, id: &str, prev: Vec<Prev>) -> std::io::Result<()> {
-        let mut s = self.state.lock().unwrap();
+        let mut s = self.state();
         s.applied.insert(
             id.into(),
             Record {
@@ -188,7 +280,7 @@ impl Store {
     }
 
     pub fn clear_record(&self, id: &str) {
-        let mut s = self.state.lock().unwrap();
+        let mut s = self.state();
         s.applied.remove(id);
         if let Err(e) = self.save_state(&s) {
             drop(s);
@@ -201,7 +293,7 @@ impl Store {
     }
 
     pub fn changes(&self) -> BTreeMap<String, Record> {
-        self.state.lock().unwrap().applied.clone()
+        self.state().applied.clone()
     }
 
     pub fn settings(&self) -> Value {
@@ -316,6 +408,75 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sys::{mock::MockOps, RegValue};
+
+    fn dir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("lathe-store-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn two_processes_keep_each_others_records() {
+        let d = dir("two");
+        let (gui, cli) = (Store::open(d.clone(), false), Store::open(d.clone(), false));
+        gui.set_record("a", vec![]).unwrap();
+        cli.set_record("bb", vec![]).unwrap();
+        gui.set_record("ccc", vec![]).unwrap();
+        assert_eq!(cli.applied_ids(), ["a", "bb", "ccc"]);
+        cli.clear_record("a");
+        assert!(gui.record("a").is_none());
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn unreadable_settings_are_kept() {
+        for bad in ["{ not json", "[]"] {
+            let d = dir("settings");
+            fs::create_dir_all(&d).unwrap();
+            fs::write(d.join("settings.json"), bad).unwrap();
+            let s = Store::open(d.clone(), false);
+            s.patch_settings(json!({ "a": true }));
+            assert!(s.setting_bool("a"));
+            let kept = fs::read_dir(&d).unwrap().flatten().find(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .starts_with("settings.unreadable-")
+            });
+            assert_eq!(fs::read_to_string(kept.unwrap().path()).unwrap(), bad);
+            fs::remove_dir_all(d).unwrap();
+        }
+    }
+
+    #[test]
+    fn tweaks_in_a_group_replace_each_other() {
+        const P: &str = "HKCU\\Software\\LatheTest";
+        let plan = |id: &str, v: u32| -> Tweak {
+            serde_json::from_value(json!({
+                "id": id, "category": "power", "risk": "safe", "verified": "", "group": "plan",
+                "os": { "win10": true, "win11": true },
+                "actions": [{ "type": "reg", "path": P, "name": "Plan", "set": { "kind": "dword", "value": v } }]
+            }))
+            .unwrap()
+        };
+        let cat = [plan("x", 1), plan("y", 2)];
+        let ops = MockOps::new().with_value(P, "Plan", RegValue::Dword(9));
+        let d = dir("group");
+        let s = Store::open(d.clone(), false);
+        let value = || ops.reg_get(P, "Plan").unwrap();
+        s.apply_in_group(&ops, &cat, &cat[0]).unwrap();
+        s.apply_in_group(&ops, &cat, &cat[1]).unwrap();
+        assert_eq!(s.applied_ids(), ["y"]);
+        // Reverting the replaced one, as a profile switch does, leaves y alone.
+        assert_eq!(
+            s.revert_tweak(&ops, &cat, &cat[0]).unwrap(),
+            "already replaced"
+        );
+        assert_eq!(value(), Some(RegValue::Dword(2)));
+        s.revert_tweak(&ops, &cat, &cat[1]).unwrap();
+        assert_eq!(value(), Some(RegValue::Dword(9)));
+        fs::remove_dir_all(d).unwrap();
+    }
 
     #[test]
     fn trims_log_to_newest_lines() {

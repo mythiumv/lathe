@@ -6,6 +6,7 @@ import { Dialog, EmptyState } from "../components/ui";
 import { runApps } from "../lib/actions";
 import { api } from "../lib/api";
 import { selectionActions } from "../lib/apps";
+import { matches } from "../lib/search";
 import { useApp } from "../lib/store";
 import type { AppEntry } from "../lib/types";
 
@@ -31,8 +32,7 @@ export function Apps() {
   useEffect(load, []);
 
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const shown = apps.filter((a) => !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+    const shown = apps.filter((a) => matches(`${a.name} ${a.desc}`, query));
     const cats = [...new Set(apps.map((a) => a.category))];
     return cats.map((c) => ({ id: c, items: shown.filter((a) => a.category === c) })).filter((g) => g.items.length);
   }, [apps, query]);
@@ -42,7 +42,9 @@ export function Apps() {
   const toggle = (ids: string[], on: boolean) => setPicked((p) => { const n = new Set(p); for (const id of ids) on ? n.add(id) : n.delete(id); return n; });
   const run = async (action: "install" | "update" | "uninstall", ids: string[]) => {
     const next = await runApps(action, ids);
-    if (next) setInstalled(next);
+    // null: a dry run, or nothing ran. Keep the selection then.
+    if (!next) return;
+    setInstalled(next);
     setPicked(new Set());
   };
   const name = (id: string) => apps.find((a) => a.id === id)?.name ?? id;

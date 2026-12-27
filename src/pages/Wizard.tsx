@@ -1,35 +1,37 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Gamepad2, Briefcase, Lock, Scale } from "lucide-react";
+import { Check, Gamepad2, Briefcase, Lock, RotateCcw, Scale, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { pageVariants, useMotion } from "../theme/motion";
-import { RiskBadge } from "../components/ui";
+import { Dialog, RiskBadge } from "../components/ui";
 import { EMPTY_FILTERS, RebootIcon, useFiltered } from "../components/TweakList";
 import { CATEGORIES } from "../lib/categories";
 import { api } from "../lib/api";
 import { bytes } from "../lib/format";
-import { navigate, refreshStates, setState, toast, useApp } from "../lib/store";
-import { restartExplorer, strongestReboot } from "../lib/actions";
+import { getState, navigate, refreshStates, saveSettings, setState, toast, useApp } from "../lib/store";
+import { restartExplorer, runBatch, strongestReboot } from "../lib/actions";
+import { defaultPlan, ultraRecord } from "../lib/ultra";
 import type { Change, Tweak } from "../lib/types";
 
-type Goal = "gaming" | "work" | "privacy" | "balanced";
+type Goal = "gaming" | "work" | "privacy" | "balanced" | "ultra";
 const GOALS: { id: Goal; icon: typeof Lock }[] = [
   { id: "balanced", icon: Scale },
   { id: "gaming", icon: Gamepad2 },
   { id: "work", icon: Briefcase },
   { id: "privacy", icon: Lock },
+  { id: "ultra", icon: Zap },
 ];
 
 /**
  * Recommendation rule: compatible, never dangerous, tagged for the goal, and
  * either Safe or Moderate when explicitly tagged for that goal. Hardware-specific
- * items only appear when the hardware matches.
+ * items only appear when the hardware matches. Tweaks that replace each other,
+ * such as power plans, are never offered together: the first that fits wins.
  */
 export function recommend(tweaks: Tweak[], states: Record<string, string>, goal: Goal) {
-  return tweaks.filter(
-    (t) => t.risk !== "dangerous" && t.risk !== "advanced" && t.osOk && t.hwOk && states[t.id] === "notapplied" && t.goals.includes(goal),
-  );
+  const fits = tweaks.filter((t) => t.risk !== "dangerous" && t.risk !== "advanced" && t.osOk && t.hwOk && t.goals.includes(goal));
+  return fits.filter((t) => states[t.id] === "notapplied" && (!t.group || fits.find((o) => o.group === t.group) === t));
 }
 
 export function Wizard() {
@@ -40,6 +42,11 @@ export function Wizard() {
   const info = useApp((s) => s.info)!;
   const tweaks = useApp((s) => s.tweaks);
   const states = useApp((s) => s.states);
+  const statesReady = useApp((s) => s.statesReady);
+  const ultra = useApp((s) => s.settings.ultra);
+  const busy = useApp((s) => !!s.busy);
+  const [confirmDefault, setConfirmDefault] = useState(false);
+  const back = useMemo(() => defaultPlan(ultra, tweaks, states), [ultra, tweaks, states]);
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<Goal>("balanced");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -74,12 +81,17 @@ export function Wizard() {
     const ids = [...picked];
     setStep(3);
     setProgress({ done: 0, total: ids.length });
-    setState({ busy: { label: t(dryRun ? "busy.dryRun" : "wizard.applying"), done: 0, total: ids.length } });
+    setState({ busy: { label: t(dryRun ? "busy.dryRun" : "wizard.applying"), done: 0, total: ids.length, onWizard: true } });
     try {
+      const record = goal === "ultra" && !dryRun ? ultraRecord(ids, ultra, tweaks, states, Object.keys(await api.changeLog())) : null;
+      // Saved first, so Default still works if Lathe or the PC stops halfway.
+      if (record) await saveSettings({ ultra: record });
       const r = await api.applyTweaks(ids, { dryRun, allowDangerous: false, restorePoint: !dryRun }, (p) => {
         setProgress({ done: p.index + 1, total: ids.length });
         setState((s) => ({ busy: s.busy && { ...s.busy, done: p.index + 1, current: p.id } }));
       });
+      const failed = new Set(r.failed.map(([id]) => id));
+      if (record && failed.size) await saveSettings({ ultra: { ...record, ids: record.ids.filter((id) => !failed.has(id)) } });
       setResult({ ok: r.ok.length, failed: r.failed.length, dryRun, reboot: strongestReboot(tweaks.filter((x) => r.ok.includes(x.id))) });
       if (r.restorePointError) toast(t("toast.restoreSkipped", { error: r.restorePointError }), "error");
       if (r.failed.length) toast(r.failed.map(([id, e]) => `${t(`tweak:${id}.name`)}: ${e}`).join("\n"), "error");
@@ -90,6 +102,13 @@ export function Wizard() {
       setState({ busy: null });
       await refreshStates();
     }
+  };
+  const toDefault = async () => {
+    setConfirmDefault(false);
+    if (!(await runBatch(back.apply, back.revert))) return;
+    // What could not be reverted stays on record, so Default can be tried again.
+    const left = defaultPlan(ultra, getState().tweaks, getState().states).revert;
+    await saveSettings({ ultra: left.length && ultra ? { ...ultra, ids: left } : null });
   };
 
   return (
@@ -139,10 +158,18 @@ export function Wizard() {
                   </button>
                 ))}
               </div>
+              <div className="panel row">
+                <RotateCcw size={22} color="var(--c-accent)" />
+                <div className="grow">
+                  <h3>{t("wizard.default")}</h3>
+                  <p className="muted" style={{ fontSize: "0.88rem" }}>{t(!back.revert.length ? "wizard.default.off" : dryRun ? "wizard.default.dryRun" : "wizard.default.desc")}</p>
+                </div>
+                <button className="btn" disabled={!back.revert.length || dryRun || busy} onClick={() => setConfirmDefault(true)}>{t("wizard.default.button")}</button>
+              </div>
               <p className="faint" style={{ fontSize: "0.85rem" }}>{t("wizard.noDanger")}</p>
               <div className="row">
                 <button className="btn ghost" onClick={() => setStep(0)}>{t("wizard.back")}</button>
-                <button className="btn primary" onClick={() => void toReview()}>{t("wizard.next")}</button>
+                <button className="btn primary" disabled={!statesReady} onClick={() => void toReview()}>{t("wizard.next")}</button>
               </div>
             </>
           )}
@@ -221,6 +248,7 @@ export function Wizard() {
                 <>
                   <h2>{t("wizard.done")}</h2>
                   <p>{t(result.dryRun ? "wizard.doneDry" : "wizard.doneBody", { ok: result.ok })}</p>
+                  {result.failed > 0 && <p style={{ color: "var(--c-danger)" }}>{t("wizard.doneFailed", { count: result.failed })}</p>}
                   {!result.dryRun && result.reboot && result.reboot !== "none" && (
                     <p className="row" style={{ gap: 8 }}><RebootIcon kind={result.reboot} /> {t(`wizard.finish.${result.reboot}`)}</p>
                   )}
@@ -238,6 +266,16 @@ export function Wizard() {
           )}
         </motion.section>
       </AnimatePresence>
+      <Dialog
+        open={confirmDefault}
+        onClose={() => setConfirmDefault(false)}
+        title={t("wizard.default.title")}
+        footer={<><button className="btn ghost" onClick={() => setConfirmDefault(false)}>{t("common.cancel")}</button><button className="btn primary" onClick={() => void toDefault()}>{t("wizard.default.button")}</button></>}
+      >
+        <p>{t("wizard.default.body")}</p>
+        <p className="muted">{t("history.willRevert", { count: back.revert.length })}: {back.revert.map((id) => t(`tweak:${id}.name`)).join(", ")}</p>
+        {back.apply.length > 0 && <p className="muted">{t("history.willApply", { count: back.apply.length })}: {back.apply.map((id) => t(`tweak:${id}.name`)).join(", ")}</p>}
+      </Dialog>
     </>
   );
 }

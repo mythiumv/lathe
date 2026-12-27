@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { getState, refreshStates, setState, toast, saveSettings } from "./store";
 import type { Tweak } from "./types";
+import { itemName } from "./apps";
 import i18n from "../i18n";
 
 const tr = (k: string, o?: Record<string, unknown>) => i18n.t(k, o ?? {}) as string;
@@ -28,16 +29,19 @@ function finishNote(ids: string[]) {
   return { note: need === "none" ? "" : `\n${tr(`wizard.finish.${need}`)}`, action: undefined };
 }
 
-/** Apply and revert in one batch with streamed progress. */
-export async function runBatch(apply: string[], revert: string[], opts: { allowDangerous?: boolean; restorePoint?: boolean } = {}) {
+/** Apply and revert in one batch with streamed progress. Resolves to true when a real run went through, even if single tweaks failed. */
+export async function runBatch(apply: string[], revert: string[], opts: { allowDangerous?: boolean; restorePoint?: boolean } = {}): Promise<boolean> {
   const s = getState();
-  if (s.busy) return;
+  if (s.busy) return false;
   const dryRun = s.settings.dryRun;
   // Dry run only simulates applies; reverts are not planned.
   const total = apply.length + (dryRun ? 0 : revert.length);
-  if (!total) return;
+  if (!total) return false;
   setState({ busy: { label: dryRun ? tr("busy.dryRun") : tr("busy.applying"), done: 0, total } });
   let failed: [string, string][] = [];
+  // Only what is known to have worked leaves the queue, also when a call throws halfway.
+  const done: string[] = [];
+  let ran = false;
   // One ID for the whole batch, so the history shows applies and reverts together.
   const batch = new Date().toISOString();
   try {
@@ -48,6 +52,7 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
         (p) => setState((st) => ({ busy: st.busy && { ...st.busy, done: p.index + 1, current: p.id } })),
       );
       failed = failed.concat(r.failed);
+      done.push(...r.ok);
       if (r.restorePoint) toast(tr("toast.restoreCreated"), "success");
       if (r.restorePointError) toast(tr("toast.restoreSkipped", { error: r.restorePointError }), "error");
     }
@@ -57,14 +62,14 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
         batch,
       );
       failed = failed.concat(r.failed);
+      done.push(...r.ok);
     }
+    ran = !dryRun;
     const ok = total - failed.length;
+    const { note, action } = finishNote(done);
     if (dryRun) toast(tr("toast.dryRunDone", { count: apply.length }), "info");
-    else if (failed.length) toast(tr("toast.partial", { ok, failed: failed.length, first: `${tr(`tweak:${failed[0][0]}.name`)}: ${failed[0][1]}` }), "error");
-    else {
-      const { note, action } = finishNote([...apply, ...revert]);
-      toast(tr(apply.length ? "toast.applied" : "toast.reverted", { count: ok }) + note, "success", action);
-    }
+    else if (failed.length) toast(tr("toast.partial", { ok, failed: failed.length, first: `${itemName(failed[0][0])}: ${failed[0][1]}` }) + (ok ? note : ""), "error", ok ? action : undefined);
+    else toast(tr(apply.length ? "toast.applied" : "toast.reverted", { count: ok }) + note, "success", action);
   } catch (e) {
     toast(String(e), "error");
   } finally {
@@ -72,11 +77,12 @@ export async function runBatch(apply: string[], revert: string[], opts: { allowD
     setState((st) => {
       if (dryRun) return { busy: null };
       const pending = { ...st.pending };
-      for (const id of [...apply, ...revert]) if (!failed.some(([f]) => f === id)) delete pending[id];
+      for (const id of done) delete pending[id];
       return { busy: null, pending };
     });
     await refreshStates();
   }
+  return ran;
 }
 
 /** Toggle handler honouring Instant vs Queue mode. */
@@ -95,7 +101,11 @@ export function toggleTweak(t: Tweak) {
   setState((st) => {
     const pending = { ...st.pending };
     if (pending[t.id]) delete pending[t.id];
-    else pending[t.id] = want;
+    else {
+      pending[t.id] = want;
+      // Only one tweak of a group can be on, so the last one picked wins.
+      if (want === "apply" && t.group) for (const o of st.tweaks) if (o.group === t.group && o.id !== t.id && pending[o.id] === "apply") delete pending[o.id];
+    }
     return { pending };
   });
 }
@@ -145,7 +155,7 @@ export async function runApps(action: "install" | "update" | "uninstall", ids: s
   setState({ busy: { label: tr(`busy.apps.${action}`), done: 0, total: ids.length } });
   try {
     const r = await api.appsRun(action, ids, (p) => setState((st) => ({ busy: st.busy && { ...st.busy, done: p.index + 1, current: p.id } })));
-    if (r.failed.length) toast(tr("toast.appsPartial", { ok: r.ok.length, failed: r.failed.length, first: `${r.failed[0][0]}: ${r.failed[0][1]}` }), "error");
+    if (r.failed.length) toast(tr("toast.appsPartial", { ok: r.ok.length, failed: r.failed.length, first: `${itemName(r.failed[0][0])}: ${r.failed[0][1]}` }), "error");
     else toast(tr("toast.appsDone", { count: r.ok.length }), "success");
   } catch (e) {
     toast(String(e), "error");

@@ -3,6 +3,7 @@
 ## 0.2.0
 
 ### Added
+- Ultra Performance goal in Smart Optimize: turns off visual effects, thumbnails, search indexing and background activity, and switches to the fastest power plan that fits the PC. Default, on the same page, puts back only what Ultra Performance changed.
 - Apps page: install, update and uninstall common apps (browsers, chat, gaming, media, development, utilities) in one batch with winget. Installed apps are marked, and each result appears in Activity.
 - Lathe Guard in Settings: keeps Lathe in the tray, checks your changes after start-up and every 6 hours, and either re-applies what Windows reset or asks first. Danger Zone tweaks are never re-applied automatically.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.
@@ -16,10 +17,15 @@
 - Picking a theme now applies its layout. Navigation position in Settings can still override it afterwards.
 - 24 themes: One Dark, Deep Ocean, Ember, Slate, Midnight Violet, Monochrome Dark, Sakura, Mint, Sand and Monochrome Light, plus layout themes Aqua Glass, Graphite and Lagoon (floating), Studio (floating, right), Southpaw (right sidebar), Bloom, Bloom Night, Citrus and Arcade (tiles), Carbon, Linen and Ink (icon rail), Horizon (top tabs) and Aurora (top tabs, floating).
 - Two more layout styles: dock (a floating icon bar at the bottom, with category tiles on Home) and flat (no cards; sections separated by rules, with large headings). Themes: Harbor, Orbit and Pop (dock), Editorial, Noir and Blueprint (flat), Matcha (tiles), Cobalt (icon rail, right), Copper (floating) and Glacier (top tabs, floating).
+- Monitor lists the programs that use the most processor time and memory.
+- Profiles can be renamed, and their tweaks replaced with the ones applied now.
+- The Activity log can be searched and exported as a text file.
+- Cleanup covers the caches of every Edge and Chrome profile, not only the first one.
 - Icon-only navigation keeps each item's name for screen readers and shows it as a tooltip.
 - The Themes page has a Layouts section. Theme previews show the layout, and each card names it.
 
 ### Changed
+- Search finds the words you type in any order, and also finds your own themes.
 - Deleting a benchmark snapshot asks first, and a failed delete is reported instead of the snapshot disappearing until the next visit.
 - The Activity log describes each entry in plain words and no longer repeats "applied" next to the Applied label.
 - Smart Optimize groups its review list by category, with a Select all / Select none button per group, and marks each change that needs an Explorer restart, a sign-out or a restart. The bar at the bottom says the strongest restart your selection needs, and the finished step says what to do next. When the changes only need Explorer restarted, a button restarts it. The review list can be searched, and its category headings stay in view while you scroll.
@@ -45,6 +51,16 @@
 - The language picker. Lathe is now English only.
 
 ### Fixed
+- Security: values in Lathe's record of your changes are checked before a revert uses them, so an edited file cannot run commands as administrator.
+- Lathe Guard checks the current scheduled tasks and apps instead of a list from when it started.
+- Choosing another power plan no longer makes Home and Lathe Guard report the previous one as reset, and Guard no longer switches between the two.
+- A command-line or scheduled run while Lathe is open no longer overwrites the record of your changes.
+- Changes stay in the queue when a batch stops because of an error. Only what worked leaves it.
+- Reverting a tweak whose definition changed in an update sets the Windows default, instead of doing nothing and forgetting the change.
+- A damaged settings file is kept as a copy and logged instead of being replaced without a word.
+- Checking for updates by hand offers to install what it finds, and a failed update says why.
+- A dry run no longer marks a profile as active, and apps show their names instead of winget IDs.
+- The selected result in the search window stays in view when you use the arrow keys.
 - Reverting changes now says "reverted" instead of "applied".
 - "Hide the boot logo and spinner" now shows the right state on Windows in languages other than English. It used to look for the English word "Yes", which bcdedit translates.
 - Opening a tweak's details no longer makes the switches below it fly loose for a moment.

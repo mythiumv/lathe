@@ -7,6 +7,8 @@ import { createRestorePoint, runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { CATEGORIES, DIAL_COLORS } from "../lib/categories";
 import { bytes, when } from "../lib/format";
+import { itemName } from "../lib/apps";
+import { findReset } from "../lib/guard";
 import { navigate, useApp, type PageName } from "../lib/store";
 import type { LogEntry } from "../lib/types";
 import { useMotion } from "../theme/motion";
@@ -108,7 +110,7 @@ export function Home() {
     void api.changeLog().then((c) => setRecorded(Object.keys(c)), () => setRecorded([]));
   }, [applied]);
   // Lathe applied these and still has their previous values, but they read as not applied: something reset them.
-  const reset = ready ? recorded.filter((id) => states[id] === "notapplied") : [];
+  const reset = ready ? findReset(recorded, states, tweaks) : [];
   const hw = info.hardware;
   const specs = [
     { icon: MonitorIcon, text: `${hw.osName} ${hw.displayVersion}`, title: t("hw.build", { name: hw.osName, version: hw.displayVersion, build: hw.build, ubr: hw.ubr }) },
@@ -205,7 +207,7 @@ export function Home() {
               <ul className="recent-list">
                 {recent.map((e, i) => (
                   <li key={i}>
-                    <span className="grow">{e.target.includes(".") && !e.target.includes(",") ? t(`tweak:${e.target}.name`, { defaultValue: e.target }) : e.target}</span>
+                    <span className="grow">{itemName(e.target)}</span>
                     <span className="chip" data-kind={e.kind}>{t(`activity.kind.${e.kind}`, { defaultValue: e.kind })}</span>
                     <span className="faint">{when(e.ts)}</span>
                   </li>

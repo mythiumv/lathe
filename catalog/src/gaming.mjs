@@ -7,12 +7,12 @@ const ACC = "HKCU\\Control Panel\\Accessibility";
 
 export default [
   t("gaming.game_mode", "Turn on Game Mode", "Ensures Game Mode is on, so Windows prioritises the game and pauses some background activity such as driver installs.",
-    { goals: ["gaming"] }, [dword(GB, "AutoGameModeEnabled", 1), dword(GB, "AllowAutoGameMode", 1)]),
+    { goals: ["gaming", "ultra"] }, [dword(GB, "AutoGameModeEnabled", 1), dword(GB, "AllowAutoGameMode", 1)]),
   t("gaming.hags", "Hardware-accelerated GPU scheduling", "Lets the GPU manage its own memory scheduling. Needs a supported GPU and driver (NVIDIA GTX 10 series, AMD RX 5000, Intel Arc or newer). Results vary by game.",
-    { risk: "moderate", min: 19041, reboot: "reboot", goals: ["gaming"], verified: "Same value as Settings > Display > Graphics > Hardware-accelerated GPU scheduling." },
+    { risk: "moderate", min: 19041, reboot: "reboot", goals: ["gaming", "ultra"], verified: "Same value as Settings > Display > Graphics > Hardware-accelerated GPU scheduling." },
     [dword("HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "HwSchMode", 2, 1)]),
   t("gaming.game_dvr", "Disable background game recording", "Turns off Game DVR background recording and Game Bar capture, which use GPU and disk while you play.",
-    { goals: ["gaming"] },
+    { goals: ["gaming", "ultra"] },
     [dword(GCS, "GameDVR_Enabled", 0, 1), dword(`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR`, "AppCaptureEnabled", 0, 1),
      dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "AllowGameDVR", 0)]),
   t("gaming.fso", "Disable fullscreen optimizations globally", "Asks Windows to use exclusive fullscreen where games support it. The effect depends on the game and Windows build; the per-game Compatibility setting is more reliable.",

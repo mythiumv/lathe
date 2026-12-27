@@ -86,18 +86,7 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
     );
     blocking(move || {
         ops.refresh();
-        let scripts: Vec<String> = cat
-            .iter()
-            .filter(|t| t.os_ok(&p))
-            .flat_map(|t| &t.actions)
-            .filter_map(|a| match a {
-                engine::Action::Cmd {
-                    detect: Some(d), ..
-                } => Some(d.clone()),
-                _ => None,
-            })
-            .collect();
-        ops.prefetch(&scripts);
+        ops.prefetch(&engine::detect_scripts(cat.iter().filter(|t| t.os_ok(&p))));
         cat.iter()
             .map(|t| {
                 let s = if t.os_ok(&p) {
@@ -274,7 +263,7 @@ pub async fn apply_tweaks(
                 );
                 Ok(())
             } else {
-                match store.apply_tweak(ops.as_ref(), t) {
+                match store.apply_in_group(ops.as_ref(), &cat, t) {
                     Ok(()) => {
                         store.log_batch(&batch, "apply", &t.id, "applied");
                         Ok(())
@@ -317,19 +306,9 @@ pub async fn revert_tweaks(
         let total = tweaks.len();
         let batch = batch.unwrap_or_else(batch_id);
         for (index, t) in tweaks.into_iter().enumerate() {
-            let rec = store.record(&t.id);
-            let r = engine::revert(ops.as_ref(), t, rec.as_ref().map(|r| r.prev.as_slice()))
-                .map_err(|e| e.to_string());
+            let r = store.revert_tweak(ops.as_ref(), &cat, t);
             match &r {
-                Ok(()) => {
-                    store.clear_record(&t.id);
-                    let how = if rec.is_some() {
-                        "reverted to recorded state"
-                    } else {
-                        "reverted to Windows defaults"
-                    };
-                    store.log_batch(&batch, "revert", &t.id, how);
-                }
+                Ok(how) => store.log_batch(&batch, "revert", &t.id, how),
                 Err(e) => store.log_batch(&batch, "error", &t.id, &format!("revert failed: {e}")),
             }
             let _ = on_progress.send(Progress {
@@ -340,7 +319,7 @@ pub async fn revert_tweaks(
                 error: r.clone().err(),
             });
             match r {
-                Ok(()) => res.ok.push(t.id.clone()),
+                Ok(_) => res.ok.push(t.id.clone()),
                 Err(e) => res.failed.push((t.id.clone(), e)),
             }
         }
@@ -535,9 +514,21 @@ pub async fn schedule_set(
     .await?
 }
 
-/// Runs one Guard check. `wait = false` skips (None) when a batch holds `busy`.
-pub async fn guard_run(app: &App, wait: bool) -> Option<crate::guard::GuardReport> {
-    let _guard = if wait {
+/// Who asked for a Guard check. Decides whether it may wait for a running batch
+/// and what it tells the user.
+#[derive(Clone, Copy, PartialEq)]
+pub enum GuardRun {
+    /// The 6-hour timer: skipped while a batch runs, silent about old findings.
+    Timer,
+    /// "Check now" in the tray: always answers with a notification.
+    Tray,
+    /// "Check now" in the window, which shows the result itself.
+    Window,
+}
+
+/// Runs one Guard check; None when it was skipped or failed.
+pub async fn guard_run(app: &App, from: GuardRun) -> Option<crate::guard::GuardReport> {
+    let _guard = if from != GuardRun::Timer {
         app.busy.lock().await
     } else {
         app.busy.try_lock().ok()?
@@ -555,7 +546,14 @@ pub async fn guard_run(app: &App, wait: bool) -> Option<crate::guard::GuardRepor
             .and_then(Value::as_str)
             == Some("auto");
         let r = crate::guard::check(ops.as_ref(), &cat, &store, &p, auto);
-        crate::guard::notify(ops.as_ref(), &r, auto);
+        match from {
+            GuardRun::Window => {}
+            GuardRun::Tray => crate::guard::notify(ops.as_ref(), &r, auto, true),
+            GuardRun::Timer if crate::guard::is_news(&store, &r) => {
+                crate::guard::notify(ops.as_ref(), &r, auto, false)
+            }
+            GuardRun::Timer => {}
+        }
         r
     })
     .await
@@ -564,7 +562,7 @@ pub async fn guard_run(app: &App, wait: bool) -> Option<crate::guard::GuardRepor
 
 #[tauri::command]
 pub async fn guard_check(app: State<'_, App>) -> R<crate::guard::GuardReport> {
-    guard_run(&app, true)
+    guard_run(&app, GuardRun::Window)
         .await
         .ok_or_else(|| "Guard check failed".into())
 }
@@ -593,6 +591,8 @@ pub async fn guard_set(
     .await??;
     if enabled {
         crate::ensure_tray(&handle);
+    } else {
+        handle.remove_tray_by_id("guard");
     }
     Ok(())
 }
