@@ -3,6 +3,7 @@
 ## 0.2.0
 
 ### Added
+- Ultra Performance goal in Smart Optimize: turns off visual effects, thumbnails, search indexing and background activity, and switches to the fastest power plan that fits the PC. Default, on the same page, puts back only what Ultra Performance changed.
 - Apps page: install, update and uninstall common apps (browsers, chat, gaming, media, development, utilities) in one batch with winget. Installed apps are marked, and each result appears in Activity.
 - Lathe Guard in Settings: keeps Lathe in the tray, checks your changes after start-up and every 6 hours, and either re-applies what Windows reset or asks first. Danger Zone tweaks are never re-applied automatically.
 - Home warns when tweaks Lathe applied are no longer in place, which usually means Windows Update reset them, and offers to apply them again.

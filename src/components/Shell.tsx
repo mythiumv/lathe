@@ -139,9 +139,9 @@ export function PendingTray() {
     void api.changeLog().then((log) => setRecorded(new Set(Object.keys(log))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [review]);
-  // Smart Optimize shows its own progress.
+  // Smart Optimize shows its own progress when it applies.
   const onWizard = useApp((s) => s.page.name === "wizard");
-  const show = ids.length > 0 || (!!busy && !onWizard);
+  const show = ids.length > 0 || (!!busy && !(onWizard && busy.onWizard));
   return (
     <>
       <AnimatePresence>

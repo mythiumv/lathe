@@ -78,7 +78,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
@@ -211,7 +212,9 @@
   "hw": null,
   "reboot": "signout",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
   "vendorTool": null,
@@ -2182,7 +2185,8 @@
    "balanced",
    "privacy",
    "work",
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -2330,7 +2334,8 @@
    "balanced",
    "privacy",
    "gaming",
-   "work"
+   "work",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -2367,7 +2372,8 @@
    "balanced",
    "privacy",
    "gaming",
-   "work"
+   "work",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -3501,7 +3507,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": true,
@@ -3543,7 +3550,8 @@
   "reboot": "reboot",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Same value as Settings > Display > Graphics > Hardware-accelerated GPU scheduling.",
   "recommended": false,
@@ -3578,7 +3586,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Registry value written by the matching Windows setting. Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -5431,7 +5440,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
@@ -5466,7 +5476,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": false,
@@ -5500,7 +5511,8 @@
   "goals": [
    "balanced",
    "work",
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": true,
@@ -5536,7 +5548,9 @@
   "tags": [
    "service"
   ],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Service start type via the Service Control Manager; skipped where the service is absent.",
   "recommended": false,
   "vendorTool": null,
@@ -5565,7 +5579,9 @@
    "service",
    "search"
   ],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Service start type via the Service Control Manager; skipped where the service is absent.",
   "recommended": false,
   "vendorTool": null,
@@ -5729,7 +5745,8 @@
   "goals": [
    "balanced",
    "gaming",
-   "work"
+   "work",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -5765,7 +5782,8 @@
   "goals": [
    "balanced",
    "gaming",
-   "work"
+   "work",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -5802,7 +5820,8 @@
   "goals": [
    "balanced",
    "gaming",
-   "work"
+   "work",
+   "ultra"
   ],
   "verified": "Group Policy registry value from the Microsoft administrative templates.",
   "recommended": true,
@@ -5834,7 +5853,8 @@
   "reboot": "signout",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "UserPreferencesMask value set by System Properties > Performance Options > Adjust for best performance, with ClearType kept on.",
   "recommended": false,
@@ -6086,7 +6106,9 @@
   "hw": null,
   "reboot": "explorer",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
   "vendorTool": null,
@@ -6119,7 +6141,9 @@
   "hw": null,
   "reboot": "explorer",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
   "vendorTool": null,
@@ -6152,7 +6176,9 @@
   "hw": null,
   "reboot": "signout",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Registry value written by the matching Windows setting.",
   "recommended": false,
   "vendorTool": null,
@@ -6344,7 +6370,8 @@
   "reboot": "none",
   "tags": [],
   "goals": [
-   "gaming"
+   "gaming",
+   "ultra"
   ],
   "verified": "powercfg -duplicatescheme of Microsoft's built-in Ultimate Performance scheme e9a42b02-d5df-448d-aa00-03f14749eb61.",
   "recommended": false,
@@ -6374,7 +6401,9 @@
   "hw": null,
   "reboot": "none",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "Built-in Windows command; detection reads the resulting state.",
   "recommended": false,
   "vendorTool": null,
@@ -6518,7 +6547,9 @@
   "hw": null,
   "reboot": "reboot",
   "tags": [],
-  "goals": [],
+  "goals": [
+   "ultra"
+  ],
   "verified": "PowerThrottlingOff in Control\\Power\\PowerThrottling, as documented for EcoQoS testing.",
   "recommended": false,
   "vendorTool": null,

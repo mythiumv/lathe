@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { api } from "./api";
+import type { UltraRecord } from "./ultra";
 import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo } from "./types";
 import type { Theme } from "../theme/types";
 import type { AnimationSetting } from "../theme/motion";
@@ -39,6 +40,8 @@ export interface Settings {
   /** Named sets of tweak IDs the user can switch between. */
   profiles: Profile[];
   activeProfile: string | null;
+  /** Set while Ultra Performance is on. */
+  ultra: UltraRecord | null;
 }
 
 export interface Profile {
@@ -72,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   guard: { enabled: false, mode: "ask" },
   profiles: [],
   activeProfile: null,
+  ultra: null,
 };
 
 export interface Toast {
@@ -86,6 +90,8 @@ export interface Busy {
   done: number;
   total: number;
   current?: string;
+  /** The Smart Optimize page shows this progress itself. */
+  onWizard?: boolean;
 }
 
 export interface AppState {

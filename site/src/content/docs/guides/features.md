@@ -9,7 +9,7 @@ description: "What each part of Lathe does."
 | --- | --- |
 | Tweak catalog | 315 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
 | Apply modes | Instant (each switch applies at once) or Queue (review a diff, then apply in one batch); dry run in both |
-| Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, work, privacy), groups the picks by category with search, says which restart they need, creates a restore point |
+| Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, work, privacy, ultra performance), groups the picks by category with search, says which restart they need, creates a restore point; Default undoes only what Ultra Performance changed |
 | Cleanup | 14 scan areas with file lists and sizes; only files older than the stated age are removed |
 | Startup | Enable or disable Run keys, startup folders and logon tasks the way Task Manager does |
 | Monitor | CPU, per-core load, RAM, GPU (NVIDIA through NVML), disk, network, temperatures; stops polling when hidden |
