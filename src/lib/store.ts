@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { api } from "./api";
-import type { AppInfo, Tweak, TweakState } from "./types";
+import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo } from "./types";
 import type { Theme } from "../theme/types";
 import type { AnimationSetting } from "../theme/motion";
 
@@ -92,6 +92,10 @@ export interface AppState {
   ready: boolean;
   info: AppInfo | null;
   tweaks: Tweak[];
+  /** The curated app list, for showing names instead of winget IDs. */
+  apps: AppEntry[];
+  /** An update that was found and not dismissed yet. */
+  update: UpdateInfo | null;
   states: Record<string, TweakState>;
   /** False until the first detection pass finishes. */
   statesReady: boolean;
@@ -109,6 +113,8 @@ let state: AppState = {
   ready: false,
   info: null,
   tweaks: [],
+  apps: [],
+  update: null,
   states: {},
   statesReady: false,
   settings: DEFAULT_SETTINGS,
@@ -167,8 +173,8 @@ export async function refreshStates() {
 
 export async function load() {
   try {
-    const [info, tweaks, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.getSettings()]);
-    setState({ info, tweaks, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
+    const [info, tweaks, apps, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.listApps(), api.getSettings()]);
+    setState({ info, tweaks, apps, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
     await refreshStates();
   } catch (e) {
     setState({ error: String(e), ready: true });

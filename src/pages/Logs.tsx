@@ -6,7 +6,10 @@ import { Dialog, EmptyState } from "../components/ui";
 import { runBatch } from "../lib/actions";
 import { api } from "../lib/api";
 import { when } from "../lib/format";
-import { useApp } from "../lib/store";
+import { itemName } from "../lib/apps";
+import { matches } from "../lib/search";
+import { toast, useApp } from "../lib/store";
+import { saveText } from "../lib/files";
 import { batches, rollbackPlan } from "../lib/history";
 import type { LogEntry, NetEntry } from "../lib/types";
 
@@ -20,6 +23,18 @@ export function Activity() {
   const [rollback, setRollback] = useState<number | null>(null);
   const tweaks = useApp((s) => s.tweaks);
   const history = useMemo(() => batches(log).slice(0, 30), [log]);
+  const [query, setQuery] = useState("");
+  const kind = (e: LogEntry) => t(`activity.kind.${e.kind}`, { defaultValue: e.kind });
+  const message = (e: LogEntry) => (e.message === "applied" ? "" : t(`activity.msg.${e.message}`, { defaultValue: e.message }));
+  const shown = log.filter((e) => matches(`${kind(e)} ${itemName(e.target)} ${e.target} ${message(e)}`, query));
+  const exportLog = async () => {
+    try {
+      const text = shown.map((e) => [e.ts, kind(e), itemName(e.target), message(e)].join("\t")).join("\r\n");
+      if (await saveText("lathe-activity.txt", "txt", text)) toast(t("toast.saved"), "success");
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
   const plan = rollback === null ? null : rollbackPlan(history, rollback, states);
   const names = (list: string[]) =>
     list.length > 3
@@ -77,16 +92,24 @@ export function Activity() {
         </section>
       )}
       <section className="panel flush">
-        <h2 style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>{t("activity.log")}</h2>
-        {!log.length ? <p className="muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t("activity.empty")}</p> : (
+        <div className="row spread" style={{ padding: "calc(var(--s) * 4) calc(var(--s) * 5) 0" }}>
+          <h2>{t("activity.log")}</h2>
+          {log.length > 0 && (
+            <div className="row">
+              <input className="input" placeholder={t("activity.search")} aria-label={t("activity.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button className="btn" disabled={!shown.length} onClick={() => void exportLog()}>{t("activity.export")}</button>
+            </div>
+          )}
+        </div>
+        {!shown.length ? <p className="muted" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5) calc(var(--s) * 5)" }}>{t(log.length ? "activity.noMatch" : "activity.empty")}</p> : (
           <table className="table">
             <tbody>
-              {log.map((e, i) => (
+              {shown.map((e, i) => (
                 <tr key={i}>
                   <td className="faint" style={{ whiteSpace: "nowrap" }}>{when(e.ts)}</td>
-                  <td><span className="chip" data-kind={e.kind}>{t(`activity.kind.${e.kind}`, { defaultValue: e.kind })}</span></td>
-                  <td style={{ wordBreak: "break-word" }}>{t(`tweak:${e.target}.name`, { defaultValue: "" }) || <span className="mono" style={{ wordBreak: "break-all" }}>{e.target}</span>}</td>
-                  <td className="muted" style={{ wordBreak: "break-word" }}>{e.message === "applied" ? "" : t(`activity.msg.${e.message}`, { defaultValue: e.message })}</td>
+                  <td><span className="chip" data-kind={e.kind}>{kind(e)}</span></td>
+                  <td style={{ wordBreak: "break-word" }}>{itemName(e.target) !== e.target ? itemName(e.target) : <span className="mono" style={{ wordBreak: "break-all" }}>{e.target}</span>}</td>
+                  <td className="muted" style={{ wordBreak: "break-word" }}>{message(e)}</td>
                 </tr>
               ))}
             </tbody>

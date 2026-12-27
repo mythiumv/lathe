@@ -106,6 +106,9 @@ pub struct Tweak {
     pub recommended: bool,
     #[serde(default)]
     pub vendor_tool: Option<String>,
+    /// Tweaks in the same group replace each other, such as power plans.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     pub actions: Vec<Action>,
 }
 
@@ -255,6 +258,19 @@ pub fn detect(ops: &dyn SystemOps, t: &Tweak, recorded: bool) -> TweakState {
     }
 }
 
+/// The scripts `detect` runs, for `SystemOps::prefetch`.
+pub fn detect_scripts<'a>(tweaks: impl Iterator<Item = &'a Tweak>) -> Vec<String> {
+    tweaks
+        .flat_map(|t| &t.actions)
+        .filter_map(|a| match a {
+            Action::Cmd {
+                detect: Some(d), ..
+            } => Some(d.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
 fn capture(ops: &dyn SystemOps, a: &Action) -> Result<Prev> {
     Ok(match a {
         Action::Reg { path, name, .. } => {
@@ -320,6 +336,19 @@ fn execute(ops: &dyn SystemOps, a: &Action, prev: &Prev) -> Result<()> {
     }
 }
 
+/// False when the catalog changed since the record was made, so the recorded
+/// state belongs to a different kind of action.
+fn same_kind(a: &Action, prev: &Prev) -> bool {
+    matches!(
+        (a, prev),
+        (Action::Reg { .. }, Prev::Reg { .. })
+            | (Action::Service { .. }, Prev::Service { .. })
+            | (Action::Task { .. }, Prev::Task { .. })
+            | (Action::Appx { .. }, Prev::Appx { .. })
+            | (Action::Cmd { .. }, Prev::Cmd { .. })
+    )
+}
+
 fn undo(ops: &dyn SystemOps, a: &Action, prev: &Prev) -> Result<()> {
     match (a, prev) {
         (
@@ -355,7 +384,14 @@ fn undo(ops: &dyn SystemOps, a: &Action, prev: &Prev) -> Result<()> {
             },
             Prev::Cmd { captured },
         ) => ops
-            .run(&fill(revert, captured.as_deref().or(default.as_deref())))
+            // The record is a file any program can edit, and this runs elevated.
+            .run(&fill(
+                revert,
+                captured
+                    .as_deref()
+                    .filter(|v| safe_token(v))
+                    .or(default.as_deref()),
+            ))
             .map(|_| ()),
         _ => Ok(()),
     }
@@ -432,7 +468,7 @@ pub fn revert(ops: &dyn SystemOps, t: &Tweak, prev: Option<&[Prev]>) -> Result<(
     ops.refresh();
     let mut first_err = None;
     for (i, a) in t.actions.iter().enumerate().rev() {
-        let r = match prev.and_then(|p| p.get(i)) {
+        let r = match prev.and_then(|p| p.get(i)).filter(|p| same_kind(a, p)) {
             Some(p) => undo(ops, a, p),
             None => undo_default(ops, a),
         };

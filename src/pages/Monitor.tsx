@@ -5,7 +5,7 @@ import { Activity } from "lucide-react";
 import { EmptyState, Sparkline } from "../components/ui";
 import { api } from "../lib/api";
 import { bytes, rate } from "../lib/format";
-import type { Sample } from "../lib/types";
+import type { ProcessUse, Sample } from "../lib/types";
 
 const HISTORY = 60;
 
@@ -47,6 +47,24 @@ function Tile({ title, value, sub, children }: { title: string; value: string; s
   );
 }
 
+function TopList({ title, list, show }: { title: string; list: ProcessUse[]; show: (p: ProcessUse) => string }) {
+  return (
+    <section className="panel">
+      <h2 style={{ marginBottom: "calc(var(--s) * 2)" }}>{title}</h2>
+      <table className="table">
+        <tbody>
+          {list.map((p) => (
+            <tr key={p.name}>
+              <td style={{ wordBreak: "break-word" }}>{p.name}{p.count > 1 && <span className="faint"> × {p.count}</span>}</td>
+              <td className="num">{show(p)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export function Monitor() {
   const { t } = useTranslation();
   const h = useSamples();
@@ -83,6 +101,10 @@ export function Monitor() {
               </div>
               {(s.gpuTemp == null || s.acpiTemp == null) && <span className="faint" style={{ fontSize: "0.78rem" }}>{t("monitor.naHint")}</span>}
             </Tile>
+          </div>
+          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
+            <TopList title={t("monitor.topCpu")} list={s.topCpu} show={(p) => `${p.cpu.toFixed(1)}%`} />
+            <TopList title={t("monitor.topMem")} list={s.topMem} show={(p) => bytes(p.mem)} />
           </div>
           <section className="panel">
             <h2 style={{ marginBottom: "calc(var(--s) * 3)" }}>{t("monitor.cores")}</h2>

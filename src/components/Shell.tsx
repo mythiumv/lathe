@@ -8,7 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyPending } from "../lib/actions";
 import { api } from "../lib/api";
+import { itemName } from "../lib/apps";
 import { CATEGORIES } from "../lib/categories";
+import { matches } from "../lib/search";
 import { navigate, saveSettings, setState, toast, useApp, type Page, type PageName } from "../lib/store";
 import type { Change } from "../lib/types";
 import { BUILTIN_THEMES } from "../theme/registry";
@@ -154,7 +156,7 @@ export function PendingTray() {
                 <div className="progress" style={{ marginTop: 8 }}>
                   <motion.div animate={{ width: `${(busy.done / Math.max(1, busy.total)) * 100}%` }} />
                 </div>
-                {busy.current && <div className="faint" style={{ fontSize: "0.8rem", marginTop: 4 }}>{t(`tweak:${busy.current}.name`)}</div>}
+                {busy.current && <div className="faint" style={{ fontSize: "0.8rem", marginTop: 4 }}>{itemName(busy.current)}</div>}
               </div>
             ) : (
               <>
@@ -184,7 +186,7 @@ export function PendingTray() {
       >
         {settings.dryRun && <div className="note-box">{t("tray.dryRunOn")}</div>}
         <label className="row" style={{ gap: 8 }}>
-          <input type="checkbox" className="check" checked={settings.restoreBeforeBatch} onChange={(e) => setState((s) => ({ settings: { ...s.settings, restoreBeforeBatch: e.target.checked } }))} />
+          <input type="checkbox" className="check" checked={settings.restoreBeforeBatch} onChange={(e) => void saveSettings({ restoreBeforeBatch: e.target.checked })} />
           {t("tray.restorePoint")}
         </label>
         {ids.map((id) => (
@@ -269,6 +271,7 @@ export function CommandPalette() {
   const { t } = useTranslation();
   const open = useApp((s) => s.paletteOpen);
   const tweaks = useApp((s) => s.tweaks);
+  const customThemes = useApp((s) => s.settings.customThemes);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -309,14 +312,17 @@ export function CommandPalette() {
       group: "tweaks", label: t(`tweak:${x.id}.name`), hint: t(`cat.${x.category}`), icon: x.category === "danger" ? ShieldAlert : CATEGORIES.find((c) => c.id === x.category)?.icon,
       go: () => navigate(x.category === "danger" ? { name: "danger", focus: x.id } : { name: "category", arg: x.category, focus: x.id }),
     }));
-    const th: Item[] = BUILTIN_THEMES.map((x) => ({ group: "themes", label: x.name, go: () => navigate({ name: "themes", focus: x.id }) }));
+    const th: Item[] = [...customThemes, ...BUILTIN_THEMES].map((x) => ({ group: "themes", label: x.name, go: () => navigate({ name: "themes", focus: x.id }) }));
     return [...pages, ...cats, ...settings, ...tw, ...th];
-  }, [tweaks, t]);
+  }, [tweaks, customThemes, t]);
   const results = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    const r = s ? items.filter((i) => i.label.toLowerCase().includes(s) || i.hint?.toLowerCase().includes(s)) : items.filter((i) => i.group === "pages");
+    const r = q.trim() ? items.filter((i) => matches(`${i.label} ${i.hint ?? ""}`, q)) : items.filter((i) => i.group === "pages");
     return r.slice(0, 60);
   }, [q, items]);
+  // Arrow keys can move the selection past the visible part of the list.
+  useEffect(() => {
+    document.getElementById(`pal-${sel}`)?.scrollIntoView({ block: "nearest" });
+  }, [sel, results]);
   const close = () => setState({ paletteOpen: false });
   const run = (i: Item | undefined) => { if (i) { i.go(); close(); } };
   return (
@@ -334,7 +340,7 @@ export function CommandPalette() {
               value={q}
               onChange={(e) => { setQ(e.target.value); setSel(0); }}
               onKeyDown={(e) => {
-                if (e.key === "ArrowDown") { e.preventDefault(); setSel((x) => Math.min(x + 1, results.length - 1)); }
+                if (e.key === "ArrowDown") { e.preventDefault(); setSel((x) => Math.max(0, Math.min(x + 1, results.length - 1))); }
                 else if (e.key === "ArrowUp") { e.preventDefault(); setSel((x) => Math.max(x - 1, 0)); }
                 else if (e.key === "Enter") run(results[sel]);
               }}

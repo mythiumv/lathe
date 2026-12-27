@@ -1,4 +1,4 @@
-import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -7,8 +7,9 @@ import { createRestorePoint, queue, runApps, runBatch } from "../lib/actions";
 import { guardMessage } from "../lib/guard";
 import { switchPlan } from "../lib/profiles";
 import { api, inTauri } from "../lib/api";
+import { saveText } from "../lib/files";
 import { decode, encode, makePreset, parsePreset } from "../lib/share";
-import { getState, navigate, refreshStates, saveSettings, toast, useApp, type Settings } from "../lib/store";
+import { getState, navigate, refreshStates, saveSettings, setState, toast, useApp, type Settings } from "../lib/store";
 import { BUILTIN_THEMES } from "../theme/registry";
 
 function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
@@ -70,6 +71,10 @@ export function SettingsPage() {
   const busy = useApp((x) => !!x.busy);
   const states = useApp((x) => x.states);
   const [profileName, setProfileName] = useState<string | null>(null);
+  // The profile being edited; null while saving a new one.
+  const [editing, setEditing] = useState<string | null>(null);
+  const [replaceTweaks, setReplaceTweaks] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [switching, setSwitching] = useState<string | null>(null);
   // null = winget unavailable (or not read yet): app options stay hidden.
   const [installed, setInstalled] = useState<string[] | null>(null);
@@ -81,12 +86,8 @@ export function SettingsPage() {
     .filter((id) => getState().tweaks.find((x) => x.id === id)?.risk !== "dangerous");
   const exportPreset = async () => {
     const json = JSON.stringify(makePreset("My Lathe preset", appliedIds()), null, 2);
-    if (!inTauri) return void navigator.clipboard.writeText(json);
-    const path = await saveDialog({ defaultPath: "my.preset.json", filters: [{ name: "Lathe preset", extensions: ["json"] }] });
-    if (!path) return;
     try {
-      await api.writeTextFile(path, json);
-      toast(t("toast.saved"), "success");
+      if (await saveText("my.preset.json", "json", json)) toast(t("toast.saved"), "success");
     } catch (e) {
       toast(String(e), "error");
     }
@@ -115,6 +116,7 @@ export function SettingsPage() {
   const checkUpdate = async () => {
     try {
       const u = await api.updateCheck();
+      setState({ update: u }); // Opens the install dialog
       setUpdate(u ? t("settings.updateAvailable", { version: u.version }) : t("settings.upToDate"));
     } catch (e) {
       setUpdate(String(e));
@@ -138,12 +140,15 @@ export function SettingsPage() {
     }
   };
   const checkGuard = async () => {
+    setChecking(true);
     try {
       const m = guardMessage(await api.guardCheck(), s.guard.mode);
-      toast(t(m.key, { count: m.count }), "success");
+      toast(t(m.key, { count: m.count }), m.key === "guard.result.ask" ? "info" : "success");
       await refreshStates();
     } catch (e) {
       toast(String(e), "error");
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -198,7 +203,7 @@ export function SettingsPage() {
             <h2>{t("profiles.title")}</h2>
             <p className="muted" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("profiles.lead")}</p>
           </div>
-          <button className="btn" onClick={() => { setWithApps(true); setProfileName(""); }}>{t("profiles.save")}</button>
+          <button className="btn" onClick={() => { setEditing(null); setWithApps(true); setProfileName(""); }}>{t("profiles.save")}</button>
         </div>
         {s.profiles.length === 0 && <p className="faint" style={{ paddingTop: "calc(var(--s) * 3)" }}>{t("profiles.empty")}</p>}
         {s.profiles.map((p) => {
@@ -208,6 +213,7 @@ export function SettingsPage() {
               <div className="row" style={{ gap: 6 }}>
                 {active && <span className="chip" style={{ color: "var(--c-accent)" }}>{t("profiles.active")}</span>}
                 <button className="btn small" disabled={busy} onClick={() => setSwitching(p.id)}>{t(active ? "profiles.reapply" : "profiles.switch")}</button>
+                <button className="btn ghost small" onClick={() => { setEditing(p.id); setReplaceTweaks(false); setWithApps(!!p.apps?.length); setProfileName(p.name); }}>{t("profiles.edit")}</button>
                 <button className="btn ghost small" onClick={() => set({ profiles: s.profiles.filter((x) => x.id !== p.id), activeProfile: active ? null : s.activeProfile })}>{t("themes.delete")}</button>
               </div>
             </Row>
@@ -232,7 +238,7 @@ export function SettingsPage() {
         <Row label={t("guard.mode")}>
           <Segmented label={t("guard.mode")} value={s.guard.mode} onChange={(v) => s.guard.enabled ? void setGuard(true, v) : set({ guard: { ...s.guard, mode: v } })} options={[{ value: "auto", label: t("guard.mode.auto") }, { value: "ask", label: t("guard.mode.ask") }]} />
         </Row>
-        <Row label={t("guard.check")}><button className="btn" onClick={() => void checkGuard()}>{t("guard.check")}</button></Row>
+        <Row label={t("guard.check")}><button className="btn" disabled={checking || busy} onClick={() => void checkGuard()}>{t(checking ? "guard.checking" : "guard.check")}</button></Row>
       </section>
 
       <section className="panel">
@@ -243,7 +249,7 @@ export function SettingsPage() {
           <Segmented label={t("settings.frequency")} value={s.maintenance.frequency} onChange={(v) => s.maintenance.enabled ? void setSchedule(true, v) : set({ maintenance: { ...s.maintenance, frequency: v } })} options={[{ value: "daily", label: t("settings.daily") }, { value: "weekly", label: t("settings.weekly") }]} />
         </Row>
         <Row label={t("settings.time")}>
-          <input type="time" className="input" aria-label={t("settings.time")} value={s.maintenance.time} onChange={(e) => s.maintenance.enabled ? void setSchedule(true, undefined, e.target.value) : set({ maintenance: { ...s.maintenance, time: e.target.value } })} />
+          <input type="time" className="input" aria-label={t("settings.time")} value={s.maintenance.time} onChange={(e) => !e.target.value ? undefined : s.maintenance.enabled ? void setSchedule(true, undefined, e.target.value) : set({ maintenance: { ...s.maintenance, time: e.target.value } })} />
         </Row>
       </section>
 
@@ -274,19 +280,32 @@ export function SettingsPage() {
       <Dialog
         open={profileName !== null}
         onClose={() => setProfileName(null)}
-        title={t("profiles.save")}
+        title={t(editing ? "profiles.edit" : "profiles.save")}
         footer={<>
           <button className="btn ghost" onClick={() => setProfileName(null)}>{t("common.cancel")}</button>
           <button className="btn primary" disabled={!profileName?.trim()} onClick={() => {
-            const p = { id: `p${Date.now()}`, name: profileName!.trim().slice(0, 40), ids: appliedIds(), ...(withApps && installed?.length ? { apps: installed } : {}) };
+            const name = profileName!.trim().slice(0, 40);
+            const now = { ids: appliedIds(), apps: withApps && installed ? installed : undefined };
+            if (editing) {
+              set({ profiles: s.profiles.map((x) => (x.id === editing ? { ...x, name, ...(replaceTweaks ? now : {}) } : x)) });
+              setProfileName(null);
+              toast(t("toast.saved"), "success");
+              return;
+            }
+            const p = { id: `p${Date.now()}`, name, ids: appliedIds(), ...(withApps && installed?.length ? { apps: installed } : {}) };
             set({ profiles: [...s.profiles, p], activeProfile: p.id });
             setProfileName(null);
             toast(t("profiles.saved", { name: p.name, count: p.ids.length }), "success");
           }}>{t("profiles.saveBtn")}</button>
         </>}
       >
-        <p className="muted">{t("profiles.saveBody", { count: appliedIds().length })}</p>
-        {!!installed?.length && (
+        {editing ? (
+          <label className="row" style={{ gap: 8 }}>
+            <input type="checkbox" checked={replaceTweaks} onChange={(e) => setReplaceTweaks(e.target.checked)} />
+            {t("profiles.replaceTweaks", { count: appliedIds().length })}
+          </label>
+        ) : <p className="muted">{t("profiles.saveBody", { count: appliedIds().length })}</p>}
+        {!!installed?.length && (!editing || replaceTweaks) && (
           <label className="row" style={{ gap: 8, marginTop: 12 }}>
             <input type="checkbox" checked={withApps} onChange={(e) => setWithApps(e.target.checked)} />
             {t("profiles.includeApps", { count: installed.length })}
@@ -300,12 +319,15 @@ export function SettingsPage() {
         title={t("profiles.switchTitle", { name: switchTarget?.name })}
         footer={<>
           <button className="btn ghost" onClick={() => setSwitching(null)}>{t("common.cancel")}</button>
-          <button className="btn primary" disabled={!plan || (!plan.apply.length && !plan.revert.length && !plan.installApps.length)} onClick={async () => {
+          <button className="btn primary" disabled={!plan || (switching === s.activeProfile && !plan.apply.length && !plan.revert.length && !plan.installApps.length)} onClick={async () => {
             const target = switchTarget!;
             setSwitching(null);
-            set({ activeProfile: target.id });
             if (!plan) return;
-            await runBatch(plan.apply, plan.revert, { restorePoint: s.restoreBeforeBatch && plan.apply.length > 0 });
+            // A dry run or a failed batch switched nothing, so the old profile stays the active one.
+            const tweaks = plan.apply.length + plan.revert.length > 0;
+            const ran = tweaks && await runBatch(plan.apply, plan.revert, { restorePoint: s.restoreBeforeBatch && plan.apply.length > 0 });
+            if (tweaks ? !ran : s.dryRun) return;
+            set({ activeProfile: target.id });
             const next = await runApps("install", plan.installApps);
             if (next) setInstalled(next);
           }}>{t("profiles.switch")}</button>

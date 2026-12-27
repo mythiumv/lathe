@@ -4,6 +4,7 @@ import { AlertTriangle, ChevronDown, Cpu, LogOut, SearchX, Power, RefreshCw, Wre
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toggleTweak } from "../lib/actions";
+import { matches } from "../lib/search";
 import { useApp } from "../lib/store";
 import type { Action, Risk, Tweak } from "../lib/types";
 import { EmptyState, RiskBadge, Switch } from "./ui";
@@ -145,15 +146,13 @@ export function useFiltered(tweaks: Tweak[], f: Filters) {
   const { t } = useTranslation();
   const states = useApp((s) => s.states);
   return useMemo(() => {
-    const q = f.query.trim().toLowerCase();
     return tweaks.filter((tw) => {
       if (!f.showIncompatible && (!tw.osOk || !tw.hwOk)) return false;
       if (f.risks.length && !f.risks.includes(tw.risk)) return false;
       const applied = states[tw.id] === "applied";
       if (f.state === "applied" && !applied) return false;
       if (f.state === "notapplied" && applied) return false;
-      if (!q) return true;
-      return `${t(`tweak:${tw.id}.name`)} ${t(`tweak:${tw.id}.desc`)} ${tw.id} ${tw.tags.join(" ")}`.toLowerCase().includes(q);
+      return matches(`${t(`tweak:${tw.id}.name`)} ${t(`tweak:${tw.id}.desc`)} ${tw.id} ${tw.tags.join(" ")}`, f.query);
     });
   }, [tweaks, f, states, t]);
 }

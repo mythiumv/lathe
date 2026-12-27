@@ -40,6 +40,7 @@ export function Wizard() {
   const info = useApp((s) => s.info)!;
   const tweaks = useApp((s) => s.tweaks);
   const states = useApp((s) => s.states);
+  const statesReady = useApp((s) => s.statesReady);
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<Goal>("balanced");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -142,7 +143,7 @@ export function Wizard() {
               <p className="faint" style={{ fontSize: "0.85rem" }}>{t("wizard.noDanger")}</p>
               <div className="row">
                 <button className="btn ghost" onClick={() => setStep(0)}>{t("wizard.back")}</button>
-                <button className="btn primary" onClick={() => void toReview()}>{t("wizard.next")}</button>
+                <button className="btn primary" disabled={!statesReady} onClick={() => void toReview()}>{t("wizard.next")}</button>
               </div>
             </>
           )}
@@ -221,6 +222,7 @@ export function Wizard() {
                 <>
                   <h2>{t("wizard.done")}</h2>
                   <p>{t(result.dryRun ? "wizard.doneDry" : "wizard.doneBody", { ok: result.ok })}</p>
+                  {result.failed > 0 && <p style={{ color: "var(--c-danger)" }}>{t("wizard.doneFailed", { count: result.failed })}</p>}
                   {!result.dryRun && result.reboot && result.reboot !== "none" && (
                     <p className="row" style={{ gap: 8 }}><RebootIcon kind={result.reboot} /> {t(`wizard.finish.${result.reboot}`)}</p>
                   )}

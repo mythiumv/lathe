@@ -642,5 +642,18 @@
   "health.more": "and {{count}} more",
   "health.reapply": "Apply again",
   "settings.applyMode.instantShort": "Instant",
-  "settings.applyMode.queueShort": "Queue"
+  "settings.applyMode.queueShort": "Queue",
+  "update.downloading": "Downloading: {{size}}. Lathe restarts when the update is installed.",
+  "guard.checking": "Checking…",
+  "profiles.edit": "Edit profile",
+  "profiles.replaceTweaks_one": "Replace its tweaks with the {{count}} tweak applied now",
+  "profiles.replaceTweaks_other": "Replace its tweaks with the {{count}} tweaks applied now",
+  "activity.search": "Search the log",
+  "activity.export": "Export",
+  "activity.noMatch": "No entries match your search.",
+  "activity.msg.already replaced": "Another tweak had already replaced it",
+  "monitor.topCpu": "Most processor use",
+  "monitor.topMem": "Most memory use",
+  "wizard.doneFailed_one": "{{count}} change failed. See Activity for the reason.",
+  "wizard.doneFailed_other": "{{count}} changes failed. See Activity for the reasons."
 }

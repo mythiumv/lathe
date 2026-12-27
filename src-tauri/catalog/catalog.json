@@ -4128,6 +4128,7 @@
   "verified": "AMD chipset driver release notes: Ryzen Balanced plan is no longer needed since Windows 10 1903.",
   "recommended": false,
   "vendorTool": null,
+  "group": "powerPlan",
   "actions": [
    {
     "type": "cmd",
@@ -6348,6 +6349,7 @@
   "verified": "powercfg -duplicatescheme of Microsoft's built-in Ultimate Performance scheme e9a42b02-d5df-448d-aa00-03f14749eb61.",
   "recommended": false,
   "vendorTool": null,
+  "group": "powerPlan",
   "actions": [
    {
     "type": "cmd",
@@ -6376,6 +6378,7 @@
   "verified": "Built-in Windows command; detection reads the resulting state.",
   "recommended": false,
   "vendorTool": null,
+  "group": "powerPlan",
   "actions": [
    {
     "type": "cmd",

@@ -57,6 +57,19 @@ impl WinOps {
     /// Run many scripts in one PowerShell process. Each gets its own try/catch so
     /// one failure does not affect the others.
     fn run_batch(&self, scripts: &[String]) -> Vec<std::result::Result<String, String>> {
+        std::thread::scope(|s| {
+            let parts: Vec<_> = split_scripts(scripts)
+                .into_iter()
+                .map(|part| s.spawn(|| self.run_part(part)))
+                .collect();
+            parts
+                .into_iter()
+                .flat_map(|p| p.join().expect("detection thread"))
+                .collect()
+        })
+    }
+
+    fn run_part(&self, scripts: &[String]) -> Vec<std::result::Result<String, String>> {
         let mut body = String::new();
         for (i, sc) in scripts.iter().enumerate() {
             body.push_str(&format!(
@@ -70,7 +83,8 @@ impl WinOps {
     }
 
     fn exec(&self, script: &str) -> Result<String> {
-        let wide: Vec<u8> = script
+        // Windows PowerShell writes the OEM code page by default, which garbles names like "é".
+        let wide: Vec<u8> = format!("{UTF8_OUTPUT}{script}")
             .encode_utf16()
             .flat_map(|c| c.to_le_bytes())
             .collect();
@@ -100,6 +114,43 @@ impl WinOps {
         let out = self.run("Get-AppxPackage | ForEach-Object { $_.Name }")?;
         Ok(out.lines().map(|l| l.trim().to_ascii_lowercase()).collect())
     }
+}
+
+const UTF8_OUTPUT: &str =
+    "try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch {}\n";
+
+/// Script characters per PowerShell process. Encoding turns 1 into 2.7, and
+/// Windows allows 32,767 for a whole command line.
+const PART_CHARS: usize = 10_500;
+/// What `run_part` wraps around each script.
+const WRAP_CHARS: usize = 160;
+
+/// Split scripts, in order, into groups that each fit on one command line.
+fn split_scripts(scripts: &[String]) -> Vec<&[String]> {
+    let mut parts = vec![];
+    let (mut start, mut size) = (0, 0);
+    for (i, sc) in scripts.iter().enumerate() {
+        let len = sc.encode_utf16().count() + WRAP_CHARS;
+        if i > start && size + len > PART_CHARS {
+            parts.push(&scripts[start..i]);
+            (start, size) = (i, 0);
+        }
+        size += len;
+    }
+    parts.push(&scripts[start..]);
+    parts
+}
+
+#[cfg(test)]
+#[test]
+fn many_detections_run_in_order_and_keep_accents() {
+    // Far more than one command line can hold.
+    let scripts: Vec<String> = (0..60)
+        .map(|i| format!("# {}\n'é{i}'", "x".repeat(600)))
+        .collect();
+    assert!(split_scripts(&scripts).len() > 3);
+    let want: Vec<_> = (0..60).map(|i| Ok(format!("é{i}"))).collect();
+    assert_eq!(WinOps::new().run_batch(&scripts), want);
 }
 
 /// Split `@@L<i>@@OK<value>` / `@@L<i>@@ER<message>` records produced by `run_batch`.

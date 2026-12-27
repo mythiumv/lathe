@@ -41,8 +41,8 @@ fn show_main(app: &AppHandle) {
     }
 }
 
-async fn guard_tick(app: &AppHandle) {
-    commands::guard_run(&app.state::<commands::App>(), false).await;
+async fn guard_tick(app: &AppHandle, from: commands::GuardRun) {
+    commands::guard_run(&app.state::<commands::App>(), from).await;
 }
 
 /// Creates the Guard tray icon once; later calls do nothing.
@@ -64,7 +64,9 @@ pub fn ensure_tray(app: &AppHandle) {
                 "open" => show_main(app),
                 "check" => {
                     let h = app.clone();
-                    tauri::async_runtime::spawn(async move { guard_tick(&h).await });
+                    tauri::async_runtime::spawn(async move {
+                        guard_tick(&h, commands::GuardRun::Tray).await
+                    });
                 }
                 "quit" => app.exit(0),
                 _ => {}
@@ -131,10 +133,9 @@ pub fn run() {
         .setup(move |app| {
             let handle = app.handle();
             let enabled = guard_enabled(handle);
-            if tray_flag {
-                if let Some(w) = app.get_webview_window("main") {
-                    let _ = w.hide();
-                }
+            // Created hidden, so starting in the tray never flashes the window.
+            if !tray_flag {
+                show_main(handle);
             }
             if enabled || tray_flag {
                 ensure_tray(handle);
@@ -147,7 +148,7 @@ pub fn run() {
                     loop {
                         // Guard may have been turned off since the last tick.
                         if guard_enabled(&h) {
-                            guard_tick(&h).await;
+                            guard_tick(&h, commands::GuardRun::Timer).await;
                         }
                         tokio::time::sleep(Duration::from_secs(6 * 3600)).await;
                     }

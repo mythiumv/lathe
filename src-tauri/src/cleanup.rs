@@ -40,6 +40,22 @@ fn env(k: &str) -> PathBuf {
     std::env::var_os(k).map(PathBuf::from).unwrap_or_default()
 }
 
+/// Cache folders of every profile of a Chromium browser, the default one first.
+fn chromium_caches(user_data: &Path) -> Vec<PathBuf> {
+    let mut profiles = vec!["Default".to_string()];
+    if let Ok(rd) = std::fs::read_dir(user_data) {
+        profiles.extend(
+            rd.flatten()
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| n.starts_with("Profile ")),
+        );
+    }
+    profiles
+        .iter()
+        .flat_map(|p| ["Cache\\Cache_Data", "Code Cache"].map(|c| user_data.join(p).join(c)))
+        .collect()
+}
+
 pub fn categories() -> Vec<Category> {
     let local = env("LOCALAPPDATA");
     let win = env("SystemRoot");
@@ -66,8 +82,8 @@ pub fn categories() -> Vec<Category> {
         c("windowsLogs", false, 168, vec![win.join("Logs\\CBS"), win.join("Logs\\DISM"), win.join("Logs\\WindowsUpdate")], Some(".log")),
         c("directxShaders", true, 0, vec![local.join("D3DSCache")], None),
         c("gpuShaders", true, 0, vec![local.join("NVIDIA\\DXCache"), local.join("NVIDIA\\GLCache"), local.join("AMD\\DxCache"), local.join("AMD\\DxcCache"), local.join("Intel\\ShaderCache")], None),
-        c("edgeCache", false, 0, vec![local.join("Microsoft\\Edge\\User Data\\Default\\Cache\\Cache_Data"), local.join("Microsoft\\Edge\\User Data\\Default\\Code Cache")], None),
-        c("chromeCache", false, 0, vec![local.join("Google\\Chrome\\User Data\\Default\\Cache\\Cache_Data"), local.join("Google\\Chrome\\User Data\\Default\\Code Cache")], None),
+        c("edgeCache", false, 0, chromium_caches(&local.join("Microsoft\\Edge\\User Data")), None),
+        c("chromeCache", false, 0, chromium_caches(&local.join("Google\\Chrome\\User Data")), None),
         c("firefoxCache", false, 0, vec![local.join("Mozilla\\Firefox\\Profiles")], Some("cache2")),
         c("recycleBin", false, 0, vec![sysdrive.join("$Recycle.Bin")], None),
     ]
@@ -228,6 +244,19 @@ pub fn find(id: &str) -> Option<Category> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_caches_of_all_browser_profiles() {
+        let dir = std::env::temp_dir().join(format!("lathe-browser-{}", std::process::id()));
+        for p in ["Default", "Profile 2", "Safe Browsing"] {
+            std::fs::create_dir_all(dir.join(p)).unwrap();
+        }
+        let c = chromium_caches(&dir);
+        assert_eq!(c.len(), 4);
+        assert_eq!(c[0], dir.join("Default\\Cache\\Cache_Data"));
+        assert_eq!(c[3], dir.join("Profile 2\\Code Cache"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn deletes_only_matching_old_files() {

@@ -44,6 +44,17 @@ describe("runBatch", () => {
     expect(getState().pending).toEqual({});
     expect(getState().busy).toBeNull();
   });
+
+  it("keeps the queue when the batch throws", async () => {
+    setState({ settings: { ...DEFAULT_SETTINGS, dryRun: false } });
+    vi.mocked(api.applyTweaks).mockRejectedValueOnce("no restore point");
+    expect(await runBatch(["a"], ["b"])).toBe(false);
+    expect(getState().pending).toEqual(pending);
+    // The apply worked, then the revert threw: only the revert is still queued.
+    vi.mocked(api.revertTweaks).mockRejectedValueOnce("broken");
+    await runBatch(["a"], ["b"]);
+    expect(getState().pending).toEqual({ b: "revert" });
+  });
 });
 
 describe("runApps", () => {
