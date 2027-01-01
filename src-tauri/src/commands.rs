@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{apps, bench, cleanup, cli, net, startup};
+use crate::{apps, bench, cleanup, cli, games, net, profiles, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -62,6 +62,8 @@ pub struct TweakView {
     tweak: Tweak,
     os_ok: bool,
     hw_ok: bool,
+    /// Can be switched while a linked game starts.
+    live: bool,
 }
 
 #[tauri::command]
@@ -71,6 +73,7 @@ pub fn list_tweaks(app: State<'_, App>) -> Vec<TweakView> {
         .map(|t| TweakView {
             os_ok: t.os_ok(&app.platform),
             hw_ok: t.hw_ok(&app.platform),
+            live: games::live(t, &app.platform),
             tweak: t.clone(),
         })
         .collect()
@@ -344,12 +347,107 @@ pub fn get_settings(app: State<'_, App>) -> Value {
 }
 
 #[tauri::command]
-pub fn set_settings(app: State<'_, App>, mut patch: Value) -> Value {
+pub fn set_settings(handle: AppHandle, app: State<'_, App>, mut patch: Value) -> Value {
+    let mut menu = false;
     if let Some(o) = patch.as_object_mut() {
         o.remove("dangerUnlocked");
         o.remove("dangerRestoreDone");
+        o.remove("gameSession");
+        menu = o.contains_key("profiles") || o.contains_key("activeProfile");
     }
-    app.store.patch_settings(patch)
+    let s = app.store.patch_settings(patch);
+    if menu {
+        crate::refresh_tray_menu(&handle);
+    }
+    s
+}
+
+/// Switch profile from the tray, following the dry run and restore point
+/// settings. The result is a Windows notification, as no window may be open.
+pub async fn profile_switch(app: &App, id: String) {
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    let _ = blocking(move || {
+        let settings = store.settings();
+        let Some(target) = profiles::find(&settings, &id) else {
+            return;
+        };
+        if store.setting_bool("dryRun") {
+            let body = "Dry run is on in Settings, so nothing was changed.";
+            return cli::toast(ops.as_ref(), "Lathe", body);
+        }
+        // The window only saves settings that were changed; the default is on.
+        let restore = settings.get("restoreBeforeBatch") != Some(&json!(false));
+        let r = profiles::switch(ops.as_ref(), &cat, &store, &p, &target, || {
+            if restore {
+                // A failure is logged, and the switch goes ahead as in the window.
+                let _ = make_restore_point(ops.as_ref(), &store, "Lathe: before switching profile");
+            }
+        });
+        let mut body = format!("{} applied, {} reverted", r.applied.len(), r.reverted.len());
+        if !r.failed.is_empty() {
+            body += &format!(", {} failed (see Activity)", r.failed.len());
+        }
+        let restart = |t: &&Tweak| {
+            t.reboot != engine::Reboot::None
+                && (r.applied.contains(&t.id) || r.reverted.contains(&t.id))
+        };
+        if cat.iter().any(|t| restart(&t)) {
+            body += ". Some changes show after you restart the PC.";
+        }
+        cli::toast(ops.as_ref(), &format!("Switched to {}", target.name), &body);
+    })
+    .await;
+}
+
+/// One look at the running programs; true when a game session began or ended.
+pub async fn games_tick(app: &App, misses: u8) -> (bool, u8) {
+    let settings = app.store.settings();
+    if !games::linked(&settings) && games::session(&settings).is_none() {
+        return (false, 0);
+    }
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        let mut m = misses;
+        let changed = games::tick(ops.as_ref(), &cat, &store, &p, &games::running(), &mut m);
+        (changed, m)
+    })
+    .await
+    .unwrap_or((false, misses))
+}
+
+/// Lathe has to keep running in the tray and start at sign-in.
+pub fn background(settings: &Value) -> bool {
+    settings.pointer("/guard/enabled") == Some(&json!(true)) || games::linked(settings)
+}
+
+/// Match the sign-in task and the tray to the linked games. Called after the
+/// window saved a profile's games.
+#[tauri::command]
+pub async fn games_sync(handle: AppHandle, app: State<'_, App>) -> R<()> {
+    let store = app.store.clone();
+    let on = blocking(move || {
+        let on = background(&store.settings());
+        cli::guard_task(on).map(|()| on)
+    })
+    .await??;
+    if on {
+        crate::ensure_tray(&handle);
+    } else {
+        handle.remove_tray_by_id("guard");
+    }
+    Ok(())
 }
 
 pub const DANGER_PHRASE: &str = "I understand the risks";
@@ -578,18 +676,20 @@ pub async fn guard_set(
         return Err("mode must be auto or ask".into());
     }
     let store = app.store.clone();
-    blocking(move || {
-        cli::guard_task(enabled)?;
+    let on = blocking(move || {
+        // A linked game needs the tray and the sign-in start too.
+        let on = enabled || games::linked(&store.settings());
+        cli::guard_task(on)?;
         store.patch_settings(json!({ "guard": { "enabled": enabled, "mode": mode } }));
         store.log(
             "schedule",
             cli::GUARD_TASK,
-            if enabled { "registered" } else { "removed" },
+            if on { "registered" } else { "removed" },
         );
-        Ok::<(), String>(())
+        Ok::<bool, String>(on)
     })
     .await??;
-    if enabled {
+    if on {
         crate::ensure_tray(&handle);
     } else {
         handle.remove_tray_by_id("guard");

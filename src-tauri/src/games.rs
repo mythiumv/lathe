@@ -142,7 +142,13 @@ fn begin(
         )
     });
     let all = picks.clone();
-    picks.retain(|t| t.group.is_none() || all.iter().find(|o| o.group == t.group).is_some_and(|o| o.id == t.id));
+    picks.retain(|t| {
+        t.group.is_none()
+            || all
+                .iter()
+                .find(|o| o.group == t.group)
+                .is_some_and(|o| o.id == t.id)
+    });
     let replaced = cat
         .iter()
         .filter(|o| o.group.is_some() && store.record(&o.id).is_some())

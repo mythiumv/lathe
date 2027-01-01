@@ -36,6 +36,17 @@ describe("Ultra picks", () => {
   const off = Object.fromEntries((catalog as unknown as Tweak[]).map((t) => [t.id, "notapplied"]));
   const plans = (chassis: string, states = off) => recommend(pc(chassis), states, "ultra").filter((t) => t.group === "powerPlan").map((t) => t.id);
 
+  const picks = (goal: Parameters<typeof recommend>[2], chassis = "desktop") => recommend(pc(chassis), off, goal).map((t) => t.id);
+
+  it("gives every other goal picks that match its promise", () => {
+    expect(picks("competitive")).toEqual(expect.arrayContaining(["gaming.game_dvr", "gaming.mouse_acceleration", "power.ultimate_plan"]));
+    expect(picks("competitive")).not.toContain("power.high_performance_plan");
+    expect(picks("streaming")).toContain("notify.all_toasts");
+    expect(picks("streaming")).not.toContain("gaming.game_dvr");
+    expect(picks("battery", "laptop")).toContain("hw.laptop_battery_saver");
+    expect(picks("battery", "laptop").filter((id) => id.endsWith("_plan"))).toEqual([]);
+  });
+
   it("picks one power plan that fits the PC", () => {
     expect(plans("desktop")).toEqual(["power.ultimate_plan"]);
     expect(plans("laptop")).toEqual(["power.high_performance_plan"]);

@@ -32,7 +32,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
   };
   switch (cmd) {
     case "app_info": return { version: "0.1.0", portable: false, admin: true, dataDir: "C:\\Users\\you\\AppData\\Roaming\\Lathe", hardware };
-    case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
+    case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, live: t.reboot === "none" && ["gaming", "power", "performance", "privacy"].includes(t.category), hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
     case "tweak_states": return Object.fromEntries((catalog as Tweak[]).map((t) => [t.id, (applied.has(t.id) ? "applied" : "notapplied") as TweakState]));
     case "plan_tweaks": return Object.fromEntries((a.ids as string[]).map((id) => [id, (catalog as Tweak[]).find((t) => t.id === id)!.actions.map((x: any) => ({ target: x.path ? `${x.path}\\${x.name}` : x.name ?? x.package ?? "PowerShell", from: "(not set)", to: x.set ? `${x.set.kind} ${x.set.value}` : x.start ?? "Disabled" }))]));
     case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); recorded.add(id); record("apply", id, b); } }); }
@@ -55,6 +55,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       return { reset, reapplied: auto ? reset : [], failed: [], skippedDanger: [], osChanged: false };
     }
     case "guard_set": settings.guard = { enabled: a.enabled, mode: a.mode }; return null;
+    case "games_sync": return null;
     case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;

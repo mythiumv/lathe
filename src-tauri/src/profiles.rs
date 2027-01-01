@@ -55,12 +55,14 @@ pub struct Switched {
 
 /// Apply the profile's tweaks that are not on, and revert the previous profile's
 /// that the new one does not have. Danger Zone tweaks and apps are left alone.
+/// `before` runs once, and only when there is something to apply.
 pub fn switch(
     ops: &dyn SystemOps,
     cat: &[Tweak],
     store: &Store,
     p: &Platform,
     target: &Profile,
+    before: impl FnOnce(),
 ) -> Switched {
     let settings = store.settings();
     let previous = active(&settings)
@@ -89,6 +91,9 @@ pub fn switch(
             r.into_iter().filter(|t| on(state(t))).collect(),
         )
     };
+    if !apply.is_empty() {
+        before();
+    }
     let batch = batch_id();
     let mut res = Switched::default();
     for t in apply {
@@ -166,7 +171,7 @@ pub(crate) mod tests {
             s.apply_tweak(&ops, t).unwrap();
         }
         let target = find(&s.settings(), " gaming").unwrap();
-        let r = switch(&ops, &cat, &s, &Platform::default(), &target);
+        let r = switch(&ops, &cat, &s, &Platform::default(), &target, || ());
         assert_eq!(
             (r.applied, r.reverted),
             (vec!["c".to_string()], vec!["a".to_string()])
@@ -183,9 +188,11 @@ pub(crate) mod tests {
             ids: vec!["d".into()],
             ..Default::default()
         };
-        assert!(switch(&ops, &cat, &s, &Platform::default(), &p)
-            .applied
-            .is_empty());
+        assert!(
+            switch(&ops, &cat, &s, &Platform::default(), &p, || panic!())
+                .applied
+                .is_empty()
+        );
         assert!(!is_on(&ops, "d"));
     }
 }

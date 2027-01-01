@@ -40,6 +40,8 @@ export interface Settings {
   /** Named sets of tweak IDs the user can switch between. */
   profiles: Profile[];
   activeProfile: string | null;
+  /** Set by the backend while a linked game runs. */
+  gameSession: { game: string; profile: string } | null;
   /** Set while Ultra Performance is on. */
   ultra: UltraRecord | null;
 }
@@ -50,6 +52,8 @@ export interface Profile {
   ids: string[];
   /** Curated app IDs installed when the profile was saved. */
   apps?: string[];
+  /** File names of the games that turn the profile on, such as `game.exe`. */
+  games?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -75,6 +79,7 @@ export const DEFAULT_SETTINGS: Settings = {
   guard: { enabled: false, mode: "ask" },
   profiles: [],
   activeProfile: null,
+  gameSession: null,
   ultra: null,
 };
 
@@ -177,11 +182,19 @@ export async function refreshStates() {
   setState({ states, statesReady: true });
 }
 
+/** Pick up what a game session or the tray changed. */
+async function reload() {
+  const raw = await api.getSettings();
+  setState((s) => ({ settings: { ...s.settings, ...(raw as Partial<Settings>) } }));
+  await refreshStates();
+}
+
 export async function load() {
   try {
     const [info, tweaks, apps, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.listApps(), api.getSettings()]);
     setState({ info, tweaks, apps, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
     await refreshStates();
+    api.onChanged(() => void reload().catch((e) => toast(String(e), "error")));
   } catch (e) {
     setState({ error: String(e), ready: true });
   }

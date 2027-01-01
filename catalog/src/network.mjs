@@ -6,9 +6,9 @@ const TCPIP = "HKLM\\SYSTEM\\CurrentControlSet\\Services";
 
 export default [
   t("net.delivery_optimization_p2p", "Disable peer-to-peer update sharing", "Windows Update downloads only from Microsoft instead of uploading to and downloading from other PCs.",
-    { goals: ["balanced", "privacy", "gaming", "work"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DODownloadMode", 0)]),
+    { goals: ["balanced", "privacy", "gaming", "work", "competitive", "streaming", "battery"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DODownloadMode", 0)]),
   t("net.throttling_index", "Disable multimedia network throttling", "Stops the Multimedia Class Scheduler from limiting non-multimedia network traffic while audio or video plays. Mostly matters for fast LAN transfers during playback.",
-    { risk: "moderate", reboot: "reboot", goals: ["gaming"], recommended: false, verified: "NetworkThrottlingIndex documented in Microsoft's MMCSS documentation (0xFFFFFFFF disables throttling)." },
+    { risk: "moderate", reboot: "reboot", goals: ["gaming", "competitive"], recommended: false, verified: "NetworkThrottlingIndex documented in Microsoft's MMCSS documentation (0xFFFFFFFF disables throttling)." },
     [dword(MMCSS, "NetworkThrottlingIndex", 0xffffffff, 10)]),
   t("net.llmnr", "Disable LLMNR", "Turns off Link-Local Multicast Name Resolution, a legacy name lookup that attackers on the same network can spoof.",
     { risk: "moderate", tags: ["security"] }, [dword(DNS, "EnableMulticast", 0)]),

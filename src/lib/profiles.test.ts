@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { switchPlan } from "./profiles";
+import { liveCount, pickGame, switchPlan } from "./profiles";
 
 describe("switchPlan", () => {
   const states = { a: "applied", b: "notapplied", c: "applied", d: "applied", e: "unavailable" } as const;
@@ -16,5 +16,16 @@ describe("switchPlan", () => {
   });
   it("gives no apps for profiles without apps", () => {
     expect(switchPlan(["b"], null, states, ["Git.Git"]).installApps).toEqual([]);
+  });
+});
+
+describe("games", () => {
+  const profiles = [{ id: "1", name: "Gaming", ids: [], games: ["RainbowSix.exe"] }, { id: "2", name: "Work", ids: [] }];
+  it("keeps the file name and finds the profile that has the game", () => {
+    expect(pickGame("D:\\Steam\\Siege\\rainbowsix.exe", profiles, "2")).toEqual({ game: "rainbowsix.exe", taken: profiles[0] });
+    expect(pickGame("D:\\Steam\\Siege\\RainbowSix.exe", profiles, "1").taken).toBeUndefined();
+  });
+  it("counts the tweaks that switch with a game", () => {
+    expect(liveCount(["a", "b", "gone"], [{ id: "a", live: true }, { id: "b", live: false }, { id: "c", live: true }])).toBe(1);
   });
 });

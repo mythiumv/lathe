@@ -31,6 +31,8 @@ export interface Tweak {
   actions: Action[];
   osOk: boolean;
   hwOk: boolean;
+  /** Can be switched while a linked game starts. */
+  live: boolean;
 }
 
 export interface Change {

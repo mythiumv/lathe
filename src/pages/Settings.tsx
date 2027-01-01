@@ -1,11 +1,12 @@
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
 import { Dialog, Segmented, Switch } from "../components/ui";
 import { createRestorePoint, queue, runApps, runBatch } from "../lib/actions";
 import { guardMessage } from "../lib/guard";
-import { switchPlan } from "../lib/profiles";
+import { liveCount, pickGame, switchPlan } from "../lib/profiles";
 import { api, inTauri } from "../lib/api";
 import { saveText } from "../lib/files";
 import { decode, encode, makePreset, parsePreset } from "../lib/share";
@@ -74,6 +75,8 @@ export function SettingsPage() {
   // The profile being edited; null while saving a new one.
   const [editing, setEditing] = useState<string | null>(null);
   const [replaceTweaks, setReplaceTweaks] = useState(false);
+  const [games, setGames] = useState<string[]>([]);
+  const tweaks = useApp((x) => x.tweaks);
   const [checking, setChecking] = useState(false);
   const [switching, setSwitching] = useState<string | null>(null);
   // null = winget unavailable (or not read yet): app options stay hidden.
@@ -84,6 +87,25 @@ export function SettingsPage() {
   const plan = switchTarget ? switchPlan(switchTarget.ids, s.profiles.find((p) => p.id === s.activeProfile && p.id !== switchTarget.id)?.ids ?? null, states, installed ?? [], installed ? switchTarget.apps : []) : null;
   const appliedIds = () => Object.entries(getState().states).filter(([, v]) => v === "applied").map(([k]) => k)
     .filter((id) => getState().tweaks.find((x) => x.id === id)?.risk !== "dangerous");
+  /** Save the profiles, and match the tray and sign-in start when the linked games changed. */
+  const saveProfiles = async (profiles: Settings["profiles"], more: Partial<Settings> = {}) => {
+    const linked = (list: Settings["profiles"]) => list.flatMap((p) => p.games ?? []).join("|");
+    const changed = linked(profiles) !== linked(s.profiles);
+    try {
+      await saveSettings({ profiles, ...more });
+      if (changed) await api.gamesSync();
+    } catch (e) {
+      toast(String(e), "error");
+    }
+  };
+  const addGame = async () => {
+    const path = await openDialog({ filters: [{ name: t("profiles.gameFilter"), extensions: ["exe"] }] });
+    if (typeof path !== "string") return;
+    const { game, taken } = pickGame(path, s.profiles, editing);
+    if (taken) return toast(t("profiles.gameTaken", { game, name: taken.name }), "error");
+    setGames((g) => (g.some((x) => x.toLowerCase() === game.toLowerCase()) ? g : [...g, game]));
+  };
+  const profileIds = (!replaceTweaks && s.profiles.find((p) => p.id === editing)?.ids) || appliedIds();
   const exportPreset = async () => {
     const json = JSON.stringify(makePreset("My Lathe preset", appliedIds()), null, 2);
     try {
@@ -203,18 +225,19 @@ export function SettingsPage() {
             <h2>{t("profiles.title")}</h2>
             <p className="muted" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("profiles.lead")}</p>
           </div>
-          <button className="btn" onClick={() => { setEditing(null); setWithApps(true); setProfileName(""); }}>{t("profiles.save")}</button>
+          <button className="btn" onClick={() => { setEditing(null); setGames([]); setWithApps(true); setProfileName(""); }}>{t("profiles.save")}</button>
         </div>
         {s.profiles.length === 0 && <p className="faint" style={{ paddingTop: "calc(var(--s) * 3)" }}>{t("profiles.empty")}</p>}
         {s.profiles.map((p) => {
           const active = s.activeProfile === p.id;
           return (
-            <Row key={p.id} label={p.name} desc={t("profiles.count", { count: p.ids.length }) + (p.apps?.length ? " · " + t("profiles.appCount", { count: p.apps.length }) : "")}>
+            <Row key={p.id} label={p.name} desc={t("profiles.count", { count: p.ids.length }) + (p.apps?.length ? " · " + t("profiles.appCount", { count: p.apps.length }) : "") + (p.games?.length ? " · " + p.games.join(", ") : "")}>
               <div className="row" style={{ gap: 6 }}>
+                {s.gameSession?.profile === p.id && <span className="chip" style={{ color: "var(--c-accent)" }}>{t("profiles.running", { game: s.gameSession.game })}</span>}
                 {active && <span className="chip" style={{ color: "var(--c-accent)" }}>{t("profiles.active")}</span>}
                 <button className="btn small" disabled={busy} onClick={() => setSwitching(p.id)}>{t(active ? "profiles.reapply" : "profiles.switch")}</button>
-                <button className="btn ghost small" onClick={() => { setEditing(p.id); setReplaceTweaks(false); setWithApps(!!p.apps?.length); setProfileName(p.name); }}>{t("profiles.edit")}</button>
-                <button className="btn ghost small" onClick={() => set({ profiles: s.profiles.filter((x) => x.id !== p.id), activeProfile: active ? null : s.activeProfile })}>{t("themes.delete")}</button>
+                <button className="btn ghost small" onClick={() => { setEditing(p.id); setGames(p.games ?? []); setReplaceTweaks(false); setWithApps(!!p.apps?.length); setProfileName(p.name); }}>{t("profiles.edit")}</button>
+                <button className="btn ghost small" onClick={() => void saveProfiles(s.profiles.filter((x) => x.id !== p.id), { activeProfile: active ? null : s.activeProfile })}>{t("themes.delete")}</button>
               </div>
             </Row>
           );
@@ -287,13 +310,13 @@ export function SettingsPage() {
             const name = profileName!.trim().slice(0, 40);
             const now = { ids: appliedIds(), apps: withApps && installed ? installed : undefined };
             if (editing) {
-              set({ profiles: s.profiles.map((x) => (x.id === editing ? { ...x, name, ...(replaceTweaks ? now : {}) } : x)) });
+              void saveProfiles(s.profiles.map((x) => (x.id === editing ? { ...x, name, games, ...(replaceTweaks ? now : {}) } : x)));
               setProfileName(null);
               toast(t("toast.saved"), "success");
               return;
             }
-            const p = { id: `p${Date.now()}`, name, ids: appliedIds(), ...(withApps && installed?.length ? { apps: installed } : {}) };
-            set({ profiles: [...s.profiles, p], activeProfile: p.id });
+            const p = { id: `p${Date.now()}`, name, ids: appliedIds(), games, ...(withApps && installed?.length ? { apps: installed } : {}) };
+            void saveProfiles([...s.profiles, p], { activeProfile: p.id });
             setProfileName(null);
             toast(t("profiles.saved", { name: p.name, count: p.ids.length }), "success");
           }}>{t("profiles.saveBtn")}</button>
@@ -312,6 +335,15 @@ export function SettingsPage() {
           </label>
         )}
         <input className="input" style={{ width: "100%", marginTop: 12 }} aria-label={t("profiles.name")} placeholder={t("profiles.namePlaceholder")} value={profileName ?? ""} onChange={(e) => setProfileName(e.target.value)} />
+        <h3 style={{ marginTop: 16 }}>{t("profiles.games")}</h3>
+        <p className="muted" style={{ fontSize: "0.86rem", marginTop: 4 }}>{t("profiles.gamesLead")}</p>
+        <div className="row" style={{ gap: 6, marginTop: 8 }}>
+          {games.map((g) => (
+            <button key={g} className="chip" aria-label={t("profiles.removeGame", { game: g })} onClick={() => setGames(games.filter((x) => x !== g))}>{g} <X size={12} /></button>
+          ))}
+          <button className="btn small" disabled={!inTauri} onClick={() => void addGame()}>{t("profiles.addGame")}</button>
+        </div>
+        {games.length > 0 && <p className="faint" style={{ fontSize: "0.85rem", marginTop: 8 }}>{t("profiles.live", { live: liveCount(profileIds, tweaks), count: profileIds.length })}</p>}
       </Dialog>
       <Dialog
         open={!!switchTarget}
