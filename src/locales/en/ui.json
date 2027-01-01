@@ -662,7 +662,7 @@
   "guard.checking": "Checking…",
   "profiles.edit": "Edit profile",
   "profiles.games": "Games",
-  "profiles.gamesLead": "Lathe turns this profile on while one of these games runs, and puts back what it changed when the game closes. It stays in the tray and starts when you sign in.",
+  "profiles.gamesLead": "Lathe turns this profile on while one of these games runs, and puts back what it changed when the game closes. Tweaks that are already on stay on, so switch to another profile for when you are not playing. Lathe then stays in the tray and starts when you sign in.",
   "profiles.addGame": "Add a game",
   "profiles.removeGame": "Remove {{game}}",
   "profiles.gameFilter": "Games and programs",

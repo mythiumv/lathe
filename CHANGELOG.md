@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+- Game profiles: link a profile to one or more games. Lathe turns its tweaks on while the game runs and puts back exactly what it changed when the game closes, also after a crash. Only tweaks that work at once are switched; the profile dialog says how many. Lathe finds games by program name and never opens the game's process.
+- The tray menu switches between profiles.
+- Command line: `--status`, `--profile <name>`, `--revert <id>...` and `--revert --all`.
+- Smart Optimize goals: Competitive, Streaming, and Battery life (laptops only).
+
+### Changed
+- Lathe stays in the tray and starts when you sign in while a profile is linked to a game, not only while Lathe Guard is on.
+
+### Fixed
+- Settings saved by the command line while Lathe is open are no longer overwritten.
+
 ## 0.2.0
 
 ### Added
