@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- Game settings page, with Rainbow Six Siege as the first game. It suggests settings for your PC and goal, changes the ones you pick and can undo them.
+- The page lists the results of Siege's own benchmark, with the change from the run before and the settings that differ. When the processor is the limit, it says that lower graphics settings will not help much.
+
+## 0.5.0
+
+### Added
+- Five NVIDIA driver tweaks: maximum performance, low latency mode, texture filtering, shader cache size and V-Sync. They use the driver's own settings, so the NVIDIA app shows them too, and revert resets them.
+- Five AMD driver tweaks: Anti-Lag, Chill, tessellation limit, Image Sharpening and V-Sync. Experimental: not tested on an AMD card yet.
+- Smart Optimize suggests three of the NVIDIA tweaks for Competitive and one for Gaming.
+
+## 0.4.0
+
+### Added
+- After a Windows update, Home lists the tweak settings that are different from before, also those Lathe never touched, and puts them back in one step. Danger Zone tweaks are listed but not put back from there.
+- The Apps page shows which installed apps have an update, with both versions, and an Update all button.
+- Monitor shows usage and memory for AMD and Intel graphics, read from the Windows performance counters. Not tested on AMD or Intel hardware yet.
+
+## 0.3.0
+
+### Added
+- Game profiles: link a profile to one or more games. Lathe turns its tweaks on while the game runs and puts back exactly what it changed when the game closes, also after a crash. Only tweaks that work at once are switched; the profile dialog says how many. Lathe finds games by program name and never opens the game's process.
+- The tray menu switches between profiles.
+- Command line: `--status`, `--profile <name>`, `--revert <id>...` and `--revert --all`.
+- Smart Optimize goals: Competitive, Streaming, and Battery life (laptops only).
+
+### Changed
+- Lathe stays in the tray and starts when you sign in while a profile is linked to a game, not only while Lathe Guard is on.
+
+### Fixed
+- Settings saved by the command line while Lathe is open are no longer overwritten.
+
 ## 0.2.0
 
 ### Added

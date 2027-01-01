@@ -2,23 +2,29 @@
 
 pub mod apps;
 pub mod bench;
+pub mod changes;
 pub mod cleanup;
 pub mod cli;
 pub mod commands;
+pub mod driver;
 pub mod engine;
+pub mod games;
+pub mod gpu;
 pub mod guard;
 pub mod hardware;
 pub mod monitor;
 pub mod net;
+pub mod profiles;
+pub mod siege;
 pub mod startup;
 pub mod store;
 pub mod sys;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tauri::menu::{MenuBuilder, MenuItemBuilder};
+use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager, Wry};
 
 fn is_admin() -> bool {
     unsafe { windows::Win32::UI::Shell::IsUserAnAdmin().as_bool() }
@@ -33,6 +39,10 @@ fn guard_enabled(app: &AppHandle) -> bool {
         .unwrap_or(false)
 }
 
+fn background(app: &AppHandle) -> bool {
+    commands::background(&app.state::<commands::App>().store.settings())
+}
+
 fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -45,19 +55,54 @@ async fn guard_tick(app: &AppHandle, from: commands::GuardRun) {
     commands::guard_run(&app.state::<commands::App>(), from).await;
 }
 
-/// Creates the Guard tray icon once; later calls do nothing.
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let settings = app.state::<commands::App>().store.settings();
+    let mut menu = MenuBuilder::new(app)
+        .item(&MenuItemBuilder::with_id("open", "Open Lathe").build(app)?)
+        .item(&MenuItemBuilder::with_id("check", "Check now").build(app)?);
+    let profiles = profiles::list(&settings);
+    if !profiles.is_empty() {
+        let mut sub = SubmenuBuilder::new(app, "Switch profile");
+        for p in profiles {
+            // A single & would underline the next letter.
+            let name = p.name.replace('&', "&&");
+            sub = sub.item(
+                &CheckMenuItemBuilder::with_id(format!("profile:{}", p.id), name)
+                    .checked(profiles::active(&settings) == Some(&p.id))
+                    .build(app)?,
+            );
+        }
+        menu = menu.item(&sub.build()?);
+    }
+    menu.item(&MenuItemBuilder::with_id("quit", "Quit Lathe").build(app)?)
+        .build()
+}
+
+/// Show the current profiles in the tray menu. Does nothing without a tray icon.
+pub fn refresh_tray_menu(app: &AppHandle) {
+    let Some(tray) = app.tray_by_id("guard") else {
+        return;
+    };
+    if let Err(e) = tray_menu(app).and_then(|m| tray.set_menu(Some(m))) {
+        eprintln!("tray menu: {e}");
+    }
+}
+
+/// Tell the window and the tray that settings or tweaks changed without them.
+fn changed(app: &AppHandle) {
+    refresh_tray_menu(app);
+    let _ = app.emit("changed", ());
+}
+
+/// Creates the tray icon once; later calls do nothing.
 pub fn ensure_tray(app: &AppHandle) {
     if app.tray_by_id("guard").is_some() {
         return;
     }
     let build = || -> tauri::Result<()> {
-        let menu = MenuBuilder::new(app)
-            .item(&MenuItemBuilder::with_id("open", "Open Lathe").build(app)?)
-            .item(&MenuItemBuilder::with_id("check", "Check now").build(app)?)
-            .item(&MenuItemBuilder::with_id("quit", "Quit Lathe").build(app)?)
-            .build()?;
+        let menu = tray_menu(app)?;
         let mut b = TrayIconBuilder::with_id("guard")
-            .tooltip("Lathe Guard")
+            .tooltip("Lathe")
             .menu(&menu)
             .show_menu_on_left_click(false)
             .on_menu_event(|app, e| match e.id().as_ref() {
@@ -69,7 +114,15 @@ pub fn ensure_tray(app: &AppHandle) {
                     });
                 }
                 "quit" => app.exit(0),
-                _ => {}
+                id => {
+                    if let Some(id) = id.strip_prefix("profile:").map(String::from) {
+                        let h = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            commands::profile_switch(&h.state::<commands::App>(), id).await;
+                            changed(&h);
+                        });
+                    }
+                }
             })
             .on_tray_icon_event(|tray, e| {
                 if let TrayIconEvent::Click {
@@ -132,12 +185,11 @@ pub fn run() {
         .manage(state)
         .setup(move |app| {
             let handle = app.handle();
-            let enabled = guard_enabled(handle);
             // Created hidden, so starting in the tray never flashes the window.
             if !tray_flag {
                 show_main(handle);
             }
-            if enabled || tray_flag {
+            if background(handle) || tray_flag {
                 ensure_tray(handle);
             }
             // Setup runs once, so the loop starts once; it re-checks `guard_enabled` each tick.
@@ -146,6 +198,10 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(120)).await;
                     loop {
+                        // Before Guard, which may put some of the changes back.
+                        if background(&h) {
+                            let _ = commands::observe(&h.state::<commands::App>()).await;
+                        }
                         // Guard may have been turned off since the last tick.
                         if guard_enabled(&h) {
                             guard_tick(&h, commands::GuardRun::Timer).await;
@@ -154,11 +210,27 @@ pub fn run() {
                     }
                 });
             }
+            // The first look also undoes a session that a crash cut short.
+            {
+                let h = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    let mut misses = 0;
+                    loop {
+                        let (switched, m) =
+                            commands::games_tick(&h.state::<commands::App>(), misses).await;
+                        misses = m;
+                        if switched {
+                            changed(&h);
+                        }
+                        tokio::time::sleep(Duration::from_secs(5)).await;
+                    }
+                });
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" && guard_enabled(window.app_handle()) {
+                if window.label() == "main" && background(window.app_handle()) {
                     api.prevent_close();
                     let _ = window.hide();
                 }
@@ -172,6 +244,11 @@ pub fn run() {
             commands::apply_tweaks,
             commands::list_apps,
             commands::apps_installed,
+            commands::apps_updates,
+            commands::siege_read,
+            commands::siege_apply,
+            commands::siege_undo,
+            commands::siege_launch,
             commands::apps_run,
             commands::revert_tweaks,
             commands::change_log,
@@ -195,6 +272,7 @@ pub fn run() {
             commands::schedule_set,
             commands::guard_check,
             commands::guard_set,
+            commands::games_sync,
             commands::set_backdrop,
             commands::read_text_file,
             commands::write_text_file,
@@ -202,8 +280,18 @@ pub fn run() {
             commands::update_check,
             commands::update_install,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Lathe");
+        .build(tauri::generate_context!())
+        .expect("error while running Lathe")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                let app = app.state::<commands::App>();
+                // While a batch runs, the next start puts the game's changes back.
+                let free = app.busy.try_lock();
+                if free.is_ok() {
+                    games::end(app.ops.as_ref(), &app.catalog, &app.store);
+                }
+            }
+        });
 }
 
 /// Guided screen for machines without the Edge WebView2 Runtime: explain, then offer the official download page.

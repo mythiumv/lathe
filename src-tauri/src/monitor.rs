@@ -1,5 +1,5 @@
 //! Live system samples. CPU, memory, disk and network come from sysinfo;
-//! NVIDIA GPU data from NVML; temperature from the ACPI thermal zone (WMI)
+//! NVIDIA GPU data from NVML, other cards from the Windows counters; temperature from the ACPI thermal zone (WMI)
 //! where the firmware exposes it. Missing sensors are reported as None.
 
 use nvml_wrapper::{enum_wrappers::device::TemperatureSensor, Nvml};
@@ -59,6 +59,8 @@ pub struct Monitor {
     sys: System,
     nets: Networks,
     nvml: Option<Nvml>,
+    /// Used when NVML finds no card.
+    gpu: Option<crate::gpu::Counters>,
     last: std::time::Instant,
     tick: u64,
     acpi: Option<f32>,
@@ -74,10 +76,16 @@ impl Monitor {
     pub fn new() -> Self {
         let mut sys = System::new();
         sys.refresh_cpu_usage();
+        let nvml = Nvml::init().ok().filter(|n| n.device_by_index(0).is_ok());
+        let gpu = match nvml {
+            Some(_) => None,
+            None => crate::gpu::Counters::open(),
+        };
         Monitor {
             sys,
             nets: Networks::new_with_refreshed_list(),
-            nvml: Nvml::init().ok(),
+            nvml,
+            gpu,
             last: std::time::Instant::now(),
             tick: 0,
             acpi: None,
@@ -142,6 +150,12 @@ impl Monitor {
                 s.gpu_mem_used = Some(m.used);
                 s.gpu_mem_total = Some(m.total);
             }
+        }
+        if let Some(u) = self.gpu.as_mut().map(|g| g.sample()) {
+            s.gpu_name = Some(u.name);
+            s.gpu_util = u.util;
+            s.gpu_mem_used = u.mem_used;
+            s.gpu_mem_total = Some(u.mem_total);
         }
         // The thermal zone query is slow; refresh it every 5th sample.
         if self.tick % 5 == 0 {

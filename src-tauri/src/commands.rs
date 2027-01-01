@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{apps, bench, cleanup, cli, net, startup};
+use crate::{apps, bench, changes, cleanup, cli, games, net, profiles, siege, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -62,6 +62,8 @@ pub struct TweakView {
     tweak: Tweak,
     os_ok: bool,
     hw_ok: bool,
+    /// Can be switched while a linked game starts.
+    live: bool,
 }
 
 #[tauri::command]
@@ -71,6 +73,7 @@ pub fn list_tweaks(app: State<'_, App>) -> Vec<TweakView> {
         .map(|t| TweakView {
             os_ok: t.os_ok(&app.platform),
             hw_ok: t.hw_ok(&app.platform),
+            live: games::live(t, &app.platform),
             tweak: t.clone(),
         })
         .collect()
@@ -78,6 +81,11 @@ pub fn list_tweaks(app: State<'_, App>) -> Vec<TweakView> {
 
 #[tauri::command]
 pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>> {
+    observe(&app).await
+}
+
+/// Reads the state of every tweak, and notes what changed if Windows was updated.
+pub async fn observe(app: &App) -> R<HashMap<String, TweakState>> {
     let (ops, cat, store, p) = (
         app.ops.clone(),
         app.catalog.clone(),
@@ -87,7 +95,8 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
     blocking(move || {
         ops.refresh();
         ops.prefetch(&engine::detect_scripts(cat.iter().filter(|t| t.os_ok(&p))));
-        cat.iter()
+        let states: HashMap<_, _> = cat
+            .iter()
             .map(|t| {
                 let s = if t.os_ok(&p) {
                     engine::detect(ops.as_ref(), t, store.record(&t.id).is_some())
@@ -96,7 +105,10 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
                 };
                 (t.id.clone(), s)
             })
-            .collect()
+            .collect();
+        let (build, ubr) = crate::hardware::build_number(ops.as_ref());
+        changes::observe(&store, &format!("{build}.{ubr}"), &states);
+        states
     })
     .await
 }
@@ -344,12 +356,107 @@ pub fn get_settings(app: State<'_, App>) -> Value {
 }
 
 #[tauri::command]
-pub fn set_settings(app: State<'_, App>, mut patch: Value) -> Value {
+pub fn set_settings(handle: AppHandle, app: State<'_, App>, mut patch: Value) -> Value {
+    let mut menu = false;
     if let Some(o) = patch.as_object_mut() {
         o.remove("dangerUnlocked");
         o.remove("dangerRestoreDone");
+        o.remove("gameSession");
+        menu = o.contains_key("profiles") || o.contains_key("activeProfile");
     }
-    app.store.patch_settings(patch)
+    let s = app.store.patch_settings(patch);
+    if menu {
+        crate::refresh_tray_menu(&handle);
+    }
+    s
+}
+
+/// Switch profile from the tray, following the dry run and restore point
+/// settings. The result is a Windows notification, as no window may be open.
+pub async fn profile_switch(app: &App, id: String) {
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    let _ = blocking(move || {
+        let settings = store.settings();
+        let Some(target) = profiles::find(&settings, &id) else {
+            return;
+        };
+        if store.setting_bool("dryRun") {
+            let body = "Dry run is on in Settings, so nothing was changed.";
+            return cli::toast(ops.as_ref(), "Lathe", body);
+        }
+        // The window only saves settings that were changed; the default is on.
+        let restore = settings.get("restoreBeforeBatch") != Some(&json!(false));
+        let r = profiles::switch(ops.as_ref(), &cat, &store, &p, &target, || {
+            if restore {
+                // A failure is logged, and the switch goes ahead as in the window.
+                let _ = make_restore_point(ops.as_ref(), &store, "Lathe: before switching profile");
+            }
+        });
+        let mut body = format!("{} applied, {} reverted", r.applied.len(), r.reverted.len());
+        if !r.failed.is_empty() {
+            body += &format!(", {} failed (see Activity)", r.failed.len());
+        }
+        let restart = |t: &&Tweak| {
+            t.reboot != engine::Reboot::None
+                && (r.applied.contains(&t.id) || r.reverted.contains(&t.id))
+        };
+        if cat.iter().any(|t| restart(&t)) {
+            body += ". Some changes show after you restart the PC.";
+        }
+        cli::toast(ops.as_ref(), &format!("Switched to {}", target.name), &body);
+    })
+    .await;
+}
+
+/// One look at the running programs; true when a game session began or ended.
+pub async fn games_tick(app: &App, misses: u8) -> (bool, u8) {
+    let settings = app.store.settings();
+    if !games::linked(&settings) && games::session(&settings).is_none() {
+        return (false, 0);
+    }
+    let _guard = app.busy.lock().await;
+    let (ops, cat, store, p) = (
+        app.ops.clone(),
+        app.catalog.clone(),
+        app.store.clone(),
+        app.platform.clone(),
+    );
+    blocking(move || {
+        let mut m = misses;
+        let changed = games::tick(ops.as_ref(), &cat, &store, &p, &games::running(), &mut m);
+        (changed, m)
+    })
+    .await
+    .unwrap_or((false, misses))
+}
+
+/// Lathe has to keep running in the tray and start at sign-in.
+pub fn background(settings: &Value) -> bool {
+    settings.pointer("/guard/enabled") == Some(&json!(true)) || games::linked(settings)
+}
+
+/// Match the sign-in task and the tray to the linked games. Called after the
+/// window saved a profile's games.
+#[tauri::command]
+pub async fn games_sync(handle: AppHandle, app: State<'_, App>) -> R<()> {
+    let store = app.store.clone();
+    let on = blocking(move || {
+        let on = background(&store.settings());
+        cli::guard_task(on).map(|()| on)
+    })
+    .await??;
+    if on {
+        crate::ensure_tray(&handle);
+    } else {
+        handle.remove_tray_by_id("guard");
+    }
+    Ok(())
 }
 
 pub const DANGER_PHRASE: &str = "I understand the risks";
@@ -578,18 +685,20 @@ pub async fn guard_set(
         return Err("mode must be auto or ask".into());
     }
     let store = app.store.clone();
-    blocking(move || {
-        cli::guard_task(enabled)?;
+    let on = blocking(move || {
+        // A linked game needs the tray and the sign-in start too.
+        let on = enabled || games::linked(&store.settings());
+        cli::guard_task(on)?;
         store.patch_settings(json!({ "guard": { "enabled": enabled, "mode": mode } }));
         store.log(
             "schedule",
             cli::GUARD_TASK,
-            if enabled { "registered" } else { "removed" },
+            if on { "registered" } else { "removed" },
         );
-        Ok::<(), String>(())
+        Ok::<bool, String>(on)
     })
     .await??;
-    if enabled {
+    if on {
         crate::ensure_tray(&handle);
     } else {
         handle.remove_tray_by_id("guard");
@@ -716,11 +825,15 @@ pub async fn update_install(
 
 const NO_WINGET: &str = "winget is not installed. Install App Installer from the Microsoft Store.";
 
-fn winget(args: &[String], limit: std::time::Duration) -> Result<i32, String> {
+fn winget(
+    args: &[String],
+    limit: std::time::Duration,
+    out: std::process::Stdio,
+) -> Result<i32, String> {
     use std::os::windows::process::CommandExt;
     let mut cmd = std::process::Command::new("winget");
     cmd.args(args).creation_flags(0x0800_0000);
-    apps::run_with_deadline(&mut cmd, limit).map_err(|e| {
+    apps::run_with_deadline(&mut cmd, limit, out).map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             NO_WINGET.to_string()
         } else if e.kind() == std::io::ErrorKind::TimedOut {
@@ -738,12 +851,40 @@ pub fn list_apps() -> Vec<apps::AppEntry> {
 
 /// Catalog apps installed now, from `winget export` (read-only).
 #[tauri::command]
+pub async fn apps_updates(_app: State<'_, App>) -> R<Vec<apps::Update>> {
+    blocking(|| {
+        let file = winget_file();
+        let out = std::fs::File::create(&file).map_err(|e| e.to_string())?;
+        let args = [
+            "upgrade",
+            "--accept-source-agreements",
+            "--disable-interactivity",
+        ]
+        .map(String::from);
+        let code = winget(&args, std::time::Duration::from_secs(120), out.into());
+        let table = std::fs::read(&file);
+        let _ = std::fs::remove_file(&file);
+        code?;
+        let table = table.map_err(|e| e.to_string())?;
+        Ok(apps::updates(
+            &String::from_utf8_lossy(&table),
+            &apps::load_apps(),
+        ))
+    })
+    .await?
+}
+
+/// A new temporary file name for winget's output.
+fn winget_file() -> std::path::PathBuf {
+    static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()))
+}
+
+#[tauri::command]
 pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
     blocking(|| {
-        static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let file =
-            std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()));
+        let file = winget_file();
         let args = [
             "export".to_string(),
             "-o".into(),
@@ -751,7 +892,11 @@ pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
             "--accept-source-agreements".into(),
             "--disable-interactivity".into(),
         ];
-        let code = winget(&args, std::time::Duration::from_secs(120));
+        let code = winget(
+            &args,
+            std::time::Duration::from_secs(120),
+            std::process::Stdio::null(),
+        );
         let json = std::fs::read_to_string(&file);
         let _ = std::fs::remove_file(&file);
         code?;
@@ -777,7 +922,13 @@ pub async fn apps_run(
         let total = ids.len();
         for (index, id) in ids.into_iter().enumerate() {
             let r = apps::winget_args(&action, &id)
-                .and_then(|a| winget(&a, std::time::Duration::from_secs(30 * 60)))
+                .and_then(|a| {
+                    winget(
+                        &a,
+                        std::time::Duration::from_secs(30 * 60),
+                        std::process::Stdio::null(),
+                    )
+                })
                 .and_then(|code| apps::outcome(&action, code));
             let (kind, msg) = match &r {
                 Ok(m) => ("app", format!("{action}: {m}")),
@@ -799,4 +950,130 @@ pub async fn apps_run(
         Ok(res)
     })
     .await?
+}
+
+#[derive(Serialize)]
+pub struct Siege {
+    values: std::collections::BTreeMap<String, String>,
+    running: bool,
+    undo: usize,
+    reports: Vec<siege::Report>,
+}
+
+fn documents(handle: &AppHandle) -> R<std::path::PathBuf> {
+    handle.path().document_dir().map_err(|e| e.to_string())
+}
+
+fn siege_record(store: &Store) -> siege::Undo {
+    let record = store.settings()["siege"].clone();
+    serde_json::from_value(record).unwrap_or_default()
+}
+
+/// Siege's settings and benchmark reports; None when it was never played here.
+#[tauri::command]
+pub async fn siege_read(handle: AppHandle, app: State<'_, App>) -> R<Option<Siege>> {
+    let store = app.store.clone();
+    let docs = documents(&handle)?;
+    blocking(move || {
+        let Some(path) = siege::find(&docs) else {
+            return Ok(None);
+        };
+        let values = siege::read(&std::fs::read_to_string(&path).map_err(|e| e.to_string())?);
+        let undo = siege_record(&store);
+        Ok(Some(Siege {
+            undo: if undo.path == path {
+                siege::back(&undo, &values).len()
+            } else {
+                0
+            },
+            values,
+            running: siege::is_running(&games::running()),
+            reports: siege::reports(&docs),
+        }))
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn siege_apply(
+    handle: AppHandle,
+    app: State<'_, App>,
+    changes: std::collections::BTreeMap<String, String>,
+) -> R<()> {
+    siege_write(handle, app, Some(changes)).await
+}
+
+/// Put back what `siege_apply` changed.
+#[tauri::command]
+pub async fn siege_undo(handle: AppHandle, app: State<'_, App>) -> R<()> {
+    siege_write(handle, app, None).await
+}
+
+async fn siege_write(
+    handle: AppHandle,
+    app: State<'_, App>,
+    changes: Option<std::collections::BTreeMap<String, String>>,
+) -> R<()> {
+    let _guard = app.busy.lock().await;
+    let store = app.store.clone();
+    let docs = documents(&handle)?;
+    blocking(move || {
+        if siege::is_running(&games::running()) {
+            return Err("Close Siege first. It overwrites its settings when it exits.".to_string());
+        }
+        let path = siege::find(&docs).ok_or("Siege's settings file was not found")?;
+        let err = |e: std::io::Error| e.to_string();
+        let text = std::fs::read_to_string(&path).map_err(err)?;
+        let now = siege::read(&text);
+        let mut undo = siege_record(&store);
+        let (set, kind) = match changes {
+            Some(c) => {
+                siege::remember(&mut undo, &path, &now, &c);
+                (c, "apply")
+            }
+            None if undo.path == path => {
+                let c = siege::back(&undo, &now);
+                undo = Default::default();
+                (c, "revert")
+            }
+            None => return Err("There is nothing to undo for this account".to_string()),
+        };
+        let new = siege::write(&text, &set)?;
+        if kind == "apply" {
+            std::fs::write(store.dir.join("siege-backup.ini"), &text).map_err(err)?;
+            // Saved first, so a crash cannot leave changes without a way back.
+            store.patch_settings(json!({ "siege": undo }));
+        }
+        crate::store::write_atomic(&path, &new).map_err(err)?;
+        if kind == "revert" {
+            store.patch_settings(json!({ "siege": undo }));
+        }
+        let list: Vec<String> = set.iter().map(|(k, v)| format!("{k}={v}")).collect();
+        store.log(
+            "game",
+            "Rainbow Six Siege",
+            &format!("{kind}: {}", list.join(", ")),
+        );
+        Ok(())
+    })
+    .await?
+}
+
+/// Starts Siege through Explorer, so that it does not inherit Lathe's rights.
+#[tauri::command]
+pub fn siege_launch(app: State<'_, App>) -> R<()> {
+    let steam = app
+        .ops
+        .reg_get("HKCU\\Software\\Valve\\Steam\\Apps\\359550", "Installed")
+        .is_ok_and(|v| v == Some(crate::sys::RegValue::Dword(1)));
+    let url = if steam {
+        "steam://rungameid/359550"
+    } else {
+        "uplay://launch/635/0"
+    };
+    std::process::Command::new("explorer.exe")
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }

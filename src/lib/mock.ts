@@ -8,9 +8,12 @@ const applied = new Set<string>(["privacy.advertising_id", "explorer.show_extens
 // Tweaks Lathe has a record for. One of them is not applied, as if Windows Update had reset it.
 const recorded = new Set<string>([...applied, "privacy.activity_history"]);
 const installedApps = new Set<string>(["Mozilla.Firefox", "Microsoft.VisualStudioCode"]);
-let settings: Record<string, unknown> = { firstRunDone: true };
+let settings: Record<string, unknown> = { firstRunDone: true, updateReport: { from: "26100.2454", to: "26100.2605", changes: [{ id: "privacy.activity_history", was: true }, { id: "taskbar.hide_copilot", was: true }, { id: "gaming.game_mode", was: false }] } };
 const log: Record<string, unknown>[] = [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
 const record = (kind: string, target: string, batch: string) => log.unshift({ ts: new Date().toISOString(), kind, target, message: kind === "apply" ? "applied" : "reverted to recorded state", batch });
+const siege: Record<string, string> = { NVReflex: "1", VSync: "1", FPSLimit: "0", RefreshRate: "165", OverallQualityLevelName: "Custom", Lighting: "1", Shadow: "2", Reflection: "1", AO: "1", LensEffects: "1", DOF: "0" };
+let siegeUndo: Record<string, string> = {};
+const siegeRun = (ts: string, avg: number, VSync: string) => ({ ts, avg, min: avg * 0.7, max: avg * 1.3, cpuMs: 3.1, gpuMs: 4.4, settings: { VSync, "Shadow Quality": "Very High" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const hardware = {
@@ -32,7 +35,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
   };
   switch (cmd) {
     case "app_info": return { version: "0.1.0", portable: false, admin: true, dataDir: "C:\\Users\\you\\AppData\\Roaming\\Lathe", hardware };
-    case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
+    case "list_tweaks": return (catalog as Omit<Tweak, "osOk" | "hwOk">[]).map((t) => ({ ...t, osOk: t.os.win11 && (t.os.maxBuild ?? 1e9) >= 26100 && (t.os.minBuild ?? 0) <= 26100, live: t.reboot === "none" && ["gaming", "power", "performance", "privacy"].includes(t.category), hwOk: !t.hw || ((!t.hw.cpu || t.hw.cpu === "amd") && (!t.hw.gpu || t.hw.gpu === "nvidia") && (!t.hw.chassis || t.hw.chassis === "desktop")) }));
     case "tweak_states": return Object.fromEntries((catalog as Tweak[]).map((t) => [t.id, (applied.has(t.id) ? "applied" : "notapplied") as TweakState]));
     case "plan_tweaks": return Object.fromEntries((a.ids as string[]).map((id) => [id, (catalog as Tweak[]).find((t) => t.id === id)!.actions.map((x: any) => ({ target: x.path ? `${x.path}\\${x.name}` : x.name ?? x.package ?? "PowerShell", from: "(not set)", to: x.set ? `${x.set.kind} ${x.set.value}` : x.start ?? "Disabled" }))]));
     case "apply_tweaks": { const b = a.batch ?? new Date().toISOString(); return progress(a.ids, (id) => { if (!a.dryRun) { applied.add(id); recorded.add(id); record("apply", id, b); } }); }
@@ -40,6 +43,11 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
     case "list_apps": return apps;
     case "apps_installed": return [...installedApps];
+    case "siege_read": return { values: { ...siege }, running: false, undo: Object.keys(siegeUndo).length, reports: [siegeRun("2026-10-03T05:16:14", 228, "Off"), siegeRun("2026-10-03T05:02:40", 165, "On"), siegeRun("2026-10-01T19:20:05", 163, "On")] };
+    case "siege_apply": for (const k of Object.keys(a.changes)) siegeUndo[k] ??= siege[k]; Object.assign(siege, a.changes); return null;
+    case "siege_undo": Object.assign(siege, siegeUndo); siegeUndo = {}; return null;
+    case "siege_launch": return null;
+    case "apps_updates": await sleep(800); return installedApps.has("Mozilla.Firefox") ? [{ id: "Mozilla.Firefox", from: "145.0", to: "146.0.1" }] : [];
     case "apps_run": {
       const b = new Date().toISOString();
       return progress(a.ids, (id) => {
@@ -55,6 +63,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
       return { reset, reapplied: auto ? reset : [], failed: [], skippedDanger: [], osChanged: false };
     }
     case "guard_set": settings.guard = { enabled: a.enabled, mode: a.mode }; return null;
+    case "games_sync": return null;
     case "restart_explorer": return null;
     case "get_settings": return settings;
     case "set_settings": settings = { ...settings, ...a.patch }; return settings;

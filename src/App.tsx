@@ -17,6 +17,7 @@ import { Home } from "./pages/Home";
 import { Monitor } from "./pages/Monitor";
 import { SettingsPage } from "./pages/Settings";
 import { Apps } from "./pages/Apps";
+import { GameSettings } from "./pages/GameSettings";
 import { Startup } from "./pages/Startup";
 import { Themes } from "./pages/Themes";
 import { Wizard } from "./pages/Wizard";
@@ -101,6 +102,7 @@ function Pages() {
       case "activity": return <Activity />;
       case "network": return <Network />;
       case "apps": return <Apps />;
+      case "games": return <GameSettings />;
     }
   })();
   return (

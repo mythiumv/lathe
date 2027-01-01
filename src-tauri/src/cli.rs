@@ -1,6 +1,7 @@
 //! Headless command-line mode: scheduled maintenance and preset application.
 
-use crate::{cleanup, engine, hardware, store::Store, sys::SystemOps};
+use crate::engine::{self, Platform, Tweak};
+use crate::{cleanup, games, guard, hardware, profiles, store::Store, sys::SystemOps};
 use serde_json::Value;
 
 pub const TASK_NAME: &str = "Lathe\\Maintenance";
@@ -28,12 +29,123 @@ pub fn run(args: &[String], ops: &dyn SystemOps, store: &Store) -> Option<i32> {
                 2
             }
         },
+        "--status" => {
+            let (cat, p) = facts(ops);
+            print!("{}", status(ops, &cat, store, &p));
+            0
+        }
+        "--revert" => revert(ops, &engine::load_catalog(), store, &args[2..]),
+        "--profile" => {
+            let (cat, p) = facts(ops);
+            switch_profile(ops, &cat, store, &p, args.get(2).map(String::as_str))
+        }
         "--help" | "-h" => {
-            println!("Lathe {}\n  --maintenance              run scheduled cleanup\n  --apply-preset <file>      apply a .preset.json (Danger Zone tweaks are skipped)\n  --tray                     start hidden in the tray (Lathe Guard)", env!("CARGO_PKG_VERSION"));
+            println!("Lathe {}\n{HELP}", env!("CARGO_PKG_VERSION"));
             0
         }
         _ => return None,
     })
+}
+
+const HELP: &str = "  --status                   list the changes Lathe made and which were reset
+  --profile <name>           switch to a saved profile (Danger Zone tweaks and apps are skipped)
+  --revert <id>...           revert tweaks by ID
+  --revert --all             revert every change Lathe made
+  --apply-preset <file>      apply a .preset.json (Danger Zone tweaks are skipped)
+  --maintenance              run scheduled cleanup
+  --tray                     start hidden in the tray";
+
+fn facts(ops: &dyn SystemOps) -> (Vec<Tweak>, Platform) {
+    let platform = hardware::platform(&hardware::detect(ops));
+    (engine::load_catalog(), platform)
+}
+
+fn status(ops: &dyn SystemOps, cat: &[Tweak], store: &Store, p: &Platform) -> String {
+    let settings = store.settings();
+    let profile = profiles::active(&settings).and_then(|id| profiles::find(&settings, id));
+    let name = profile.map_or("none".to_string(), |p| p.name);
+    let mut out = format!("Profile: {name}\n");
+    if let Some(s) = games::session(&settings) {
+        out += &format!("Game: {}\n", s.game);
+    }
+    let ids = store.applied_ids();
+    let reset = guard::find_reset(ops, cat, store, p);
+    out += &format!("Changes: {} ({} reset)\n", ids.len(), reset.len());
+    for id in ids {
+        let state = if reset.contains(&id) {
+            "reset  "
+        } else {
+            "applied"
+        };
+        out += &format!("  {state}  {id}\n");
+    }
+    out
+}
+
+fn revert(ops: &dyn SystemOps, cat: &[Tweak], store: &Store, args: &[String]) -> i32 {
+    let all = args == ["--all"];
+    if args.is_empty() || (!all && args.iter().any(|a| a.starts_with("--"))) {
+        eprintln!("usage: lathe --revert <id>... | --revert --all");
+        return 2;
+    }
+    let ids = if all {
+        store.applied_ids()
+    } else {
+        args.to_vec()
+    };
+    let batch = crate::commands::batch_id();
+    let mut failed = 0;
+    for id in ids {
+        let r = match cat.iter().find(|t| t.id == id) {
+            Some(t) => store.revert_tweak(ops, cat, t),
+            None => Err("unknown tweak".into()),
+        };
+        match r {
+            Ok(how) => {
+                store.log_batch(&batch, "revert", &id, how);
+                println!("{how}: {id}");
+            }
+            Err(e) => {
+                failed += 1;
+                store.log_batch(&batch, "error", &id, &format!("revert failed: {e}"));
+                println!("failed {id}: {e}");
+            }
+        }
+    }
+    i32::from(failed > 0)
+}
+
+fn switch_profile(
+    ops: &dyn SystemOps,
+    cat: &[Tweak],
+    store: &Store,
+    p: &Platform,
+    name: Option<&str>,
+) -> i32 {
+    let settings = store.settings();
+    let Some(target) = name.and_then(|n| profiles::find(&settings, n)) else {
+        let names: Vec<String> = profiles::list(&settings)
+            .into_iter()
+            .map(|p| p.name)
+            .collect();
+        eprintln!(
+            "usage: lathe --profile <name>\nprofiles: {}",
+            names.join(", ")
+        );
+        return 2;
+    };
+    let r = profiles::switch(ops, cat, store, p, &target, || ());
+    for id in &r.applied {
+        println!("applied {id}");
+    }
+    for id in &r.reverted {
+        println!("reverted {id}");
+    }
+    for (id, e) in &r.failed {
+        println!("failed {id}: {e}");
+    }
+    println!("Switched to {}", target.name);
+    i32::from(!r.failed.is_empty())
 }
 
 pub fn maintenance_categories(store: &Store) -> Vec<String> {
@@ -300,6 +412,47 @@ fn run_schtasks(args: &[String], enabled: bool) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use crate::engine::Platform;
+    use crate::profiles::tests::{is_on, store, tweak, P};
+    use crate::sys::{mock::MockOps, RegValue, SystemOps};
+    use serde_json::json;
+
+    fn args(a: &[&str]) -> Vec<String> {
+        a.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn revert_by_id_or_all() {
+        let cat = ["a", "b", "c"].map(|id| tweak(id, json!({})));
+        let (ops, s) = (MockOps::new(), store(json!({})));
+        for t in &cat {
+            s.apply_tweak(&ops, t).unwrap();
+        }
+        for bad in [&[][..], &["--al"], &["--all", "a"]] {
+            assert_eq!(super::revert(&ops, &cat, &s, &args(bad)), 2);
+        }
+        assert_eq!(super::revert(&ops, &cat, &s, &args(&["a", "nope"])), 1);
+        assert!(!is_on(&ops, "a") && is_on(&ops, "b"));
+        assert_eq!(super::revert(&ops, &cat, &s, &args(&["--all"])), 0);
+        assert!(s.applied_ids().is_empty() && !is_on(&ops, "c"));
+    }
+
+    #[test]
+    fn profile_and_status() {
+        let cat = ["a", "b"].map(|id| tweak(id, json!({})));
+        let (ops, p) = (MockOps::new(), Platform::default());
+        let s =
+            store(json!({ "profiles": [{ "id": "1", "name": "My games", "ids": ["a", "b"] }] }));
+        let switch = |n| super::switch_profile(&ops, &cat, &s, &p, n);
+        assert_eq!((switch(None), switch(Some("x"))), (2, 2));
+        assert_eq!(switch(Some("my GAMES")), 0);
+        ops.reg_set(P, "b", &RegValue::Dword(0)).unwrap();
+        assert_eq!(
+            super::status(&ops, &cat, &s, &p),
+            "Profile: My games\nChanges: 2 (1 reset)\n  applied  a\n  reset    b\n"
+        );
+    }
+
     #[test]
     fn schedule_time_is_a_real_time() {
         for ok in ["00:00", "12:30", "23:59"] {

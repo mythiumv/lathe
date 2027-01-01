@@ -14,7 +14,7 @@ Open **Settings > Lathe Guard** and switch on **Keep Lathe Guard running**. Guar
 - checks 2 minutes after it starts and then every 6 hours;
 - runs as a single instance: starting Lathe again focuses the existing window.
 
-Close-to-tray happens only while Guard is on. The tray menu has Open Lathe, Check now and Quit Lathe.
+Lathe closes to the tray while Guard is on or a profile is [linked to a game](../profiles/). The tray menu has Open Lathe, Check now, Switch profile and Quit Lathe.
 
 ## Modes
 
@@ -26,6 +26,12 @@ Danger Zone tweaks are never re-applied automatically, in either mode. Guard rep
 ## What Guard checks
 
 Guard checks only tweaks that Lathe applied and recorded. A tweak counts as reset when its record exists but the live value no longer matches. Tweaks that your Windows build no longer supports are skipped.
+
+## After a Windows update
+
+With or without Guard, Lathe remembers the state of every tweak. When the Windows build changes, Home lists the settings that are different from before, including those you never changed with Lathe. **Show** opens the list and puts them back. Danger Zone tweaks are listed but left alone.
+
+Changes you made by hand around the time of the update are listed too.
 
 ## After a check
 

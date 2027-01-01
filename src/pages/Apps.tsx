@@ -8,7 +8,7 @@ import { api } from "../lib/api";
 import { selectionActions } from "../lib/apps";
 import { matches } from "../lib/search";
 import { useApp } from "../lib/store";
-import type { AppEntry } from "../lib/types";
+import type { AppEntry, AppUpdate } from "../lib/types";
 
 export function Apps() {
   const { t } = useTranslation();
@@ -20,6 +20,9 @@ export function Apps() {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState(false);
+  const [updates, setUpdates] = useState<AppUpdate[]>([]);
+  // Extra information: when winget cannot list updates, the page works as before.
+  const loadUpdates = () => void api.appsUpdates().then(setUpdates, () => setUpdates([]));
 
   const load = () => {
     setLoading(true);
@@ -29,7 +32,7 @@ export function Apps() {
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false));
   };
-  useEffect(load, []);
+  useEffect(() => { load(); loadUpdates(); }, []);
 
   const groups = useMemo(() => {
     const shown = apps.filter((a) => matches(`${a.name} ${a.desc}`, query));
@@ -46,6 +49,7 @@ export function Apps() {
     if (!next) return;
     setInstalled(next);
     setPicked(new Set());
+    loadUpdates();
   };
   const name = (id: string) => apps.find((a) => a.id === id)?.name ?? id;
 
@@ -60,6 +64,12 @@ export function Apps() {
         <EmptyState icon={Package} title={t("home.checking")} busy />
       ) : (
         <>
+          {updates.length > 0 && (
+            <section className="panel row" role="status">
+              <span className="grow">{t("apps.updates", { count: updates.length })}</span>
+              <button className="btn" disabled={busy} onClick={() => void run("update", updates.map((u) => u.id))}>{t("apps.updateAll")}</button>
+            </section>
+          )}
           <div className="panel flush">
             <div className="row" style={{ padding: "calc(var(--s) * 3) calc(var(--s) * 5)" }}>
               <input className="input grow" placeholder={t("apps.search")} aria-label={t("apps.search")} value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -76,16 +86,20 @@ export function Apps() {
                       {t(on < g.items.length ? "wizard.selectAll" : "wizard.selectNone")}
                     </button>
                   </div>
-                  {g.items.map((x) => (
+                  {g.items.map((x) => {
+                    const u = updates.find((u) => u.id === x.id);
+                    return (
                     <label key={x.id} className="tweak" style={{ display: "flex", gap: "calc(var(--s) * 3)", padding: "calc(var(--s) * 3) calc(var(--s) * 5)", cursor: "pointer" }}>
                       <input type="checkbox" className="check" checked={picked.has(x.id)} onChange={(e) => toggle([x.id], e.target.checked)} />
                       <div className="grow">
                         <span className="tweak-title">{x.name}</span>
                         <div className="tweak-desc">{x.desc}</div>
                       </div>
+                      {u && <span className="chip" style={{ color: "var(--c-accent)" }}>{t("apps.updateTo", { from: u.from, to: u.to })}</span>}
                       {installed.includes(x.id) && <span className="chip">{t("apps.installed")}</span>}
                     </label>
-                  ))}
+                    );
+                  })}
                 </div>
               );
             })}

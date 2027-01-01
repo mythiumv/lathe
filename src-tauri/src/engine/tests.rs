@@ -420,3 +420,44 @@ fn record_of_another_action_kind_falls_back_to_defaults() {
     revert(&ops, &t, Some(&[Prev::Cmd { captured: None }])).unwrap();
     assert_eq!(ops.reg_get(P, "V").unwrap(), None);
 }
+
+#[test]
+fn driver_settings_go_back_to_what_they_were() {
+    use crate::driver::{Setting, Vendor::*};
+    let ops = MockOps::new();
+    let put = |v, s: &str, value, custom| {
+        let mut d = ops.driver.lock().unwrap();
+        d.insert((v, s.to_string()), Setting { value, custom });
+    };
+    put(Nvidia, "own", Some(5), false);
+    put(Nvidia, "changed", Some(3), true);
+    put(Amd, "antiLag", Some(0), true);
+    let before = ops.driver.lock().unwrap().clone();
+    let d = |vendor, setting: &str, default| Action::Driver {
+        vendor,
+        setting: setting.into(),
+        value: 1,
+        default,
+    };
+    let t = tweak(vec![
+        d(Nvidia, "own", None),
+        d(Nvidia, "changed", None),
+        d(Amd, "antiLag", Some(0)),
+        d(Amd, "missing", Some(0)),
+    ]);
+    assert_eq!(detect(&ops, &t, false), TweakState::NotApplied);
+    let prev = apply(&ops, &t).unwrap();
+    assert_eq!(detect(&ops, &t, true), TweakState::Applied);
+    revert(&ops, &t, Some(&prev)).unwrap();
+    let after = ops.driver.lock().unwrap().clone();
+    let own = (Nvidia, "own".to_string());
+    // Reset, not set to a copy of the driver's value.
+    assert_eq!(after[&own].value, None);
+    assert!(before
+        .iter()
+        .all(|(k, v)| *k == own || after.get(k) == Some(v)));
+
+    let gone = tweak(vec![d(Amd, "missing", Some(0))]);
+    assert_eq!(detect(&ops, &gone, false), TweakState::Unavailable);
+    revert(&ops, &t, None).unwrap();
+}

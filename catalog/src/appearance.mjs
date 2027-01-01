@@ -8,7 +8,7 @@ const o = (extra) => ({ recommended: false, ...extra });
 export default [
   t("look.dark_apps", "Dark mode for apps", "Apps that follow the Windows theme use dark mode.", o({}), [dword(PERS, "AppsUseLightTheme", 0, 1)]),
   t("look.dark_system", "Dark mode for Windows", "The taskbar, Start and other system surfaces use dark mode.", o({ reboot: "explorer" }), [dword(PERS, "SystemUsesLightTheme", 0, 1)]),
-  t("look.transparency_off", "Turn off transparency effects", "Makes the taskbar, Start and windows opaque. Slightly reduces GPU work.", o({ goals: ["gaming", "ultra"] }), [dword(PERS, "EnableTransparency", 0, 1)]),
+  t("look.transparency_off", "Turn off transparency effects", "Makes the taskbar, Start and windows opaque. Slightly reduces GPU work.", o({ goals: ["gaming", "ultra", "competitive", "battery"] }), [dword(PERS, "EnableTransparency", 0, 1)]),
   t("look.accent_title_bars", "Accent colour on title bars and borders", "Uses your accent colour for window title bars and borders.", o({}), [dword("HKCU\\Software\\Microsoft\\Windows\\DWM", "ColorPrevalence", 1, 0)]),
   t("look.accent_taskbar", "Accent colour on Start and taskbar", "Uses your accent colour for Start and the taskbar. Requires dark mode for Windows.", o({}), [dword(PERS, "ColorPrevalence", 1, 0)]),
   t("look.auto_accent", "Pick accent colour from the wallpaper", "Windows picks an accent colour that matches your background automatically.", o({}), [sz("HKCU\\Control Panel\\Desktop", "AutoColorization", "1", "0")]),

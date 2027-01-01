@@ -21,6 +21,8 @@ function describe(a: Action, t: Tr): string[] {
       return [t("action.task", { path: a.path })];
     case "appx":
       return [t("action.appx", { package: a.package })];
+    case "driver":
+      return [t("action.driver", { vendor: a.vendor === "amd" ? "AMD" : "NVIDIA", setting: a.setting, value: a.value })];
     case "cmd":
       return [t("action.cmd", { cmd: a.apply }), t("action.cmdRevert", { cmd: a.revert })];
   }

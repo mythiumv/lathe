@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Activity, AlertTriangle, ArrowRight, RotateCcw, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Package, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
+import { Gamepad2, Activity, AlertTriangle, ArrowRight, RotateCcw, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Package, RefreshCw, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -8,8 +8,9 @@ import { api } from "../lib/api";
 import { CATEGORIES, DIAL_COLORS } from "../lib/categories";
 import { bytes, when } from "../lib/format";
 import { itemName } from "../lib/apps";
-import { findReset } from "../lib/guard";
-import { navigate, useApp, type PageName } from "../lib/store";
+import { Dialog } from "../components/ui";
+import { findReset, updatePlan } from "../lib/guard";
+import { navigate, saveSettings, useApp, type PageName } from "../lib/store";
 import type { LogEntry } from "../lib/types";
 import { useMotion } from "../theme/motion";
 
@@ -91,6 +92,7 @@ const TOOLS: { name: PageName; icon: typeof Trash2; key: string; hint: string }[
   { name: "monitor", icon: Activity, key: "nav.monitor", hint: "home.tool.monitor" },
   { name: "benchmark", icon: Timer, key: "nav.benchmark", hint: "home.tool.benchmark" },
   { name: "apps", icon: Package, key: "nav.apps", hint: "home.tool.apps" },
+  { name: "games", icon: Gamepad2, key: "nav.games", hint: "home.tool.games" },
 ];
 
 export function Home() {
@@ -110,7 +112,10 @@ export function Home() {
     void api.changeLog().then((c) => setRecorded(Object.keys(c)), () => setRecorded([]));
   }, [applied]);
   // Lathe applied these and still has their previous values, but they read as not applied: something reset them.
-  const reset = ready ? findReset(recorded, states, tweaks) : [];
+  const report = useApp((s) => s.settings.updateReport);
+  const [showReport, setShowReport] = useState(false);
+  const since = updatePlan(ready ? report : null, states, tweaks);
+  const reset = ready ? findReset(recorded, states, tweaks).filter((id) => !since.open.some((c) => c.id === id)) : [];
   const hw = info.hardware;
   const specs = [
     { icon: MonitorIcon, text: `${hw.osName} ${hw.displayVersion}`, title: t("hw.build", { name: hw.osName, version: hw.displayVersion, build: hw.build, ubr: hw.ubr }) },
@@ -138,6 +143,36 @@ export function Home() {
           <AlertTriangle size={18} /> {t("home.notAdmin")}
         </div>
       )}
+      {report && since.open.length > 0 && (
+        <section className="panel feature" role="status">
+          <span className="empty-icon" style={{ color: "var(--c-warning)" }}><RefreshCw size={20} /></span>
+          <div className="grow">
+            <h2>{t("update.title", { count: since.open.length })}</h2>
+            <p className="muted" style={{ marginTop: 6 }}>{t("update.body", { from: report.from, to: report.to })}</p>
+          </div>
+          <button className="btn ghost" onClick={() => void saveSettings({ updateReport: null })}>{t("update.dismiss")}</button>
+          <button className="btn primary" onClick={() => setShowReport(true)}>{t("update.show")}</button>
+        </section>
+      )}
+      <Dialog
+        open={showReport}
+        onClose={() => setShowReport(false)}
+        title={t("update.title", { count: since.open.length })}
+        footer={<>
+          <button className="btn ghost" onClick={() => setShowReport(false)}>{t("common.cancel")}</button>
+          <button className="btn primary" disabled={busy || since.apply.length + since.revert.length === 0} onClick={() => { setShowReport(false); void runBatch(since.apply, since.revert); }}>{t("update.putBack", { count: since.apply.length + since.revert.length })}</button>
+        </>}
+      >
+        <ul className="recent-list">
+          {since.open.map((c) => (
+            <li key={c.id}>
+              <span className="grow">{itemName(c.id)}</span>
+              <span className="faint">{t(c.was ? "update.wasOn" : "update.wasOff")}</span>
+            </li>
+          ))}
+        </ul>
+        {since.open.length > since.apply.length + since.revert.length && <p className="muted" style={{ marginTop: 12 }}>{t("update.danger")}</p>}
+      </Dialog>
       {reset.length > 0 && (
         <section className="panel feature" role="status">
           <span className="empty-icon" style={{ color: "var(--c-warning)" }}><RotateCcw size={20} /></span>

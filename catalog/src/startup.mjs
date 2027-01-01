@@ -24,7 +24,7 @@ export default [
   t("startup.no_lock_screen", "Skip the lock screen", "Goes straight to the sign-in screen. Honoured on Enterprise and Education editions only.",
     { risk: "moderate", recommended: false }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization", "NoLockScreen", 1)]),
   t("startup.no_auto_restart", "Don't restart for updates while signed in", "Windows Update waits for you to restart instead of restarting automatically while you are signed in.",
-    { goals: ["work", "gaming", "balanced"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "NoAutoRebootWithLoggedOnUsers", 1)]),
+    { goals: ["work", "gaming", "balanced", "competitive", "streaming"] }, [dword("HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "NoAutoRebootWithLoggedOnUsers", 1)]),
   t("startup.no_arso", "Don't use sign-in info to finish updates", "Windows no longer signs you in automatically after an update restart to finish setup.",
     { goals: ["privacy"] }, [dword(SYS, "DisableAutomaticRestartSignOn", 1)]),
   t("startup.chkdsk_timeout", "Shorter disk check countdown", "Reduces the countdown before a scheduled disk check starts from 8 to 3 seconds.",

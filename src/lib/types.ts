@@ -12,6 +12,7 @@ export type Action =
   | { type: "service"; name: string; start: string; default: string | null }
   | { type: "task"; path: string; enabled: boolean }
   | { type: "appx"; package: string }
+  | { type: "driver"; vendor: "nvidia" | "amd"; setting: string; value: number; default: number | null }
   | { type: "cmd"; apply: string; revert: string; detect: string | null };
 
 export interface Tweak {
@@ -31,6 +32,8 @@ export interface Tweak {
   actions: Action[];
   osOk: boolean;
   hwOk: boolean;
+  /** Can be switched while a linked game starts. */
+  live: boolean;
 }
 
 export interface Change {
@@ -52,6 +55,38 @@ export interface AppEntry {
   name: string;
   category: string;
   desc: string;
+}
+
+export interface SiegeReport {
+  ts: string;
+  avg: number;
+  min: number;
+  max: number;
+  cpuMs: number;
+  gpuMs: number;
+  settings: Record<string, string>;
+}
+
+export interface Siege {
+  values: Record<string, string>;
+  running: boolean;
+  /** How many settings undo would put back. */
+  undo: number;
+  reports: SiegeReport[];
+}
+
+export interface AppUpdate {
+  id: string;
+  from: string;
+  to: string;
+}
+
+/** Tweaks whose state differs since Windows was updated. */
+export interface UpdateReport {
+  from: string;
+  to: string;
+  /** `was`: the tweak was on before the update. */
+  changes: { id: string; was: boolean }[];
 }
 
 export interface BatchResult {

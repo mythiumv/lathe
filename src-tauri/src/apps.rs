@@ -33,6 +33,40 @@ pub fn installed_ids(export_json: &str, known: &[AppEntry]) -> Result<Vec<String
         .collect())
 }
 
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Update {
+    pub id: String,
+    pub from: String,
+    pub to: String,
+}
+
+/// Known apps in the table `winget upgrade` prints. The headers are translated
+/// and the names hold spaces, so a row is read from its ID: installed version,
+/// available version, source.
+pub fn updates(table: &str, known: &[AppEntry]) -> Vec<Update> {
+    table
+        .lines()
+        .filter_map(|line| {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let (at, app) = words.iter().enumerate().find_map(|(i, w)| {
+                let app = known.iter().find(|a| a.id.eq_ignore_ascii_case(w))?;
+                Some((i, app))
+            })?;
+            let mut rest = &words[at + 1..];
+            if rest.last() == Some(&"winget") {
+                rest = &rest[..rest.len() - 1];
+            }
+            // The installed version can be two words, such as "< 1.2".
+            let (to, from) = rest.split_last().filter(|(_, f)| !f.is_empty())?;
+            Some(Update {
+                id: app.id.clone(),
+                from: from.join(" "),
+                to: to.to_string(),
+            })
+        })
+        .collect()
+}
+
 pub fn winget_args(action: &str, id: &str) -> Result<Vec<String>, String> {
     let (verb, agreements) = match action {
         "install" => ("install", true),
@@ -69,16 +103,17 @@ pub(crate) fn validate(ids: &[String], known: &[AppEntry]) -> Result<(), String>
     }
 }
 
-/// Runs `cmd` with output discarded (no pipe to fill); kills it and returns
+/// Runs `cmd` with its output sent to `out`, never a pipe that could fill; kills it and returns
 /// `ErrorKind::TimedOut` once `limit` passes.
 pub(crate) fn run_with_deadline(
     cmd: &mut std::process::Command,
     limit: std::time::Duration,
+    out: std::process::Stdio,
 ) -> std::io::Result<i32> {
     use std::process::Stdio;
     let mut child = cmd
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
+        .stdout(out)
         .stderr(Stdio::null())
         .spawn()?;
     let start = std::time::Instant::now();
@@ -98,6 +133,7 @@ pub(crate) fn run_with_deadline(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Stdio;
 
     fn entry(id: &str) -> AppEntry {
         AppEntry {
@@ -106,6 +142,37 @@ mod tests {
             category: "browsers".into(),
             desc: String::new(),
         }
+    }
+
+    #[test]
+    fn reads_the_upgrade_table() {
+        let known = [
+            "7zip.7zip",
+            "Git.Git",
+            "OBSProject.OBSStudio",
+            "Valve.Steam",
+        ]
+        .map(entry);
+        let up = |id: &str, from: &str, to: &str| Update {
+            id: id.into(),
+            from: from.into(),
+            to: to.into(),
+        };
+        let table = "\r   - \r\
+Name                      ID                   Version    Verf\u{fc}gbar Quelle\r\n\
+-------------------------------------------------------------------\r\n\
+7-Zip 26.06 (x64 edition) 7zip.7zip            26.06.00.0 26.07     winget\r\n\
+OBS Studio                OBSProject.OBSStudio < 33.0.3   33.1.0\r\n\
+Deno                      DenoLand.Deno        2.9.9      2.9.10    winget\r\n\
+Git                       Git.Git              2.50\r\n\
+4 Aktualisierungen verf\u{fc}gbar.\r\n";
+        assert_eq!(
+            updates(table, &known),
+            [
+                up("7zip.7zip", "26.06.00.0", "26.07"),
+                up("OBSProject.OBSStudio", "< 33.0.3", "33.1.0")
+            ]
+        );
     }
 
     #[test]
@@ -189,12 +256,13 @@ mod tests {
         let mut ok = Command::new("cmd");
         ok.args(["/C", "exit 3"]);
         assert_eq!(
-            run_with_deadline(&mut ok, Duration::from_secs(10)).unwrap(),
+            run_with_deadline(&mut ok, Duration::from_secs(10), Stdio::null()).unwrap(),
             3
         );
         let mut slow = Command::new("ping");
         slow.args(["-n", "10", "127.0.0.1"]);
-        let e = run_with_deadline(&mut slow, Duration::from_millis(200)).unwrap_err();
+        let e =
+            run_with_deadline(&mut slow, Duration::from_millis(200), Stdio::null()).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::TimedOut);
     }
 }

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Gamepad2, Briefcase, Lock, RotateCcw, Scale, Zap } from "lucide-react";
+import { BatteryCharging, Check, Crosshair, Gamepad2, Briefcase, Lock, Radio, RotateCcw, Scale, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -14,12 +14,15 @@ import { restartExplorer, runBatch, strongestReboot } from "../lib/actions";
 import { defaultPlan, ultraRecord } from "../lib/ultra";
 import type { Change, Tweak } from "../lib/types";
 
-type Goal = "gaming" | "work" | "privacy" | "balanced" | "ultra";
+type Goal = "gaming" | "work" | "privacy" | "balanced" | "competitive" | "streaming" | "battery" | "ultra";
 const GOALS: { id: Goal; icon: typeof Lock }[] = [
   { id: "balanced", icon: Scale },
   { id: "gaming", icon: Gamepad2 },
+  { id: "competitive", icon: Crosshair },
+  { id: "streaming", icon: Radio },
   { id: "work", icon: Briefcase },
   { id: "privacy", icon: Lock },
+  { id: "battery", icon: BatteryCharging },
   { id: "ultra", icon: Zap },
 ];
 
@@ -149,7 +152,7 @@ export function Wizard() {
           {step === 1 && (
             <>
               <div className="grid goals" role="radiogroup" aria-label={t("wizard.step.goal")}>
-                {GOALS.map((g) => (
+                {GOALS.filter((g) => g.id !== "battery" || hw.laptop).map((g) => (
                   <button key={g.id} role="radio" aria-checked={goal === g.id} aria-pressed={goal === g.id} className="panel goal" onClick={() => setGoal(g.id)}>
                     <g.icon size={22} color="var(--c-accent)" />
                     <h3>{t(`wizard.goal.${g.id}`)}</h3>

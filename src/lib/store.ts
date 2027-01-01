@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { api } from "./api";
 import type { UltraRecord } from "./ultra";
-import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo } from "./types";
+import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo, UpdateReport } from "./types";
 import type { Theme } from "../theme/types";
 import type { AnimationSetting } from "../theme/motion";
 
 export type PageName =
   | "home" | "category" | "danger" | "wizard" | "cleanup" | "startup" | "monitor"
-  | "benchmark" | "themes" | "settings" | "activity" | "network" | "apps";
+  | "benchmark" | "themes" | "settings" | "activity" | "network" | "apps" | "games";
 
 export interface Page {
   name: PageName;
@@ -40,6 +40,10 @@ export interface Settings {
   /** Named sets of tweak IDs the user can switch between. */
   profiles: Profile[];
   activeProfile: string | null;
+  /** Set by the backend while a linked game runs. */
+  gameSession: { game: string; profile: string } | null;
+  /** Set by the backend after a Windows update; null once dismissed. */
+  updateReport: UpdateReport | null;
   /** Set while Ultra Performance is on. */
   ultra: UltraRecord | null;
 }
@@ -50,6 +54,8 @@ export interface Profile {
   ids: string[];
   /** Curated app IDs installed when the profile was saved. */
   apps?: string[];
+  /** File names of the games that turn the profile on, such as `game.exe`. */
+  games?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -75,6 +81,8 @@ export const DEFAULT_SETTINGS: Settings = {
   guard: { enabled: false, mode: "ask" },
   profiles: [],
   activeProfile: null,
+  gameSession: null,
+  updateReport: null,
   ultra: null,
 };
 
@@ -177,11 +185,20 @@ export async function refreshStates() {
   setState({ states, statesReady: true });
 }
 
+/** Pick up what Windows, a game session or the tray changed. */
+async function reload() {
+  await refreshStates();
+  const raw = await api.getSettings();
+  setState((s) => ({ settings: { ...s.settings, ...(raw as Partial<Settings>) } }));
+}
+
 export async function load() {
   try {
     const [info, tweaks, apps, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.listApps(), api.getSettings()]);
     setState({ info, tweaks, apps, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
-    await refreshStates();
+    // The first look at the states also finds out whether Windows was updated.
+    await reload();
+    api.onChanged(() => void reload().catch((e) => toast(String(e), "error")));
   } catch (e) {
     setState({ error: String(e), ready: true });
   }

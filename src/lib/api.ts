@@ -1,7 +1,8 @@
 // Typed wrappers around Tauri commands. In a plain browser (vite dev without
 // Tauri) a mock backend is used so the UI can be developed and screenshot.
 import { Channel, invoke as tauriInvoke } from "@tauri-apps/api/core";
-import type { AppEntry, AppInfo, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState, UpdateInfo } from "./types";
+import { listen } from "@tauri-apps/api/event";
+import type { AppEntry, AppInfo, AppUpdate, Siege, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState, UpdateInfo } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -50,10 +51,18 @@ export const api = {
   benchDelete: (ts: string) => call<void>("bench_delete", { ts }),
   listApps: () => call<AppEntry[]>("list_apps"),
   appsInstalled: () => call<string[]>("apps_installed"),
+  appsUpdates: () => call<AppUpdate[]>("apps_updates"),
+  siegeRead: () => call<Siege | null>("siege_read"),
+  siegeApply: (changes: Record<string, string>) => call<void>("siege_apply", { changes }),
+  siegeUndo: () => call<void>("siege_undo"),
+  siegeLaunch: () => call<void>("siege_launch"),
   appsRun: (action: "install" | "update" | "uninstall", ids: string[], onProgress: (p: Progress) => void) =>
     call<BatchResult>("apps_run", { action, ids, onProgress: channel(onProgress) }),
   guardCheck: () => call<GuardReport>("guard_check"),
   guardSet: (enabled: boolean, mode: "auto" | "ask") => call<void>("guard_set", { enabled, mode }),
+  gamesSync: () => call<void>("games_sync"),
+  /** Runs when a game session or the tray changed tweaks or settings. */
+  onChanged: (f: () => void) => { if (inTauri) void listen("changed", f); },
   scheduleSet: (enabled: boolean, frequency: string, time: string) => call<void>("schedule_set", { enabled, frequency, time }),
   setBackdrop: (kind: string, dark: boolean) => call<void>("set_backdrop", { kind, dark }),
   readTextFile: (path: string) => call<string>("read_text_file", { path }),

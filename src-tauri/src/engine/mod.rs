@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod tests;
 
+use crate::driver::{Setting, Vendor};
 use crate::sys::{ancestors, RegValue, StartType, SysError, SystemOps};
 use serde::{Deserialize, Serialize};
 
@@ -70,6 +71,13 @@ pub enum Action {
     },
     Appx {
         package: String,
+    },
+    /// A graphics driver setting. `default` is null when the driver can reset it.
+    Driver {
+        vendor: Vendor,
+        setting: String,
+        value: u32,
+        default: Option<u32>,
     },
     /// A PowerShell command pair. `detect` prints True/1 when applied.
     /// `capture` runs before apply; its output replaces `{prev}` in `revert`
@@ -183,6 +191,11 @@ pub enum Prev {
     Appx {
         installed: bool,
     },
+    Driver {
+        present: bool,
+        /// None when the driver used its own value.
+        value: Option<u32>,
+    },
     Cmd {
         #[serde(default)]
         captured: Option<String>,
@@ -226,6 +239,14 @@ fn detect_action(ops: &dyn SystemOps, a: &Action, recorded: bool) -> Result<Opti
                 None
             }
         }
+        Action::Driver {
+            vendor,
+            setting,
+            value,
+            ..
+        } => ops
+            .driver_get(*vendor, setting)?
+            .map(|s| s.value == Some(*value)),
         Action::Cmd { detect, .. } => match detect {
             Some(script) => Some(truthy(&ops.run(script)?)),
             None => None,
@@ -296,6 +317,15 @@ fn capture(ops: &dyn SystemOps, a: &Action) -> Result<Prev> {
         Action::Appx { package } => Prev::Appx {
             installed: ops.appx_installed(package)?,
         },
+        Action::Driver {
+            vendor, setting, ..
+        } => {
+            let s = ops.driver_get(*vendor, setting)?;
+            Prev::Driver {
+                present: s.is_some(),
+                value: s.filter(|s| s.custom).and_then(|s| s.value),
+            }
+        }
         Action::Cmd { capture, .. } => Prev::Cmd {
             captured: match capture {
                 Some(script) => Some(ops.run(script)?).filter(|v| safe_token(v)),
@@ -332,6 +362,15 @@ fn execute(ops: &dyn SystemOps, a: &Action, prev: &Prev) -> Result<()> {
             Prev::Appx { installed: true } => ops.appx_remove(package),
             _ => Ok(()),
         },
+        Action::Driver {
+            vendor,
+            setting,
+            value,
+            ..
+        } => match prev {
+            Prev::Driver { present: false, .. } => Ok(()),
+            _ => ops.driver_set(*vendor, setting, Some(*value)),
+        },
         Action::Cmd { apply, .. } => ops.run(apply).map(|_| ()),
     }
 }
@@ -345,6 +384,7 @@ fn same_kind(a: &Action, prev: &Prev) -> bool {
             | (Action::Service { .. }, Prev::Service { .. })
             | (Action::Task { .. }, Prev::Task { .. })
             | (Action::Appx { .. }, Prev::Appx { .. })
+            | (Action::Driver { .. }, Prev::Driver { .. })
             | (Action::Cmd { .. }, Prev::Cmd { .. })
     )
 }
@@ -378,6 +418,15 @@ fn undo(ops: &dyn SystemOps, a: &Action, prev: &Prev) -> Result<()> {
             ops.task_set_enabled(path, *e)
         }
         (Action::Appx { package }, Prev::Appx { installed: true }) => ops.appx_restore(package),
+        (
+            Action::Driver {
+                vendor, setting, ..
+            },
+            Prev::Driver {
+                present: true,
+                value,
+            },
+        ) => ops.driver_set(*vendor, setting, *value),
         (
             Action::Cmd {
                 revert, default, ..
@@ -425,6 +474,15 @@ fn undo_default(ops: &dyn SystemOps, a: &Action) -> Result<()> {
         Action::Appx { package } => match ops.appx_installed(package)? {
             true => Ok(()),
             false => ops.appx_restore(package),
+        },
+        Action::Driver {
+            vendor,
+            setting,
+            default,
+            ..
+        } => match ops.driver_get(*vendor, setting)? {
+            Some(_) => ops.driver_set(*vendor, setting, *default),
+            None => Ok(()),
         },
         Action::Cmd {
             revert, default, ..
@@ -525,6 +583,20 @@ pub fn plan(ops: &dyn SystemOps, t: &Tweak) -> Vec<Change> {
                 }
                 .into(),
                 to: "Removed for current user".into(),
+            },
+            Action::Driver {
+                vendor,
+                setting,
+                value,
+                ..
+            } => Change {
+                target: format!("{vendor:?} driver: {setting}"),
+                from: match ops.driver_get(*vendor, setting).ok().flatten() {
+                    Some(Setting { value: Some(v), .. }) => v.to_string(),
+                    Some(_) => "(driver default)".into(),
+                    None => "(not available)".into(),
+                },
+                to: value.to_string(),
             },
             Action::Cmd { apply, .. } => Change {
                 target: "PowerShell".into(),
