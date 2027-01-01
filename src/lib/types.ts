@@ -57,6 +57,24 @@ export interface AppEntry {
   desc: string;
 }
 
+export interface SiegeReport {
+  ts: string;
+  avg: number;
+  min: number;
+  max: number;
+  cpuMs: number;
+  gpuMs: number;
+  settings: Record<string, string>;
+}
+
+export interface Siege {
+  values: Record<string, string>;
+  running: boolean;
+  /** How many settings undo would put back. */
+  undo: number;
+  reports: SiegeReport[];
+}
+
 export interface AppUpdate {
   id: string;
   from: string;

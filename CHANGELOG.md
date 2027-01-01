@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+- Game settings page, with Rainbow Six Siege as the first game. It suggests settings for your PC and goal, changes the ones you pick and can undo them.
+- The page lists the results of Siege's own benchmark, with the change from the run before and the settings that differ. When the processor is the limit, it says that lower graphics settings will not help much.
+
 ## 0.5.0
 
 ### Added

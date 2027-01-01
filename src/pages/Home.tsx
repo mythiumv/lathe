@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Activity, AlertTriangle, ArrowRight, RotateCcw, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Package, RefreshCw, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
+import { Gamepad2, Activity, AlertTriangle, ArrowRight, RotateCcw, Cpu, HardDrive, MemoryStick, Monitor as MonitorIcon, Package, RefreshCw, Rocket, ShieldCheck, Sparkles, Timer, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "../App";
@@ -92,6 +92,7 @@ const TOOLS: { name: PageName; icon: typeof Trash2; key: string; hint: string }[
   { name: "monitor", icon: Activity, key: "nav.monitor", hint: "home.tool.monitor" },
   { name: "benchmark", icon: Timer, key: "nav.benchmark", hint: "home.tool.benchmark" },
   { name: "apps", icon: Package, key: "nav.apps", hint: "home.tool.apps" },
+  { name: "games", icon: Gamepad2, key: "nav.games", hint: "home.tool.games" },
 ];
 
 export function Home() {

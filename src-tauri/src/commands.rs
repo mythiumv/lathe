@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{apps, bench, changes, cleanup, cli, games, net, profiles, startup};
+use crate::{apps, bench, changes, cleanup, cli, games, net, profiles, siege, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -950,4 +950,130 @@ pub async fn apps_run(
         Ok(res)
     })
     .await?
+}
+
+#[derive(Serialize)]
+pub struct Siege {
+    values: std::collections::BTreeMap<String, String>,
+    running: bool,
+    undo: usize,
+    reports: Vec<siege::Report>,
+}
+
+fn documents(handle: &AppHandle) -> R<std::path::PathBuf> {
+    handle.path().document_dir().map_err(|e| e.to_string())
+}
+
+fn siege_record(store: &Store) -> siege::Undo {
+    let record = store.settings()["siege"].clone();
+    serde_json::from_value(record).unwrap_or_default()
+}
+
+/// Siege's settings and benchmark reports; None when it was never played here.
+#[tauri::command]
+pub async fn siege_read(handle: AppHandle, app: State<'_, App>) -> R<Option<Siege>> {
+    let store = app.store.clone();
+    let docs = documents(&handle)?;
+    blocking(move || {
+        let Some(path) = siege::find(&docs) else {
+            return Ok(None);
+        };
+        let values = siege::read(&std::fs::read_to_string(&path).map_err(|e| e.to_string())?);
+        let undo = siege_record(&store);
+        Ok(Some(Siege {
+            undo: if undo.path == path {
+                siege::back(&undo, &values).len()
+            } else {
+                0
+            },
+            values,
+            running: siege::is_running(&games::running()),
+            reports: siege::reports(&docs),
+        }))
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn siege_apply(
+    handle: AppHandle,
+    app: State<'_, App>,
+    changes: std::collections::BTreeMap<String, String>,
+) -> R<()> {
+    siege_write(handle, app, Some(changes)).await
+}
+
+/// Put back what `siege_apply` changed.
+#[tauri::command]
+pub async fn siege_undo(handle: AppHandle, app: State<'_, App>) -> R<()> {
+    siege_write(handle, app, None).await
+}
+
+async fn siege_write(
+    handle: AppHandle,
+    app: State<'_, App>,
+    changes: Option<std::collections::BTreeMap<String, String>>,
+) -> R<()> {
+    let _guard = app.busy.lock().await;
+    let store = app.store.clone();
+    let docs = documents(&handle)?;
+    blocking(move || {
+        if siege::is_running(&games::running()) {
+            return Err("Close Siege first. It overwrites its settings when it exits.".to_string());
+        }
+        let path = siege::find(&docs).ok_or("Siege's settings file was not found")?;
+        let err = |e: std::io::Error| e.to_string();
+        let text = std::fs::read_to_string(&path).map_err(err)?;
+        let now = siege::read(&text);
+        let mut undo = siege_record(&store);
+        let (set, kind) = match changes {
+            Some(c) => {
+                siege::remember(&mut undo, &path, &now, &c);
+                (c, "apply")
+            }
+            None if undo.path == path => {
+                let c = siege::back(&undo, &now);
+                undo = Default::default();
+                (c, "revert")
+            }
+            None => return Err("There is nothing to undo for this account".to_string()),
+        };
+        let new = siege::write(&text, &set)?;
+        if kind == "apply" {
+            std::fs::write(store.dir.join("siege-backup.ini"), &text).map_err(err)?;
+            // Saved first, so a crash cannot leave changes without a way back.
+            store.patch_settings(json!({ "siege": undo }));
+        }
+        crate::store::write_atomic(&path, &new).map_err(err)?;
+        if kind == "revert" {
+            store.patch_settings(json!({ "siege": undo }));
+        }
+        let list: Vec<String> = set.iter().map(|(k, v)| format!("{k}={v}")).collect();
+        store.log(
+            "game",
+            "Rainbow Six Siege",
+            &format!("{kind}: {}", list.join(", ")),
+        );
+        Ok(())
+    })
+    .await?
+}
+
+/// Starts Siege through Explorer, so that it does not inherit Lathe's rights.
+#[tauri::command]
+pub fn siege_launch(app: State<'_, App>) -> R<()> {
+    let steam = app
+        .ops
+        .reg_get("HKCU\\Software\\Valve\\Steam\\Apps\\359550", "Installed")
+        .is_ok_and(|v| v == Some(crate::sys::RegValue::Dword(1)));
+    let url = if steam {
+        "steam://rungameid/359550"
+    } else {
+        "uplay://launch/635/0"
+    };
+    std::process::Command::new("explorer.exe")
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }

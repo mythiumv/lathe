@@ -15,6 +15,7 @@ pub mod hardware;
 pub mod monitor;
 pub mod net;
 pub mod profiles;
+pub mod siege;
 pub mod startup;
 pub mod store;
 pub mod sys;
@@ -244,6 +245,10 @@ pub fn run() {
             commands::list_apps,
             commands::apps_installed,
             commands::apps_updates,
+            commands::siege_read,
+            commands::siege_apply,
+            commands::siege_undo,
+            commands::siege_launch,
             commands::apps_run,
             commands::revert_tweaks,
             commands::change_log,

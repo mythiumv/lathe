@@ -96,7 +96,7 @@ fn read_kept<T: for<'de> Deserialize<'de> + Default>(
 
 /// Write to a temporary file, flush it to disk, then rename over the target.
 /// Without the flush, a power loss right after the rename can leave an empty file.
-fn write_atomic(p: &Path, data: &str) -> std::io::Result<()> {
+pub fn write_atomic(p: &Path, data: &str) -> std::io::Result<()> {
     let tmp = p.with_extension("tmp");
     let mut f = fs::File::create(&tmp)?;
     f.write_all(data.as_bytes())?;

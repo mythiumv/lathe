@@ -2,7 +2,7 @@
 // Tauri) a mock backend is used so the UI can be developed and screenshot.
 import { Channel, invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppEntry, AppInfo, AppUpdate, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState, UpdateInfo } from "./types";
+import type { AppEntry, AppInfo, AppUpdate, Siege, BatchResult, Benchmark, Change, GuardReport, LogEntry, NetEntry, Progress, Sample, ScanResult, StartupEntry, Tweak, TweakState, UpdateInfo } from "./types";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -52,6 +52,10 @@ export const api = {
   listApps: () => call<AppEntry[]>("list_apps"),
   appsInstalled: () => call<string[]>("apps_installed"),
   appsUpdates: () => call<AppUpdate[]>("apps_updates"),
+  siegeRead: () => call<Siege | null>("siege_read"),
+  siegeApply: (changes: Record<string, string>) => call<void>("siege_apply", { changes }),
+  siegeUndo: () => call<void>("siege_undo"),
+  siegeLaunch: () => call<void>("siege_launch"),
   appsRun: (action: "install" | "update" | "uninstall", ids: string[], onProgress: (p: Progress) => void) =>
     call<BatchResult>("apps_run", { action, ids, onProgress: channel(onProgress) }),
   guardCheck: () => call<GuardReport>("guard_check"),

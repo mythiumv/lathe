@@ -11,6 +11,9 @@ const installedApps = new Set<string>(["Mozilla.Firefox", "Microsoft.VisualStudi
 let settings: Record<string, unknown> = { firstRunDone: true, updateReport: { from: "26100.2454", to: "26100.2605", changes: [{ id: "privacy.activity_history", was: true }, { id: "taskbar.hide_copilot", was: true }, { id: "gaming.game_mode", was: false }] } };
 const log: Record<string, unknown>[] = [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
 const record = (kind: string, target: string, batch: string) => log.unshift({ ts: new Date().toISOString(), kind, target, message: kind === "apply" ? "applied" : "reverted to recorded state", batch });
+const siege: Record<string, string> = { NVReflex: "1", VSync: "1", FPSLimit: "0", RefreshRate: "165", OverallQualityLevelName: "Custom", Lighting: "1", Shadow: "2", Reflection: "1", AO: "1", LensEffects: "1", DOF: "0" };
+let siegeUndo: Record<string, string> = {};
+const siegeRun = (ts: string, avg: number, VSync: string) => ({ ts, avg, min: avg * 0.7, max: avg * 1.3, cpuMs: 3.1, gpuMs: 4.4, settings: { VSync, "Shadow Quality": "Very High" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const hardware = {
@@ -40,6 +43,10 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
     case "list_apps": return apps;
     case "apps_installed": return [...installedApps];
+    case "siege_read": return { values: { ...siege }, running: false, undo: Object.keys(siegeUndo).length, reports: [siegeRun("2026-10-03T05:16:14", 228, "Off"), siegeRun("2026-10-03T05:02:40", 165, "On"), siegeRun("2026-10-01T19:20:05", 163, "On")] };
+    case "siege_apply": for (const k of Object.keys(a.changes)) siegeUndo[k] ??= siege[k]; Object.assign(siege, a.changes); return null;
+    case "siege_undo": Object.assign(siege, siegeUndo); siegeUndo = {}; return null;
+    case "siege_launch": return null;
     case "apps_updates": await sleep(800); return installedApps.has("Mozilla.Firefox") ? [{ id: "Mozilla.Firefox", from: "145.0", to: "146.0.1" }] : [];
     case "apps_run": {
       const b = new Date().toISOString();

@@ -21,6 +21,7 @@ This file lists what Lathe does not do, does only partly, or leaves out on purpo
 
 ## Monitor and benchmark
 
+- **Game settings supports only Rainbow Six Siege.** You start its benchmark yourself in the game's options; Lathe does not press keys in a game with anti-cheat. The FPS numbers are the ones Siege reports, without 1% lows. Graphics settings are only ever suggested at their lowest step, because the file does not say what the steps in between mean.
 - **AMD driver tweaks are experimental.** They use AMD's ADLX library and were checked against its published header, not on an AMD card. Smart Optimize does not select them. On a PC with two AMD graphics chips they apply to the discrete one.
 - **Driver tweaks change the global settings.** A setting chosen for one game in the NVIDIA or AMD software wins over them, and a running game picks them up after a restart. Game profiles do not switch them.
 - **AMD and Intel GPUs.** Usage and memory come from the Windows performance counters, temperature shows N/A. This was checked on an NVIDIA card only, not on AMD or Intel hardware. With several cards, Monitor shows the one with the most memory of its own.

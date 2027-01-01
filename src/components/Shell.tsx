@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import {
+import { Gamepad2,
   Activity, CircleAlert, CircleCheck, Gauge, Home, Info, LayoutGrid, Network, Package, Palette, Rocket, Search, Settings, ShieldAlert, Sparkles, Timer, Trash2, X,
 } from "lucide-react";
 
@@ -22,6 +22,7 @@ const TOOLS: { name: PageName; icon: typeof Home; key: string }[] = [
   { name: "monitor", icon: Activity, key: "nav.monitor" },
   { name: "benchmark", icon: Timer, key: "nav.benchmark" },
   { name: "apps", icon: Package, key: "nav.apps" },
+  { name: "games", icon: Gamepad2, key: "nav.games" },
 ];
 
 function NavItem({ page, icon: Icon, label, count, current, danger }: { page: Page; icon: typeof Home; label: string; count?: [number, number]; current: boolean; danger?: boolean }) {
@@ -302,7 +303,7 @@ export function CommandPalette() {
   const items = useMemo<Item[]>(() => {
     const pages: Item[] = [
       ["home", "nav.home"], ["wizard", "nav.wizard"], ["cleanup", "nav.cleanup"], ["startup", "nav.startup"], ["monitor", "nav.monitor"],
-      ["benchmark", "nav.benchmark"], ["danger", "nav.danger"], ["themes", "nav.themes"], ["settings", "nav.settings"], ["activity", "nav.activity"], ["network", "nav.network"], ["apps", "nav.apps"],
+      ["benchmark", "nav.benchmark"], ["danger", "nav.danger"], ["themes", "nav.themes"], ["settings", "nav.settings"], ["activity", "nav.activity"], ["network", "nav.network"], ["apps", "nav.apps"], ["games", "nav.games"],
     ].map(([n, k]) => ({ group: "pages", label: t(k), go: () => navigate({ name: n as PageName }) }));
     const cats: Item[] = CATEGORIES.map((c) => ({ group: "pages", label: t(`cat.${c.id}`), icon: c.icon, go: () => navigate({ name: "category", arg: c.id }) }));
     const settings: Item[] = ["settings.applyMode", "settings.dryRun", "settings.updates", "settings.maintenance", "settings.gallery", "settings.animations"].map((k) => ({
