@@ -280,6 +280,18 @@ impl Store {
         Ok(())
     }
 
+    pub fn read_snapshot<T: for<'de> Deserialize<'de>>(&self) -> Option<T> {
+        let text = fs::read_to_string(self.dir.join("snapshot.json")).ok()?;
+        serde_json::from_str(&text).ok()
+    }
+
+    pub fn write_snapshot(&self, s: &impl Serialize) -> std::io::Result<()> {
+        write_atomic(
+            &self.dir.join("snapshot.json"),
+            &serde_json::to_string(s).unwrap(),
+        )
+    }
+
     pub fn record(&self, id: &str) -> Option<Record> {
         self.state().applied.get(id).cloned()
     }

@@ -9,18 +9,19 @@ This file lists what Lathe does not do, does only partly, or leaves out on purpo
 - **Some policies only work on Pro, Enterprise or Education.** Group Policy values written to the registry are ignored by Home for several settings, mainly Windows Update deferral and some telemetry levels. Their descriptions say so, but Lathe cannot detect the effective policy result.
 - **Overlapping tweaks.** A few tweaks touch related settings (for example "Visual effects: best performance" and "Turn off animations"). Reverting one does not revert the other.
 - **Windows can undo tweaks.** Feature updates sometimes reset settings, re-enable services or reinstall apps. The state column always shows the live value, so a reset shows as "Not applied".
-- **Guard only checks tweaks Lathe applied and recorded.** Settings you changed by other means are not watched.
+- **Guard only checks tweaks Lathe applied and recorded.** Settings you changed by other means are not re-applied; after a Windows update, Home lists them.
+- **The list after a Windows update covers only Lathe's tweaks.** It compares on and off, so a tweak that was partly applied is left out. Settings you changed by hand between Lathe's last check and the update are listed too.
 - **Game profiles switch only part of a profile.** Tweaks that need a restart, a sign-out or an Explorer restart are not switched with a game, and neither are Danger Zone, Debloat, Cleanup, Security and Startup tweaks or PowerShell commands other than power plans.
 - **Some game settings are read at launch.** Lathe notices a game up to 5 seconds after it starts. If the game reads a setting before that, the change has no effect until the tweak is kept on all the time.
 - **Games are found by file name.** Two games with the same `.exe` name cannot be told apart.
 - **winget runs elevated.** Lathe runs elevated, so winget runs elevated too. A few installers that install per user (for example Spotify) refuse to run elevated; those apps fail with winget's exit code.
-- **App updates use `winget upgrade`.** Lathe does not list which apps have updates.
+- **App updates are read from the table `winget upgrade` prints.** It has no other output, so the list can come up empty if a winget version changes that table. Updating still works.
 - **Boot settings detection** (boot menu timeout, legacy boot menu, and DEP in the Danger Zone) reads `bcdedit` output. It matches only setting names, numbers and values such as `Legacy` and `AlwaysOff`, which bcdedit does not translate, but it is tested on English systems only. The boot logo tweak checks only that its value exists, because bcdedit translates Yes and No. Apply and revert work in every language.
 - **Taskbar Widgets button (`TaskbarDa`).** Windows 11 protects this value with the User Choice Protection Driver on recent builds. Lathe uses the supported Widgets policy instead of writing the protected value.
 
 ## Monitor and benchmark
 
-- **AMD and Intel GPU telemetry.** GPU utilisation, memory and temperature come from NVML and are available only on NVIDIA GPUs. AMD ADLX has no maintained Rust binding; adding one is a future step. Other GPUs show N/A.
+- **AMD and Intel GPUs.** Usage and memory come from the Windows performance counters, temperature shows N/A. This was checked on an NVIDIA card only, not on AMD or Intel hardware. With several cards, Monitor shows the one with the most memory of its own.
 - **CPU temperature.** Lathe does not install a kernel driver. The "ACPI zone" value comes from `MSAcpi_ThermalZoneTemperature`, which many boards do not expose and which is not the CPU package temperature.
 - **Disk activity** is the sum of per-process I/O and includes cached reads.
 - **Startup impact** is an estimate based on the size of the executable, not a measurement.

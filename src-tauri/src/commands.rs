@@ -6,7 +6,7 @@ use crate::hardware::Hardware;
 use crate::monitor::Monitor;
 use crate::store::Store;
 use crate::sys::SystemOps;
-use crate::{apps, bench, cleanup, cli, games, net, profiles, startup};
+use crate::{apps, bench, changes, cleanup, cli, games, net, profiles, startup};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -81,6 +81,11 @@ pub fn list_tweaks(app: State<'_, App>) -> Vec<TweakView> {
 
 #[tauri::command]
 pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>> {
+    observe(&app).await
+}
+
+/// Reads the state of every tweak, and notes what changed if Windows was updated.
+pub async fn observe(app: &App) -> R<HashMap<String, TweakState>> {
     let (ops, cat, store, p) = (
         app.ops.clone(),
         app.catalog.clone(),
@@ -90,7 +95,8 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
     blocking(move || {
         ops.refresh();
         ops.prefetch(&engine::detect_scripts(cat.iter().filter(|t| t.os_ok(&p))));
-        cat.iter()
+        let states: HashMap<_, _> = cat
+            .iter()
             .map(|t| {
                 let s = if t.os_ok(&p) {
                     engine::detect(ops.as_ref(), t, store.record(&t.id).is_some())
@@ -99,7 +105,10 @@ pub async fn tweak_states(app: State<'_, App>) -> R<HashMap<String, TweakState>>
                 };
                 (t.id.clone(), s)
             })
-            .collect()
+            .collect();
+        let (build, ubr) = crate::hardware::build_number(ops.as_ref());
+        changes::observe(&store, &format!("{build}.{ubr}"), &states);
+        states
     })
     .await
 }
@@ -816,11 +825,15 @@ pub async fn update_install(
 
 const NO_WINGET: &str = "winget is not installed. Install App Installer from the Microsoft Store.";
 
-fn winget(args: &[String], limit: std::time::Duration) -> Result<i32, String> {
+fn winget(
+    args: &[String],
+    limit: std::time::Duration,
+    out: std::process::Stdio,
+) -> Result<i32, String> {
     use std::os::windows::process::CommandExt;
     let mut cmd = std::process::Command::new("winget");
     cmd.args(args).creation_flags(0x0800_0000);
-    apps::run_with_deadline(&mut cmd, limit).map_err(|e| {
+    apps::run_with_deadline(&mut cmd, limit, out).map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             NO_WINGET.to_string()
         } else if e.kind() == std::io::ErrorKind::TimedOut {
@@ -838,12 +851,40 @@ pub fn list_apps() -> Vec<apps::AppEntry> {
 
 /// Catalog apps installed now, from `winget export` (read-only).
 #[tauri::command]
+pub async fn apps_updates(_app: State<'_, App>) -> R<Vec<apps::Update>> {
+    blocking(|| {
+        let file = winget_file();
+        let out = std::fs::File::create(&file).map_err(|e| e.to_string())?;
+        let args = [
+            "upgrade",
+            "--accept-source-agreements",
+            "--disable-interactivity",
+        ]
+        .map(String::from);
+        let code = winget(&args, std::time::Duration::from_secs(120), out.into());
+        let table = std::fs::read(&file);
+        let _ = std::fs::remove_file(&file);
+        code?;
+        let table = table.map_err(|e| e.to_string())?;
+        Ok(apps::updates(
+            &String::from_utf8_lossy(&table),
+            &apps::load_apps(),
+        ))
+    })
+    .await?
+}
+
+/// A new temporary file name for winget's output.
+fn winget_file() -> std::path::PathBuf {
+    static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()))
+}
+
+#[tauri::command]
 pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
     blocking(|| {
-        static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let file =
-            std::env::temp_dir().join(format!("lathe-winget-{}-{seq}.json", std::process::id()));
+        let file = winget_file();
         let args = [
             "export".to_string(),
             "-o".into(),
@@ -851,7 +892,11 @@ pub async fn apps_installed(_app: State<'_, App>) -> R<Vec<String>> {
             "--accept-source-agreements".into(),
             "--disable-interactivity".into(),
         ];
-        let code = winget(&args, std::time::Duration::from_secs(120));
+        let code = winget(
+            &args,
+            std::time::Duration::from_secs(120),
+            std::process::Stdio::null(),
+        );
         let json = std::fs::read_to_string(&file);
         let _ = std::fs::remove_file(&file);
         code?;
@@ -877,7 +922,13 @@ pub async fn apps_run(
         let total = ids.len();
         for (index, id) in ids.into_iter().enumerate() {
             let r = apps::winget_args(&action, &id)
-                .and_then(|a| winget(&a, std::time::Duration::from_secs(30 * 60)))
+                .and_then(|a| {
+                    winget(
+                        &a,
+                        std::time::Duration::from_secs(30 * 60),
+                        std::process::Stdio::null(),
+                    )
+                })
                 .and_then(|code| apps::outcome(&action, code));
             let (kind, msg) = match &r {
                 Ok(m) => ("app", format!("{action}: {m}")),

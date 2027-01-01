@@ -56,6 +56,20 @@ export interface AppEntry {
   desc: string;
 }
 
+export interface AppUpdate {
+  id: string;
+  from: string;
+  to: string;
+}
+
+/** Tweaks whose state differs since Windows was updated. */
+export interface UpdateReport {
+  from: string;
+  to: string;
+  /** `was`: the tweak was on before the update. */
+  changes: { id: string; was: boolean }[];
+}
+
 export interface BatchResult {
   ok: string[];
   failed: [string, string][];

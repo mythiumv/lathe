@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+- After a Windows update, Home lists the tweak settings that are different from before, also those Lathe never touched, and puts them back in one step. Danger Zone tweaks are listed but not put back from there.
+- The Apps page shows which installed apps have an update, with both versions, and an Update all button.
+- Monitor shows usage and memory for AMD and Intel graphics, read from the Windows performance counters. Not tested on AMD or Intel hardware yet.
+
 ## 0.3.0
 
 ### Added

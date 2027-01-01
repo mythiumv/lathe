@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api } from "./api";
 import type { UltraRecord } from "./ultra";
-import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo } from "./types";
+import type { AppEntry, AppInfo, Tweak, TweakState, UpdateInfo, UpdateReport } from "./types";
 import type { Theme } from "../theme/types";
 import type { AnimationSetting } from "../theme/motion";
 
@@ -42,6 +42,8 @@ export interface Settings {
   activeProfile: string | null;
   /** Set by the backend while a linked game runs. */
   gameSession: { game: string; profile: string } | null;
+  /** Set by the backend after a Windows update; null once dismissed. */
+  updateReport: UpdateReport | null;
   /** Set while Ultra Performance is on. */
   ultra: UltraRecord | null;
 }
@@ -80,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   profiles: [],
   activeProfile: null,
   gameSession: null,
+  updateReport: null,
   ultra: null,
 };
 
@@ -182,18 +185,19 @@ export async function refreshStates() {
   setState({ states, statesReady: true });
 }
 
-/** Pick up what a game session or the tray changed. */
+/** Pick up what Windows, a game session or the tray changed. */
 async function reload() {
+  await refreshStates();
   const raw = await api.getSettings();
   setState((s) => ({ settings: { ...s.settings, ...(raw as Partial<Settings>) } }));
-  await refreshStates();
 }
 
 export async function load() {
   try {
     const [info, tweaks, apps, raw] = await Promise.all([api.appInfo(), api.listTweaks(), api.listApps(), api.getSettings()]);
     setState({ info, tweaks, apps, settings: { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) }, ready: true });
-    await refreshStates();
+    // The first look at the states also finds out whether Windows was updated.
+    await reload();
     api.onChanged(() => void reload().catch((e) => toast(String(e), "error")));
   } catch (e) {
     setState({ error: String(e), ready: true });

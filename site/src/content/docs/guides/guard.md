@@ -27,6 +27,12 @@ Danger Zone tweaks are never re-applied automatically, in either mode. Guard rep
 
 Guard checks only tweaks that Lathe applied and recorded. A tweak counts as reset when its record exists but the live value no longer matches. Tweaks that your Windows build no longer supports are skipped.
 
+## After a Windows update
+
+With or without Guard, Lathe remembers the state of every tweak. When the Windows build changes, Home lists the settings that are different from before, including those you never changed with Lathe. **Show** opens the list and puts them back. Danger Zone tweaks are listed but left alone.
+
+Changes you made by hand around the time of the update are listed too.
+
 ## After a check
 
 - Every re-apply is logged in **Activity > History** as "reapplied by Guard". You can roll it back from there.

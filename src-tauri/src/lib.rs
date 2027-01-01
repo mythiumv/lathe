@@ -2,11 +2,13 @@
 
 pub mod apps;
 pub mod bench;
+pub mod changes;
 pub mod cleanup;
 pub mod cli;
 pub mod commands;
 pub mod engine;
 pub mod games;
+pub mod gpu;
 pub mod guard;
 pub mod hardware;
 pub mod monitor;
@@ -194,6 +196,10 @@ pub fn run() {
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(120)).await;
                     loop {
+                        // Before Guard, which may put some of the changes back.
+                        if background(&h) {
+                            let _ = commands::observe(&h.state::<commands::App>()).await;
+                        }
                         // Guard may have been turned off since the last tick.
                         if guard_enabled(&h) {
                             guard_tick(&h, commands::GuardRun::Timer).await;
@@ -236,6 +242,7 @@ pub fn run() {
             commands::apply_tweaks,
             commands::list_apps,
             commands::apps_installed,
+            commands::apps_updates,
             commands::apps_run,
             commands::revert_tweaks,
             commands::change_log,

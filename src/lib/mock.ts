@@ -8,7 +8,7 @@ const applied = new Set<string>(["privacy.advertising_id", "explorer.show_extens
 // Tweaks Lathe has a record for. One of them is not applied, as if Windows Update had reset it.
 const recorded = new Set<string>([...applied, "privacy.activity_history"]);
 const installedApps = new Set<string>(["Mozilla.Firefox", "Microsoft.VisualStudioCode"]);
-let settings: Record<string, unknown> = { firstRunDone: true };
+let settings: Record<string, unknown> = { firstRunDone: true, updateReport: { from: "26100.2454", to: "26100.2605", changes: [{ id: "privacy.activity_history", was: true }, { id: "taskbar.hide_copilot", was: true }, { id: "gaming.game_mode", was: false }] } };
 const log: Record<string, unknown>[] = [{ ts: new Date().toISOString(), kind: "apply", target: "privacy.advertising_id", message: "applied" }];
 const record = (kind: string, target: string, batch: string) => log.unshift({ ts: new Date().toISOString(), kind, target, message: kind === "apply" ? "applied" : "reverted to recorded state", batch });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,6 +40,7 @@ export async function mockInvoke(cmd: string, a: Record<string, any>): Promise<u
     case "change_log": return Object.fromEntries([...recorded].map((id) => [id, { appliedAt: new Date().toISOString() }]));
     case "list_apps": return apps;
     case "apps_installed": return [...installedApps];
+    case "apps_updates": await sleep(800); return installedApps.has("Mozilla.Firefox") ? [{ id: "Mozilla.Firefox", from: "145.0", to: "146.0.1" }] : [];
     case "apps_run": {
       const b = new Date().toISOString();
       return progress(a.ids, (id) => {
