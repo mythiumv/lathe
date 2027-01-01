@@ -110,6 +110,7 @@
   "action.service": "Service {{name}}: start type {{start}}",
   "action.task": "Disable scheduled task {{path}}",
   "action.appx": "Remove app package {{package}}",
+  "action.driver": "{{vendor}} driver setting {{setting}}: {{value}}",
   "action.cmd": "Run: {{cmd}}",
   "action.cmdRevert": "Revert: {{cmd}}",
   "list.empty": "No tweaks match these filters.",

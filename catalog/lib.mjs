@@ -21,6 +21,10 @@ export const del = (path, name, def) => ({ type: "reg", path, name, set: null, d
 export const svc = (name, def = "manual", start = "disabled") => ({ type: "service", name, start, default: def });
 export const task = (path) => ({ type: "task", path, enabled: false });
 export const appx = (pkg) => ({ type: "appx", package: pkg });
+/** NVIDIA driver setting. The driver can reset it, so it needs no default. */
+export const nvidia = (setting, value) => ({ type: "driver", vendor: "nvidia", setting, value, default: null });
+/** AMD driver setting. `def` is used if no recorded state exists. */
+export const amd = (setting, value, def) => ({ type: "driver", vendor: "amd", setting, value, default: def });
 export const cmd = (apply, revert, detect, extra = {}) => ({ type: "cmd", apply, revert, detect: detect ?? null, ...extra });
 
 const ACTIVE = "(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActivePowerScheme";
@@ -72,6 +76,7 @@ function autoVerified(actions) {
     else if (a.type === "service") kinds.add("Service start type via the Service Control Manager; skipped where the service is absent.");
     else if (a.type === "task") kinds.add("Scheduled task disabled with schtasks; skipped where the task is absent.");
     else if (a.type === "appx") kinds.add("Appx package removal for the current user with Remove-AppxPackage.");
+    else if (a.type === "driver") kinds.add(a.vendor === "amd" ? "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card." : "NVIDIA NVAPI driver settings, base profile.");
     else kinds.add("Built-in Windows command; detection reads the resulting state.");
   }
   return [...kinds].join(" ");

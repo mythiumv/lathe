@@ -14,6 +14,7 @@ pub struct MockOps {
     /// script -> output; scripts not listed return "".
     pub scripts: Mutex<HashMap<String, String>>,
     pub ran: Mutex<Vec<String>>,
+    pub driver: Mutex<HashMap<(Vendor, String), Setting>>,
 }
 
 impl MockOps {
@@ -43,6 +44,21 @@ fn lc(s: &str) -> String {
 }
 
 impl SystemOps for MockOps {
+    fn driver_get(&self, vendor: Vendor, setting: &str) -> Result<Option<Setting>> {
+        let d = self.driver.lock().unwrap();
+        Ok(d.get(&(vendor, setting.into())).copied())
+    }
+    fn driver_set(&self, vendor: Vendor, setting: &str, value: Option<u32>) -> Result<()> {
+        let mut d = self.driver.lock().unwrap();
+        let s = d
+            .get_mut(&(vendor, setting.into()))
+            .ok_or_else(|| SysError::msg("no such setting"))?;
+        *s = Setting {
+            value,
+            custom: value.is_some(),
+        };
+        Ok(())
+    }
     fn reg_get(&self, path: &str, name: &str) -> Result<Option<RegValue>> {
         Ok(self
             .values

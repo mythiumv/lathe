@@ -73,6 +73,8 @@ impl StartType {
     }
 }
 
+use crate::driver::{Setting, Vendor};
+
 pub trait SystemOps: Send + Sync {
     /// Refresh any cached bulk state (task and Appx lists).
     fn refresh(&self) {}
@@ -95,6 +97,10 @@ pub trait SystemOps: Send + Sync {
     fn appx_installed(&self, package: &str) -> Result<bool>;
     fn appx_remove(&self, package: &str) -> Result<()>;
     fn appx_restore(&self, package: &str) -> Result<()>;
+    /// `None` when the driver or the card does not offer the setting.
+    fn driver_get(&self, vendor: Vendor, setting: &str) -> Result<Option<Setting>>;
+    /// `None` goes back to the driver's own value.
+    fn driver_set(&self, vendor: Vendor, setting: &str, value: Option<u32>) -> Result<()>;
     /// Run a PowerShell script and return trimmed stdout.
     fn run(&self, script: &str) -> Result<String>;
 }

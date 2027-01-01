@@ -265,6 +265,13 @@ impl SystemOps for WinOps {
         });
     }
 
+    fn driver_get(&self, vendor: Vendor, setting: &str) -> Result<Option<Setting>> {
+        crate::driver::get(vendor, setting)
+    }
+    fn driver_set(&self, vendor: Vendor, setting: &str, value: Option<u32>) -> Result<()> {
+        crate::driver::set(vendor, setting, value)
+    }
+
     fn reg_get(&self, path: &str, name: &str) -> Result<Option<RegValue>> {
         let Some(key) = Self::open(path, false)? else {
             return Ok(None);

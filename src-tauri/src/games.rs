@@ -38,7 +38,8 @@ pub fn live(t: &Tweak, p: &Platform) -> bool {
             Action::Reg { .. } | Action::Service { .. } | Action::Task { .. } => true,
             // Other powercfg tweaks edit the active plan, which the game may replace.
             Action::Cmd { .. } => t.group.as_deref() == Some("powerPlan"),
-            Action::Appx { .. } => false,
+            // A game reads driver settings when it starts, which is too early for this.
+            Action::Appx { .. } | Action::Driver { .. } => false,
         })
 }
 

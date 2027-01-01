@@ -21,6 +21,8 @@ This file lists what Lathe does not do, does only partly, or leaves out on purpo
 
 ## Monitor and benchmark
 
+- **AMD driver tweaks are experimental.** They use AMD's ADLX library and were checked against its published header, not on an AMD card. Smart Optimize does not select them. On a PC with two AMD graphics chips they apply to the discrete one.
+- **Driver tweaks change the global settings.** A setting chosen for one game in the NVIDIA or AMD software wins over them, and a running game picks them up after a restart. Game profiles do not switch them.
 - **AMD and Intel GPUs.** Usage and memory come from the Windows performance counters, temperature shows N/A. This was checked on an NVIDIA card only, not on AMD or Intel hardware. With several cards, Monitor shows the one with the most memory of its own.
 - **CPU temperature.** Lathe does not install a kernel driver. The "ACPI zone" value comes from `MSAcpi_ThermalZoneTemperature`, which many boards do not expose and which is not the CPU package temperature.
 - **Disk activity** is the sum of per-process I/O and includes cached reads.
@@ -49,7 +51,7 @@ These are common in other tools but are not included, because the effect is unpr
 | `SvcHostSplitThresholdInKB` | Memory saving is negligible; reduces service isolation. |
 | `LargeSystemCache`, `IoPageLockLimit` | No effect on current Windows versions. |
 | Gaming "Do not disturb while gaming" | The registry value for this was not verifiable across builds. |
-| Vendor GPU settings (NVIDIA Control Panel, AMD Software) | Stored in vendor databases, not documented registry keys. Lathe does not write them. |
+| Most vendor GPU settings (NVIDIA Control Panel, AMD Software) | Only ten documented driver settings are included, through the vendors' own libraries. |
 
 ## Platform
 

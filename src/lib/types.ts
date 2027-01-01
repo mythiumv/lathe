@@ -12,6 +12,7 @@ export type Action =
   | { type: "service"; name: string; start: string; default: string | null }
   | { type: "task"; path: string; enabled: boolean }
   | { type: "appx"; package: string }
+  | { type: "driver"; vendor: "nvidia" | "amd"; setting: string; value: number; default: number | null }
   | { type: "cmd"; apply: string; revert: string; detect: string | null };
 
 export interface Tweak {

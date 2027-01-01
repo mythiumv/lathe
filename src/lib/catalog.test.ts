@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import catalog from "../../src-tauri/catalog/catalog.json";
 import tweakText from "../locales/en/tweaks.json";
 
-type A = { type: string; path?: string; name?: string; package?: string; revert?: string; detect?: string | null; set?: { kind: string } | null; default?: unknown };
-const tweaks = catalog as unknown as { id: string; category: string; risk: string; recommended?: boolean; goals: string[]; actions: A[] }[];
+type A = { type: string; vendor?: string; setting?: string; path?: string; name?: string; package?: string; revert?: string; detect?: string | null; set?: { kind: string } | null; default?: unknown };
+const tweaks = catalog as unknown as { id: string; group?: string; category: string; risk: string; recommended?: boolean; goals: string[]; actions: A[] }[];
 
 /** What an action writes, so two tweaks never record each other's values as "previous". */
 const target = (a: A) =>
-  ({ reg: `reg:${a.path}\\${a.name}`, service: `svc:${a.name}`, task: `task:${a.path}`, appx: `appx:${a.package}` })[a.type]?.toLowerCase();
+  ({ reg: `reg:${a.path}\\${a.name}`, service: `svc:${a.name}`, task: `task:${a.path}`, appx: `appx:${a.package}`, driver: `driver:${a.vendor}:${a.setting}` })[a.type]?.toLowerCase();
 
 describe("catalog", () => {
   it("never lets two tweaks change the same setting", () => {
+    // Tweaks in a group are reverted before another one is applied, so they may share settings.
     const owner = new Map<string, string>();
     const clashes: string[] = [];
     for (const t of tweaks)
@@ -18,8 +19,9 @@ describe("catalog", () => {
         const k = target(a);
         if (!k) continue;
         const o = owner.get(k);
-        if (o && o !== t.id) clashes.push(`${k}: ${o} and ${t.id}`);
-        owner.set(k, t.id);
+        const who = t.group ?? t.id;
+        if (o && o !== who) clashes.push(`${k}: ${o} and ${who}`);
+        owner.set(k, who);
       }
     expect(clashes).toEqual([]);
   });

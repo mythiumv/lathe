@@ -4346,6 +4346,320 @@
   "category": "hardware"
  },
  {
+  "id": "hw.nvidia_max_performance",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "nvidia"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [
+   "competitive"
+  ],
+  "verified": "NVIDIA NVAPI driver settings, base profile.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "nvidia",
+    "setting": "powerMode",
+    "value": 1,
+    "default": null
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.nvidia_low_latency",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "nvidia"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [
+   "competitive"
+  ],
+  "verified": "NVIDIA NVAPI driver settings, base profile.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "nvidia",
+    "setting": "maxQueuedFrames",
+    "value": 1,
+    "default": null
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.nvidia_texture_performance",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "nvidia"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [
+   "competitive"
+  ],
+  "verified": "NVIDIA NVAPI driver settings, base profile.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "nvidia",
+    "setting": "textureQuality",
+    "value": 20,
+    "default": null
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.nvidia_shader_cache",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "nvidia"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [
+   "gaming"
+  ],
+  "verified": "NVIDIA NVAPI driver settings, base profile.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "nvidia",
+    "setting": "shaderCacheMb",
+    "value": 4294967295,
+    "default": null
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.nvidia_vsync_off",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "nvidia"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "NVIDIA NVAPI driver settings, base profile.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "nvidia",
+    "setting": "vsync",
+    "value": 138504007,
+    "default": null
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.amd_anti_lag",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "amd"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card.",
+  "recommended": false,
+  "vendorTool": null,
+  "group": "amdPacing",
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "chill",
+    "value": 0,
+    "default": 0
+   },
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "antiLag",
+    "value": 1,
+    "default": 0
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.amd_chill",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "amd"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card.",
+  "recommended": false,
+  "vendorTool": null,
+  "group": "amdPacing",
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "antiLag",
+    "value": 0,
+    "default": 0
+   },
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "chill",
+    "value": 1,
+    "default": 0
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.amd_tessellation",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "amd"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "tessellation",
+    "value": 520,
+    "default": 0
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.amd_image_sharpening",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "amd"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "imageSharpening",
+    "value": 1,
+    "default": 0
+   }
+  ],
+  "category": "hardware"
+ },
+ {
+  "id": "hw.amd_vsync_off",
+  "risk": "moderate",
+  "os": {
+   "win10": true,
+   "win11": true,
+   "minBuild": null,
+   "maxBuild": null
+  },
+  "hw": {
+   "gpu": "amd"
+  },
+  "reboot": "none",
+  "tags": [],
+  "goals": [],
+  "verified": "AMD Device Library eXtra (ADLX). Checked against AMD's headers, not on an AMD card.",
+  "recommended": false,
+  "vendorTool": null,
+  "actions": [
+   {
+    "type": "driver",
+    "vendor": "amd",
+    "setting": "vsync",
+    "value": 0,
+    "default": 1
+   }
+  ],
+  "category": "hardware"
+ },
+ {
   "id": "hw.laptop_wifi_dc",
   "risk": "moderate",
   "os": {

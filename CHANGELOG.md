@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+- Five NVIDIA driver tweaks: maximum performance, low latency mode, texture filtering, shader cache size and V-Sync. They use the driver's own settings, so the NVIDIA app shows them too, and revert resets them.
+- Five AMD driver tweaks: Anti-Lag, Chill, tessellation limit, Image Sharpening and V-Sync. Experimental: not tested on an AMD card yet.
+- Smart Optimize suggests three of the NVIDIA tweaks for Competitive and one for Gaming.
+
 ## 0.4.0
 
 ### Added

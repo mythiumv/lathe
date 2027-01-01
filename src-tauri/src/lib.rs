@@ -6,6 +6,7 @@ pub mod changes;
 pub mod cleanup;
 pub mod cli;
 pub mod commands;
+pub mod driver;
 pub mod engine;
 pub mod games;
 pub mod gpu;

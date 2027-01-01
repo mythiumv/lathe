@@ -45,7 +45,7 @@ Lathe is a Windows 10 and 11 tuning tool. It changes privacy, performance, inter
 
 | Area | What it does |
 | --- | --- |
-| Tweak catalog | 315 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
+| Tweak catalog | 325 tweaks in 15 categories plus the Danger Zone, each checked against the Windows build and hardware |
 | Apply modes | Instant (each switch applies at once) or Queue (review a diff, then apply in one batch); dry run in both |
 | Smart Optimize | Detects hardware, asks for a goal (balanced, gaming, competitive, streaming, work, privacy, battery life on laptops, ultra performance), groups the picks by category with search, says which restart they need, creates a restore point; Default undoes only what Ultra Performance changed |
 | Cleanup | 14 scan areas with file lists and sizes; only files older than the stated age are removed |
