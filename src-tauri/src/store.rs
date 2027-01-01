@@ -40,6 +40,8 @@ pub struct Store {
     /// state.json as it was when last read or written here.
     seen: Mutex<Option<Stamp>>,
     settings: Mutex<Value>,
+    /// settings.json as it was when last read or written here.
+    settings_seen: Mutex<Option<Stamp>>,
     /// Serialises log appends, so trimming a log cannot drop a line written at the same time.
     log_lock: Mutex<()>,
 }
@@ -125,6 +127,26 @@ fn trim_log(path: &Path, max: u64) {
     let _ = write_atomic(path, &kept);
 }
 
+/// Loads `path` into `slot` when it changed since `seen`. True when it did.
+fn reread<T: for<'de> Deserialize<'de>>(
+    path: &Path,
+    slot: &mut T,
+    seen: &Mutex<Option<Stamp>>,
+) -> bool {
+    let now = stamp(path);
+    let mut seen = seen.lock().unwrap();
+    if now.is_none() || now == *seen {
+        return false;
+    }
+    let new = fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok());
+    let Some(new) = new else { return false };
+    *slot = new;
+    *seen = now;
+    true
+}
+
 impl Store {
     pub fn open(dir: PathBuf, portable: bool) -> Self {
         let _ = fs::create_dir_all(&dir);
@@ -132,12 +154,14 @@ impl Store {
         let (settings, bad_settings) =
             read_kept::<serde_json::Map<String, Value>>(&dir, "settings");
         let seen = stamp(&dir.join("state.json"));
+        let settings_seen = stamp(&dir.join("settings.json"));
         let store = Store {
             dir,
             portable,
             state: Mutex::new(state),
             seen: Mutex::new(seen),
             settings: Mutex::new(Value::Object(settings)),
+            settings_seen: Mutex::new(settings_seen),
             log_lock: Mutex::new(()),
         };
         if let Some(kept) = unreadable {
@@ -170,19 +194,21 @@ impl Store {
     /// record; use a lock file if both ever apply tweaks at once.
     fn state(&self) -> MutexGuard<'_, State> {
         let mut s = self.state.lock().unwrap();
-        let path = self.dir.join("state.json");
-        let now = stamp(&path);
-        let mut seen = self.seen.lock().unwrap();
-        if now.is_some() && now != *seen {
-            if let Some(new) = fs::read_to_string(&path)
-                .ok()
-                .and_then(|t| serde_json::from_str(&t).ok())
-            {
-                *s = new;
-                *seen = now;
-            }
+        reread(&self.dir.join("state.json"), &mut *s, &self.seen);
+        s
+    }
+
+    /// The settings, read again like `state` when another process saved them.
+    fn settings_now(&self) -> MutexGuard<'_, Value> {
+        let mut s = self.settings.lock().unwrap();
+        let mut map = serde_json::Map::new();
+        if reread(
+            &self.dir.join("settings.json"),
+            &mut map,
+            &self.settings_seen,
+        ) {
+            *s = Value::Object(map);
         }
-        drop(seen);
         s
     }
 
@@ -297,22 +323,18 @@ impl Store {
     }
 
     pub fn settings(&self) -> Value {
-        self.settings.lock().unwrap().clone()
+        self.settings_now().clone()
     }
 
     pub fn setting_bool(&self, key: &str) -> bool {
-        self.settings
-            .lock()
-            .unwrap()
+        self.settings_now()
             .get(key)
             .and_then(Value::as_bool)
             .unwrap_or(false)
     }
 
     pub fn setting_str(&self, key: &str) -> Option<String> {
-        self.settings
-            .lock()
-            .unwrap()
+        self.settings_now()
             .get(key)
             .and_then(Value::as_str)
             .map(String::from)
@@ -320,21 +342,20 @@ impl Store {
 
     /// Shallow-merge `patch` into settings and persist.
     pub fn patch_settings(&self, patch: Value) -> Value {
-        let mut s = self.settings.lock().unwrap();
+        let mut s = self.settings_now();
         if let (Some(obj), Some(p)) = (s.as_object_mut(), patch.as_object()) {
             for (k, v) in p {
                 obj.insert(k.clone(), v.clone());
             }
         }
-        if let Err(e) = write_atomic(
-            &self.dir.join("settings.json"),
-            &serde_json::to_string_pretty(&*s).unwrap(),
-        ) {
-            self.log(
+        let path = self.dir.join("settings.json");
+        match write_atomic(&path, &serde_json::to_string_pretty(&*s).unwrap()) {
+            Ok(()) => *self.settings_seen.lock().unwrap() = stamp(&path),
+            Err(e) => self.log(
                 "error",
                 "settings",
                 &format!("settings could not be saved: {e}"),
-            );
+            ),
         }
         s.clone()
     }
@@ -426,6 +447,18 @@ mod tests {
         assert_eq!(cli.applied_ids(), ["a", "bb", "ccc"]);
         cli.clear_record("a");
         assert!(gui.record("a").is_none());
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn two_processes_keep_each_others_settings() {
+        let d = dir("two-settings");
+        let (gui, cli) = (Store::open(d.clone(), false), Store::open(d.clone(), false));
+        gui.patch_settings(json!({ "theme": "ember" }));
+        cli.patch_settings(json!({ "activeProfile": "p1" }));
+        gui.patch_settings(json!({ "dryRun": true }));
+        assert_eq!(cli.setting_str("theme").as_deref(), Some("ember"));
+        assert_eq!(gui.setting_str("activeProfile").as_deref(), Some("p1"));
         fs::remove_dir_all(d).unwrap();
     }
 
